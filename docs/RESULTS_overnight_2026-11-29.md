@@ -124,7 +124,7 @@ By CNN confidence: 0.674 / 0.763 / 0.810 / 0.851 from the least to the most conf
 What it means:
 - **The GRU's losses on CNN boxes are almost all small FPV drones in small boxes.** It accepts 87–97% of the DJI drones the CNN finds, which is about what it does on Phase 1 boxes.
 - The drones themselves aren't the problem. The same Betafpv and DarwinFPV drones are accepted at 85–87% inside Phase 1's boxes. Phase 1 boxes are never smaller than one 48 px grid cell. The CNN boxes these drones fit tightly, often 20–40 px across, so they hold too few events for the GRU.
-- **So the fix is about box size or retraining, not about the drones.** One untested option is to grow small CNN boxes to at least 48 px before building packets. It isn't in tonight's plan, so it's for Max to agree to first.
+- ~~So the fix is about box size or retraining, not about the drones.~~ **E13 below tested the box-size explanation, and it fails:** growing the boxes adds events but doesn't improve separation. The fix that works is retraining on CNN boxes (E6).
 - The CNN's confidence carries information the GRU lacks (acceptance rises with it), which is the case for fusion (E4).
 - For the demo with the DJI Mini 4K, the GRU-on-CNN gap barely matters: DJI-class drones are accepted at 87–97% either way.
 
@@ -177,6 +177,21 @@ What it means:
 
 Files: `runs/finder-fusion.json` (all seeds, thresholds and fusion weights), `runs/finder-fusion-gru/` (E6 weights and loss curves), `runs/finder-fusion-cache/` (boxes and packets).
 
+## E13. Growing small CNN boxes to 48 px for the GRU's input: no gain
+
+This used the baseline GRU at its own threshold. The boxes and hit labels are unchanged; only the packets come from the grown box. 85% of CNN boxes were under 48 px on at least one side. Paired by seed:
+
+| | AUC | 3-of-4: recall / false per min | Spatial: recall / false per min |
+|---|---|---|---|
+| 1 box, original boxes | 0.872 | 0.533 / 6.0 | 0.493 / 2.4 |
+| 1 box, grown | 0.868 (−0.004 ± 0.003, 0/5 higher) | 0.542 / 7.4 (+0.009, +1.4) | 0.498 / 2.8 |
+| 3 boxes, original boxes | 0.851 | 0.648 / 35.4 | 0.596 / 10.7 |
+| 3 boxes, grown | 0.849 (−0.001 ± 0.004, 1/5 higher) | 0.662 / 42.8 (+0.014, +7.4) | 0.609 / 13.5 |
+
+**What it means:** more events raise every score, so recall and false alarms both go up and separation doesn't improve. E7's "too few events" explanation is wrong as the main cause. The GRU rejects small FPV drones in CNN boxes because it never trained on boxes like them. Retraining on CNN boxes (E6) fixes that, with +0.04 to +0.08 AUC. Don't grow the boxes.
+
+Files: `runs/finder-grow.json`.
+
 ## E9. Latency (on AC power, nothing else running)
 
 One validation recording, 426 windows after warm-up, 4 CPU threads:
@@ -199,4 +214,4 @@ Files: `runs/bench-latency.json`.
 1. Review `src/finder_fusion.py` (E6 trains a `time_gru` on CNN boxes; your call whether it becomes an arm), `src/tracker.py`, `src/demo_replay.py`, `src/train/event_detector_folds.py`, and the `device` argument added to `src/finder_cnn.py`.
 2. Decide whether "CNN 3 boxes + fine-tuned GRU + spatial vote" is worth confirming on the test split.
 3. The 2-fold split gave unequal folds (AP50 0.63 against 0.76). A split balanced by detector difficulty, or 3 folds, would give fairer out-of-fold boxes.
-4. Untested idea from E7: grow small CNN boxes to at least 48 px before building packets.
+4. Growing small CNN boxes was tested (E13) and doesn't help. Retraining on CNN boxes is the route.
