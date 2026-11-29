@@ -65,6 +65,20 @@ The offline check runs on all 15 validation recordings, using the longest drone 
 
 The demo itself is Max's job, and this only tests the module.
 
+## E11. Demo replay: finder → GRU → vote → tracker (added at 2:40 AM, before any E11 code ran)
+
+The demo loop from the handoff, replayed on all 15 validation recordings: the Phase 1 finder at 1 box, `time_gru` seed N at its own threshold, the 3-of-4 any-box vote, then `src/tracker.py` with the handoff rule and the 1 s alarm timeout on. A voted alarm feeds `Tracker.alarm` at its window's end. Steps run at 30 Hz on hot-pixel-filtered events.
+
+At every ground-truth annotation time where a drone is annotated, two displays are scored:
+- **tracker**: any live track whose centre lies inside the drone's box, grown by 25 px;
+- **alarms only**: the box from the latest voted alarm, shown for 0.25 s after its window ends.
+
+Reported:
+- **on-drone time**: the share of annotation times with the drone covered.
+- **off-drone box time**: seconds per camera-minute during which a shown box's centre lies inside no ground-truth box (grown by 25 px). The tracker is counted per track.
+
+5 seeds, paired.
+
 ## E9. Latency (`src/bench_latency.py`)
 
 Time per 0.5 s window on this laptop, mean and 95th percentile over one validation recording:
