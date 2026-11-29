@@ -56,3 +56,7 @@ Per-window code for both finders, exactly as the live loop would run it, is in `
 ## Not for the demo or the application (review after December 1)
 
 The GRU trained on CNN boxes and the spatial vote are in the same branch. They're unconfirmed, and your call. See the results doc, "For Max".
+
+## Application drafts, for your review
+
+`docs/application/`: the DND 6069 answers, the test plan and the one-pager, as of November 29. Copies of Chris's drafts: send changes to Chris rather than editing them here. `[FILL]` marks facts still missing, and `[ONLY IF DONE]` marks claims that need the live demo first. Every number should trace to `docs/FINDINGS.md`.
