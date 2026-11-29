@@ -83,6 +83,14 @@ Reported:
 
 The same replay and metrics, reported per recording and grouped by the drone class annotated in each recording ("mixed" if more than one). This changes no setting. It answers how the demo loop does on DJI-class drones, the class of the demo's DJI Mini 4K.
 
+## E13. Grow small CNN boxes before building packets (added at 3:40 AM, after E7; one setting, scored once)
+
+This tests E7's explanation: that small FPV drones are rejected because tight CNN boxes hold too few events.
+- A cached validation CNN box narrower or shorter than 48 px (the Phase 1 cell size) is grown symmetrically to 48 px on that side, clipped to the 1280×720 sensor.
+- The grown box is used only to build the GRU's packets and event count. The box's hit label and position are unchanged.
+- Scored with the baseline `time_gru` at its own saved threshold, at 1 and 3 boxes, both votes. AUC and votes are paired against the baseline on the original boxes.
+- The out-of-fold training boxes aren't used.
+
 ## E9. Latency (`src/bench_latency.py`)
 
 Time per 0.5 s window on this laptop, mean and 95th percentile over one validation recording:

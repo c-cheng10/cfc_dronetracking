@@ -291,6 +291,65 @@ def show(report):
             print(f"  {name:16} {cells}  | Δ {np.mean(d_r):+.3f}±{np.std(d_r, ddof=1):.3f} / {np.mean(d_f):+.2f}±{np.std(d_f, ddof=1):.2f}")
 
 
+# ---------------------------------------------------------------- E13: grow small boxes for the GRU's input only
+MIN_SIDE_PX = 48
+
+
+def grown(box):
+    """Grow each side shorter than MIN_SIDE_PX symmetrically to MIN_SIDE_PX, clipped to the sensor."""
+    out = np.array(box, float)
+    for lo, hi, limit in ((0, 2, finder.WIDTH), (1, 3, finder.HEIGHT)):
+        extra = max(MIN_SIDE_PX - (out[hi] - out[lo]), 0) / 2
+        out[lo], out[hi] = max(out[lo] - extra, 0), min(out[hi] + extra, limit)
+    return out
+
+
+def grow(out):
+    meta = {r["seed"]: r for r in json.loads((GRU / "results.json").read_text())["runs"]}
+    names = load_splits("phase3")[1]
+    table = {1: {"baseline": [], "E13 grown": []}, 3: {"baseline": [], "E13 grown": []}}
+    cached = {s: pickle.loads((CACHE / f"val_seed{s}.pkl").read_bytes())[0] for s in SEEDS}   # finder results only
+    rebuilt = {s: [] for s in SEEDS}            # per seed: per recording (packets, log counts) from grown boxes
+    for i, name in enumerate(names):
+        x, y, t, p = finder_cnn.load_events(name)
+        for s in SEEDS:
+            res = cached[s][i]
+            assert res["name"] == name
+            pk, ct = [], []
+            for row in res["cands"]:
+                w0 = int(res["win_starts"][int(row[0])])
+                x1, y1, x2, y2 = grown(row[1:5])
+                i0, i1 = np.searchsorted(t, [w0, w0 + finder.WIN_US])
+                xs, ys = x[i0:i1], y[i0:i1]
+                inside = (xs >= x1) & (xs < x2) & (ys >= y1) & (ys < y2)
+                tt = (t[i0:i1][inside] - w0) / 1000.0
+                pk.append(finder_gru.packets_from_events(tt, p[i0:i1][inside], ((xs[inside] - x1) / max(x2 - x1, 1)).astype(np.float32),
+                                                         ((ys[inside] - y1) / max(y2 - y1, 1)).astype(np.float32))[:, :2].copy())
+                ct.append(int(inside.sum()))
+            rebuilt[s].append((pk, np.log1p(np.array(ct, dtype=np.float32))))
+        print(f"{name} rebuilt", flush=True)
+    for s in SEEDS:
+        for boxes in (1, 3):
+            va, va_p, va_c, va_hit = load_set("val", s, boxes)
+            keep = []
+            for res in cached[s]:                 # same cut as load_set, to pick the grown packets of the kept boxes
+                w = res["cands"][:, 0].astype(int)
+                keep.append(np.arange(len(w)) - np.searchsorted(w, w) < boxes)
+            g_p = [q for (pk, _), k in zip(rebuilt[s], keep) for q, kk in zip(pk, k) if kk]
+            g_c = np.concatenate([ct[k] for (_, ct), k in zip(rebuilt[s], keep)])
+            for name, (pk, ct) in (("baseline", (va_p, va_c)), ("E13 grown", (g_p, g_c))):
+                sc = scores_of("time_gru", GRU, s, pk, ct)
+                table[boxes][name].append({"auc": float(finder_gru.phase1.auc(sc[va_hit], sc[~va_hit])),
+                                           **both_votes(va, sc, meta[s]["threshold"])})
+    report = {"plan": "docs/PLAN_overnight_2026-11-29.md E13", "min_side_px": MIN_SIDE_PX, "by_boxes": table, "phase1_1box": {}}
+    out.write_text(json.dumps(report, indent=1) + "\n")
+    for boxes, t in table.items():
+        for k in ("auc", "recall_voted", "false_per_min_voted", "recall_spatial", "false_per_min_spatial"):
+            d = np.array([g[k] for g in t["E13 grown"]]) - np.array([b[k] for b in t["baseline"]])
+            print(f"{boxes} box(es) {k:22} baseline {np.mean([b[k] for b in t['baseline']]):.3f}  grown "
+                  f"{np.mean([g[k] for g in t['E13 grown']]):.3f}  paired {d.mean():+.3f} ± {d.std(ddof=1):.3f} ({(d > 0).sum()}/5 higher)")
+
+
 # ---------------------------------------------------------------- E7: misses
 def misses(out):
     gru_meta = {r["seed"]: r for r in json.loads((GRU / "results.json").read_text())["runs"]}
@@ -338,15 +397,16 @@ def misses(out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("cache", "train", "score", "misses"))
+    parser.add_argument("command", choices=("cache", "train", "score", "misses", "grow"))
     parser.add_argument("--arm", choices=E6_ARMS)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(4)
-    if args.command in ("score", "misses"):
+    if args.command in ("score", "misses", "grow"):
         if args.out is None or args.out.exists():
             parser.error("--out must be a new file")
-    {"cache": cache, "train": lambda: train(args.arm), "score": lambda: score(args.out), "misses": lambda: misses(args.out)}[args.command]()
+    {"cache": cache, "train": lambda: train(args.arm), "score": lambda: score(args.out), "misses": lambda: misses(args.out),
+     "grow": lambda: grow(args.out)}[args.command]()
 
 
 if __name__ == "__main__":

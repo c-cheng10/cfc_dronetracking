@@ -6,6 +6,37 @@ Each entry says what was run, the numbers, and where the files are. AUC is the p
 
 ---
 
+## November 29, 2026 (Chris, overnight): a GRU trained on CNN boxes closes the gap; the tracker doubles the time a drone is boxed
+
+**Run:** `docs/PLAN_overnight_2026-11-29.md`, with settings fixed before scoring. Full results are in `docs/RESULTS_overnight_2026-11-29.md`. Phase 3 validation, 5 seeds, paired. Branch `overnight-2026-11-29`, not yet merged or reviewed.
+
+- **The GRU trained on out-of-fold CNN boxes** (a 2-fold detector, fine-tuned from `time_gru` for 10 epochs) raises AUC on CNN boxes from 0.851 to 0.934 at 3 boxes (+0.083 ± 0.023, 5/5 seeds), and from 0.872 to 0.916 at 1 box. Against the application's pipeline (Phase 1, 1 box, 0.931) it's level on AUC. Per window, recall is 0.647 against 0.606 (5/5 higher) at 9.6 against 12.9 false alarms per minute. After the 3-of-4 vote it's level: 0.548 against 0.535.
+- **A spatial vote** (the 3-of-4 support must lie within 64 px per window of lag) on that pipeline gives recall 0.522 at 3.3 false alarms per minute, against the application's 0.535 at 6.4. That's −0.013 ± 0.032 recall and −3.2 ± 2.5 false alarms per minute, lower in 5/5. It was picked from about 14 scored setups, so it's unconfirmed. On Phase 1 boxes the spatial vote cuts voted recall to 0.356: the any-box vote there partly confirms drones with alarms on other objects.
+- **Score fusion** (GRU + CNN confidence) raises AUC less than retraining does (0.918 at 3 boxes). Recalibrating the threshold alone only moves the operating point.
+- **Miss analysis:** on CNN boxes the original GRU accepts 87–97% of DJI drones, but 49% of Betafpv and 60% of DarwinFPV hits. In Phase 1's larger boxes it accepts those at 87% and 85%. Small FPV drones in tight CNN boxes have too few events.
+- **CfC + memory on real Phase 1 boxes:** AUC 0.910 against the GRU's 0.931. The GRU still leads.
+- **The demo loop replayed** (Phase 1, GRU, vote, `src/tracker.py`): the drone is boxed 59.8% of the time with the tracker, against 26.9% from alarm boxes alone (+0.329 ± 0.010, 5/5). Off-drone box time falls from 14.6 to 8.3 s per minute.
+- **Latency** on Chris's laptop (AC power, idle): Phase 1 + GRU at 11.5 ms mean and 15.1 ms 95th percentile per window; the CNN path at 33 ms on CPU. All under the 250 ms budget. On battery under load, 3–4× slower.
+- The 2-fold detector folds are unequal (validation AP50 0.765 and 0.629), which is a caveat on everything fitted to out-of-fold boxes.
+
+## November 28, 2026 (Chris): CNN finder: it finds more drones, but the GRU rejects most of the extra ones
+
+**Run:** `src/finder_cnn.py` (full-frame detector `runs/fred-detector-phase3`, 8 epochs, Phase 3 training recordings only), scored through `src/finder_gru.py --finder cnn`. Phase 3 validation, 5 seeds, detector seed N paired with GRU seed N.
+
+| Setup | Finder recall | Recall | False/min | 3-of-4: recall / false/min |
+|---|---:|---:|---:|---:|
+| Phase 1, 1 box (application) | 0.662 | 0.606 | 12.9 | 0.535 / 6.4 |
+| Phase 1, 3 boxes | 0.729 | 0.662 | 20.0 | 0.601 / 13.5 |
+| CNN, 1 box | 0.799 ± 0.009 | 0.626 | 13.1 | 0.533 / 6.0 |
+| CNN, 3 boxes | 0.881 ± 0.008 | 0.714 | 48.9 | 0.648 / 35.4 |
+
+- The GRU's AUC is 0.931 on Phase 1 boxes and 0.872 on CNN boxes. It confirms 92% of Phase 1's hits but 78% of the CNN's. **The GRU, not the finder, is the bottleneck on CNN boxes.**
+- At 1 box, the two finders tie end to end (+0.021 ± 0.017 recall).
+- Training the detector for 16 epochs instead of 8 gave AP50 0.764 against 0.757 (+0.006 ± 0.011), so 8 wasn't undertrained.
+- The GRU-per-cell finder plan (`docs/PLAN_cell_gru_finder.md`) is shelved, since finder recall is above its 0.85 cutoff.
+
+Files: `runs/finder-cnn.json`, `runs/finder-gru-cnn.json`, `runs/finder-gru-cnn-1box.json`, `runs/finder-gru-phase1-3box.json`, `runs/fred-detector-phase3-e16/`.
+
 ## November 26, 2026: Phase 3 CfC sweep (Chris's lane, finished on Max's machine): the GRU still leads
 
 **Run:** `time_mmcfc`, plain and drop-trained (0.9), on the Phase 3 split at rates 0.0003, 0.001 and 0.003, 5 seeds, protocol unchanged (Chris ran `--threads 1 --script`). Chris trained seeds 0 to 3 and seed 4 up to epochs 15 to 28 on Windows (torch 2.15.0); **seed 4 of every run was finished on Max's Mac** (torch 2.12.1) from Chris's committed checkpoints, so it isn't bit-identical to what his laptop would have produced. At 0.01 both versions diverged on seed 0 (non-finite loss) and weren't rerun. Results, the packet-drop test and the event test are on the `chris` branch under `runs/phase3-cfc-2026-11-25/`; the GRU lane's event test is `runs/phase3-2026-11-24/lr0.01/event_shift.json`.
