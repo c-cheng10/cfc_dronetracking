@@ -71,7 +71,27 @@ What it means:
 - **The tracker more than doubles the time the drone is boxed** while it flies (27% → 60%), and cuts the time a box sits on nothing by 43%.
 - The reason: an alarm box comes every 0.25 s and covers a 0.5 s swept area, while the tracker re-centres on the drone 30 times a second.
 - This is the "tracks the drone while it's flying" requirement for the demo, measured.
-- About 60% boxed overall includes the small FPV drones (see E8). The DJI-class numbers will be higher, but they weren't broken out because that wasn't in the plan.
+- ~~About 60% boxed overall includes the small FPV drones (see E8). The DJI-class numbers will be higher.~~ **Corrected by E12 below:** this holds for the Mini 3 and Tello, but **not for the DJI Mini 2, the class closest to the demo's Mini 4K, which is boxed 51% of the time.**
+
+### E12. The same replay by drone type
+
+Each recording is grouped by its annotated drone class. Mean ± std over 5 seeds:
+
+| Drone (recordings) | Boxed, tracker | Boxed, alarms only | Box on nothing, tracker / alarms (s per min) |
+|---|---|---|---|
+| DJI Mini 2 (3) | 0.513 ± 0.023 | 0.333 ± 0.015 | 3.4 / 4.6 |
+| DJI Mini 3 (2) | **0.909 ± 0.004** | 0.551 ± 0.009 | 1.9 / 16.6 |
+| DJI Tello EDU (3) | 0.636 ± 0.012 | 0.533 ± 0.017 | 1.4 / 3.5 |
+| Betafpv air75 (3) | 0.486 ± 0.019 | 0.042 ± 0.003 | 14.2 / 20.3 |
+| DarwinFPV cineape20 (3) | 0.502 ± 0.026 | 0.050 ± 0.002 | 14.4 / 24.6 |
+| Two types (1) | 0.667 ± 0.029 | 0.155 ± 0.007 | 17.4 / 22.9 |
+
+What it means:
+- **On the DJI drones, boxes rarely sit on nothing** (1.4–3.4 s per minute with the tracker). Nearly all the off-drone box time comes from the FPV recordings.
+- **The Mini 2's 51% isn't a tracker failure.** In E8, started once, the tracker followed all three Mini 2 flights end to end. The limit is upstream: the Phase 1 finder and GRU confirm the Mini 2 less often, so there are fewer alarms to start and re-anchor tracks. **Expect roughly half the flight boxed for the Mini 4K in the demo, not 90%.** Max's live test will give the real number, and the drone's distance matters most.
+- For the FPV drones, the alarm boxes almost never count as covering the drone (4–5%) while the tracker does (49–50%). Phase 1's box is a 0.5 s swept cluster, and a small fast drone is rarely at its centre. The tracker re-centres on the drone's events.
+
+Files: `runs/demo-replay.json` (per recording and seed; E11's totals are identical to `runs/demo-replay-e11.json`).
 
 Ground truth is matched at each 30 Hz step to the annotation nearest it (within half a step). The plan said "at every annotation time", which is the same thing to within 17 ms.
 

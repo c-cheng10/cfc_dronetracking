@@ -22,7 +22,8 @@ for track in tracker.step(now_us, x, y):
 ## What it does on validation (`docs/RESULTS_overnight_2026-11-29.md`)
 
 - In the replayed demo loop, the drone is boxed 60% of the time while it flies, against 27% from alarm boxes alone (5 seeds, +0.33, all 5 higher).
-- On DJI drones it follows the whole flight within about 5 px. Small FPV drones get dropped within seconds (too few events).
+- On DJI drones it follows the whole flight within about 5 px once started. Small FPV drones get dropped within seconds (too few events).
+- By drone type, the DJI Mini 2 (closest to our Mini 4K) is boxed 51% of the time and the Mini 3 91%. The Mini 2's limit is how often the finder and GRU confirm it, not the tracker. Expect roughly half the flight boxed in the demo, and closer is better.
 - A tracker step takes 0.1 ms. The Phase 1 finder + GRU take 15 ms per window (95th percentile) on Chris's laptop on AC power. **On battery the same code was 3–4× slower, so run the demo plugged in and measure on your machine.**
 
 ## Not for the demo or the application (review after December 1)
