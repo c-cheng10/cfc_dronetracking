@@ -41,8 +41,8 @@ def replay(res, scores, threshold, ev, tracks):
     x, y, t = ev
     c = res["cands"]
     confirmed = any_vote(c, scores > threshold)
-    alarms = sorted((int(res["win_starts"][int(w)]) + finder.WIN_US, row[1:5], s)
-                    for w, row, s, v in zip(c[:, 0], c, scores, confirmed) if v), key=lambda r: r[0])
+    alarms = sorted(((int(res["win_starts"][int(w)]) + finder.WIN_US, row[1:5], s)
+                     for w, row, s, v in zip(c[:, 0], c, scores, confirmed) if v), key=lambda r: r[0])
     tracker, a = Tracker("handoff"), 0
     last_alarm = None
     counts = {d: {"covered": 0, "drone_steps": 0, "off_steps": 0} for d in ("tracker", "alarms only")}
