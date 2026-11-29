@@ -68,12 +68,16 @@ def replay(res, scores, threshold, ev, tracks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--finder", choices=("phase1", "cnn"), default="phase1",
+                        help="cnn: cached CNN boxes, 1 per window, detector seed N with GRU seed N (plan E14)")
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
-    results, packets, counts, _ = load_set("val_phase1", None, 1)
     meta = {r["seed"]: r for r in json.loads((GRU / "results.json").read_text())["runs"]}
-    scores = {s: split_like(results, scores_of("time_gru", GRU, s, packets, counts)) for s in SEEDS}
+    sets = {s: load_set("val_phase1", None, 1) if args.finder == "phase1" else load_set("val", s, 1) for s in SEEDS}
+    scores = {s: split_like(sets[s][0], scores_of("time_gru", GRU, s, sets[s][1], sets[s][2])) for s in SEEDS}
+    by_seed = {s: sets[s][0] for s in SEEDS}
+    results = by_seed[SEEDS[0]]
     prm = json.loads((finder.OUT / "phase1_find_params.json").read_text())
     totals = {s: {d: {"covered": 0, "drone_steps": 0, "off_steps": 0} for d in ("tracker", "alarms only")} for s in SEEDS}
     minutes = 0.0
@@ -86,7 +90,8 @@ def main():
         classes = sorted({g["cls"] for g in tracks.values()})
         per_recording[res["name"]] = {"class": classes[0] if len(classes) == 1 else "mixed", "seeds": {}}
         for s in SEEDS:
-            got, m = replay(res, scores[s][i], meta[s]["threshold"], ev, tracks)
+            assert by_seed[s][i]["name"] == res["name"]
+            got, m = replay(by_seed[s][i], scores[s][i], meta[s]["threshold"], ev, tracks)
             per_recording[res["name"]]["seeds"][s] = {**got, "minutes": m}
             for d in got:
                 for k in got[d]:

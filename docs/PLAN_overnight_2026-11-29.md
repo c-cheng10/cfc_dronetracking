@@ -91,6 +91,14 @@ This tests E7's explanation: that small FPV drones are rejected because tight CN
 - Scored with the baseline `time_gru` at its own saved threshold, at 1 and 3 boxes, both votes. AUC and votes are paired against the baseline on the original boxes.
 - The out-of-fold training boxes aren't used.
 
+## E14. Demo replay with CNN boxes (added at 3:50 AM, after E12 and E7; scored once)
+
+Same replay, metrics and by-type breakdown as E11 and E12. The only change: proposals are the cached CNN validation boxes at 1 box per window (`runs/fred-detector-phase3`, detector seed N), scored by the original `time_gru` seed N at its own saved threshold. Nothing is retrained or re-tuned: this is the "CNN, 1 box" setup already scored in E3–E6.
+
+Primary comparison: the share of time the DJI Mini 2 is boxed with the tracker, CNN against Phase 1, paired by seed. All types and off-drone box time are also reported.
+
+Known risk, not tested here: the CNN learned FRED's 1280×720 view, and the SilkyEvCam is probably 640×480.
+
 ## E9. Latency (`src/bench_latency.py`)
 
 Time per 0.5 s window on this laptop, mean and 95th percentile over one validation recording:
