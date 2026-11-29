@@ -4,7 +4,7 @@ Answer to `docs/REPLY_to_chris_2026-11-29.md` (on `max`).
 
 ## The file
 
-`runs/finder-cnn-val-proposals.csv` has one row per proposal: 5 seeds, the 15 Phase 3 validation recordings and 160,000 rows in all. Columns:
+`runs/finder-cnn-val-proposals.csv` has one row per proposal: 5 seeds, the 15 Phase 3 validation recordings and 87,557 rows in all. Columns:
 - `seed`: detector `runs/fred-detector-phase3/seed_N.pt`.
 - `recording`.
 - `window_start_us`: windows are 0.5 s long and start every 0.25 s.
