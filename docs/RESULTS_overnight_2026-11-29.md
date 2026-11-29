@@ -8,12 +8,14 @@ Hardware: RTX 4060 Laptop GPU and 22 logical cores. The laptop ran on battery (B
 
 1. **Retraining the GRU on CNN boxes fixes the GRU bottleneck.** AUC on CNN boxes rises by +0.04 at 1 box and +0.08 at 3 boxes, in all 5 seeds. With CNN 3 boxes it reaches 0.934–0.936, level with the application's Phase 1 pipeline (0.931).
 2. **The best new pipeline is CNN 3 boxes + fine-tuned GRU + the spatial vote.** It matches the application's voted recall (0.522 against 0.535, paired −0.013 ± 0.032) at **half the false alarms**: 3.3 against 6.4 per minute, lower in all 5 seeds. It was picked as the best of about 14 scored setups, so it needs confirming on fresh data before it's claimed.
-3. **For the demo, the tracker more than doubles the time the drone is boxed** (27% → 60%), and the pipeline runs at 15 ms per window (95th percentile) against a 250 ms budget.
-3a. **For the demo's drone class, switch the finder to the CNN** (E14). The DJI Mini 2 is boxed 93% of the time instead of 51% (+0.42, 5/5 seeds), with the existing GRU and detector and nothing retrained. It's Max's call, and it depends on the CNN working on his live camera.
-4. **The GRU's rejections are small FPV drones in tight CNN boxes.** DJI-class drones are accepted at 87–97%.
-5. **The CfC still trails the GRU on real Phase 1 boxes** (AUC 0.910 against 0.931). On CNN boxes the two are level.
+3. **For the demo, the tracker more than doubles the time the drone is boxed** (27% → 60%, E11), and the pipeline runs at 15 ms per window (95th percentile) against a 250 ms budget (E9).
+4. **For the demo's drone class, the CNN finder is much better than Phase 1** (E14). A DJI Mini 2 is boxed 93% of the time instead of 51% (+0.42, 5/5 seeds), with the existing GRU and detector and nothing retrained. With Phase 1, expect only about half the Mini 2's flight boxed (E12).
+5. **The GRU's rejections on CNN boxes are small FPV drones** (E7). DJI-class drones are accepted at 87–97%. The cause isn't too few events: growing the boxes doesn't help (E13). It's never having trained on CNN boxes, which E6 fixes.
+6. **The CfC still trails the GRU on real Phase 1 boxes** (AUC 0.910 against 0.931, E10). On CNN boxes the two are level.
 
-None of this goes into the application before December 1. It changes models Max owns, needs his agreement, and has only been scored once, on validation.
+**What could change before December 1, and what can't:**
+- The new models (E6) and the spatial vote stay out of the application and the demo. They change models Max owns, need his agreement, and were picked from many setups on validation.
+- **The one change worth making before December 1 is the demo's finder (E14),** and it's Max's call, on his live camera. It uses only existing models and settings fixed on November 28. If the video shows the CNN pipeline, the application must quote the CNN 1-box numbers (53% voted recall, 6.0 false alarms per minute) instead of Phase 1's (54%, 6.4). Both are measured; don't mix them.
 
 ## E1. 2-fold detector
 
