@@ -100,7 +100,7 @@ def main():
     parser.add_argument("--finder", choices=("phase1", "cnn"), default="phase1",
                         help="cnn: boxes from src/finder_cnn.py; detector seed N pairs with GRU seed N")
     parser.add_argument("--detector", type=Path, help="event_detector run trained with --split phase3 (for --finder cnn)")
-    parser.add_argument("--max-cands", type=int, default=finder_cnn.MAX_CANDS, help="boxes per window (for --finder cnn)")
+    parser.add_argument("--max-cands", type=int, help="boxes per window (default: 1 from the frozen Phase 1 params, 3 for cnn)")
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
@@ -109,9 +109,11 @@ def main():
     torch.set_num_threads(4)
     if args.finder == "phase1":
         prm = json.loads((phase1.OUT_DIR / "phase1_find_params.json").read_text())
-        same = lambda name, ev, tracks: finder.run_sequence(name, prm, ev=ev[:3], tracks=tracks)
+        prm["max_cands"] = args.max_cands = args.max_cands or prm["max_cands"]
+        same =lambda name, ev, tracks: finder.run_sequence(name, prm, ev=ev[:3], tracks=tracks)
         runs = {seed: same for seed in SEEDS}          # one finder for every seed, computed once
     else:
+        args.max_cands = args.max_cands or finder_cnn.MAX_CANDS
         runs = {seed: partial(finder_cnn.run_sequence, model=finder_cnn.load_detector(args.detector, seed),
                               max_cands=args.max_cands) for seed in SEEDS}
     train_seq, val_seq = load_splits("phase3")
