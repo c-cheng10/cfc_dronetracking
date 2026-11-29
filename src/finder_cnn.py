@@ -50,25 +50,30 @@ def load_detector(run_dir, seed):
     return model.eval()
 
 
-def merge(probs, boxes):
-    """Greedy merge of (n,) probabilities and (n,4) full-resolution boxes -> (boxes, probs), best first."""
+def merge(probs, boxes, owners=False):
+    """Greedy merge of (n,) probabilities and (n,4) full-resolution boxes -> (boxes, probs), best first.
+    owners=True also returns, per input box, the rank of the merged proposal it joined (-1 below MIN_PROB)."""
     keep = probs >= MIN_PROB
-    order = np.argsort(-probs[keep], kind="stable")
-    merged, best = [], []
-    for prob, box in zip(probs[keep][order], boxes[keep][order]):
+    merged, best, owner = [], [], np.full(len(probs), -1)
+    for i in np.flatnonzero(keep)[np.argsort(-probs[keep], kind="stable")]:
+        box = boxes[i]
         cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-        for m in merged:
+        for k, m in enumerate(merged):
             if m[0] - MERGE_PX <= cx <= m[2] + MERGE_PX and m[1] - MERGE_PX <= cy <= m[3] + MERGE_PX:
                 m[:2], m[2:] = np.minimum(m[:2], box[:2]), np.maximum(m[2:], box[2:])
+                owner[i] = k
                 break
         else:
+            owner[i] = len(merged)
             merged.append(box.astype(float).copy())
-            best.append(prob)
-    return np.array(merged).reshape(-1, 4), np.array(best)
+            best.append(probs[i])
+    out = np.array(merged).reshape(-1, 4), np.array(best)
+    return (*out, owner) if owners else out
 
 
-def window_proposals(ev, model, device="cpu"):
-    """All merged proposals for every 0.5 s window of one recording, best first. model must be on device."""
+def window_proposals(ev, model, device="cpu", raw=None):
+    """All merged proposals for every 0.5 s window of one recording, best first. model must be on device.
+    raw: a list that gets, per window, the merge input (frame ends, frame of each peak, probs, boxes, owner ranks)."""
     x, y, t, p = ev
     win_starts = np.arange(0, int(t[-1]) - finder.WIN_US + 1, finder.HOP_US)
     out = []
@@ -81,7 +86,12 @@ def window_proposals(ev, model, device="cpu"):
             conf = np.concatenate([peaks[w * N_FRAMES + f][0] for f in range(N_FRAMES)])
             boxes = np.concatenate([peaks[w * N_FRAMES + f][1] for f in range(N_FRAMES)]) * SCALE
             with np.errstate(over="ignore"):                       # -inf padding becomes probability 0
-                out.append(merge(1 / (1 + np.exp(-conf)), boxes))
+                probs = 1 / (1 + np.exp(-conf))
+            *proposals, owner = merge(probs, boxes, owners=True)
+            out.append(tuple(proposals))
+            if raw is not None:
+                frame = np.repeat(np.arange(N_FRAMES), [len(peaks[w * N_FRAMES + f][0]) for f in range(N_FRAMES)])
+                raw.append((ends[w * N_FRAMES:(w + 1) * N_FRAMES], frame, probs, boxes, owner))
     return out
 
 
@@ -103,6 +113,7 @@ def _check_merge():
     boxes = np.array([[100, 100, 120, 120], [125, 105, 145, 125], [0, 0, 5, 5], [400, 400, 410, 410]], float)
     m, b = merge(probs, boxes)
     assert np.allclose(m, [[100, 100, 145, 125], [400, 400, 410, 410]]) and np.allclose(b, [0.9, 0.8]), (m, b)
+    assert list(merge(probs, boxes, owners=True)[2]) == [0, 0, -1, 1]
 
 
 def main():
