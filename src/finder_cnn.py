@@ -67,8 +67,8 @@ def merge(probs, boxes):
     return np.array(merged).reshape(-1, 4), np.array(best)
 
 
-def window_proposals(ev, model):
-    """All merged proposals for every 0.5 s window of one recording, best first."""
+def window_proposals(ev, model, device="cpu"):
+    """All merged proposals for every 0.5 s window of one recording, best first. model must be on device."""
     x, y, t, p = ev
     win_starts = np.arange(0, int(t[-1]) - finder.WIN_US + 1, finder.HOP_US)
     out = []
@@ -76,7 +76,7 @@ def window_proposals(ev, model):
         ends = (chunk[:, None] + finder.WIN_US * np.arange(1, N_FRAMES + 1) // N_FRAMES).ravel()
         i0, i1 = np.searchsorted(t, ends - FRAME_US), np.searchsorted(t, ends)
         frames = torch.from_numpy(np.stack([event_frame(x[a:b], y[a:b], p[a:b]) for a, b in zip(i0, i1)]))
-        peaks = predict(model, frames, "cpu")
+        peaks = predict(model, frames, device)
         for w in range(len(chunk)):
             conf = np.concatenate([peaks[w * N_FRAMES + f][0] for f in range(N_FRAMES)])
             boxes = np.concatenate([peaks[w * N_FRAMES + f][1] for f in range(N_FRAMES)]) * SCALE
