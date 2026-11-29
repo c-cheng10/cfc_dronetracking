@@ -16,6 +16,7 @@ Each entry says what was run, the numbers, and where the files are. AUC is the p
 - **Miss analysis:** on CNN boxes the original GRU accepts 87–97% of DJI drones, but 49% of Betafpv and 60% of DarwinFPV hits. In Phase 1's larger boxes it accepts those at 87% and 85%.
 - **Growing small CNN boxes to 48 px** for the GRU's input doesn't help (AUC −0.004 ± 0.003 at 1 box, 0/5 higher). It adds events, so recall and false alarms both rise. The rejections come from the GRU never having trained on CNN boxes, not from a lack of events.
 - **The demo replay by drone type:** the DJI Mini 2 (closest to our Mini 4K) is boxed 51% of the time, the Mini 3 91%, the Tello 64%, the FPV drones 49–50%.
+- **The demo replay with CNN boxes and the original GRU** (1 box, nothing retrained): the DJI Mini 2 is boxed **93%** of the time (+0.421 ± 0.018, 5/5), the Tello 86% (+0.225), all drones 64% (+0.043, 5/5). Off-drone box time is 3.3 against 8.3 s per minute. It's worse on FPV drones (−0.11 to −0.22).
 - **CfC + memory on real Phase 1 boxes:** AUC 0.910 against the GRU's 0.931. The GRU still leads.
 - **The demo loop replayed** (Phase 1, GRU, vote, `src/tracker.py`): the drone is boxed 59.8% of the time with the tracker, against 26.9% from alarm boxes alone (+0.329 ± 0.010, 5/5). Off-drone box time falls from 14.6 to 8.3 s per minute.
 - **Latency** on Chris's laptop (AC power, idle): Phase 1 + GRU at 11.5 ms mean and 15.1 ms 95th percentile per window; the CNN path at 33 ms on CPU. All under the 250 ms budget. On battery under load, 3–4× slower.

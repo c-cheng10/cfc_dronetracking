@@ -9,6 +9,7 @@ Hardware: RTX 4060 Laptop GPU and 22 logical cores. The laptop ran on battery (B
 1. **Retraining the GRU on CNN boxes fixes the GRU bottleneck.** AUC on CNN boxes rises by +0.04 at 1 box and +0.08 at 3 boxes, in all 5 seeds. With CNN 3 boxes it reaches 0.934–0.936, level with the application's Phase 1 pipeline (0.931).
 2. **The best new pipeline is CNN 3 boxes + fine-tuned GRU + the spatial vote.** It matches the application's voted recall (0.522 against 0.535, paired −0.013 ± 0.032) at **half the false alarms**: 3.3 against 6.4 per minute, lower in all 5 seeds. It was picked as the best of about 14 scored setups, so it needs confirming on fresh data before it's claimed.
 3. **For the demo, the tracker more than doubles the time the drone is boxed** (27% → 60%), and the pipeline runs at 15 ms per window (95th percentile) against a 250 ms budget.
+3a. **For the demo's drone class, switch the finder to the CNN** (E14). The DJI Mini 2 is boxed 93% of the time instead of 51% (+0.42, 5/5 seeds), with the existing GRU and detector and nothing retrained. It's Max's call, and it depends on the CNN working on his live camera.
 4. **The GRU's rejections are small FPV drones in tight CNN boxes.** DJI-class drones are accepted at 87–97%.
 5. **The CfC still trails the GRU on real Phase 1 boxes** (AUC 0.910 against 0.931). On CNN boxes the two are level.
 
@@ -96,6 +97,32 @@ Files: `runs/demo-replay.json` (per recording and seed; E11's totals are identic
 Ground truth is matched at each 30 Hz step to the annotation nearest it (within half a step). The plan said "at every annotation time", which is the same thing to within 17 ms.
 
 Files: `runs/demo-replay.json`.
+
+### E14. The same replay with CNN boxes and the original GRU
+
+Cached CNN validation boxes at 1 box per window, scored by the original `time_gru` at its own threshold, with nothing retrained or re-tuned. Tracker display, paired by seed against the Phase 1 replay (E12):
+
+| Drone | Boxed, CNN | Boxed, Phase 1 | Paired difference | Box on nothing, CNN / Phase 1 (s per min) |
+|---|---|---|---|---|
+| **DJI Mini 2** | **0.933 ± 0.015** | 0.513 | **+0.421 ± 0.018 (5/5 higher)** | 5.4 / 3.4 |
+| DJI Tello EDU | 0.861 ± 0.050 | 0.636 | +0.225 ± 0.050 (5/5) | 2.2 / 1.4 |
+| DJI Mini 3 | 0.861 ± 0.051 | 0.909 | −0.048 ± 0.049 (1/5) | 1.3 / 1.9 |
+| Betafpv air75 | 0.271 ± 0.088 | 0.486 | −0.215 ± 0.074 (0/5) | 2.5 / 14.2 |
+| DarwinFPV cineape20 | 0.388 ± 0.078 | 0.502 | −0.114 ± 0.057 (0/5) | 1.4 / 14.4 |
+| **All 15 recordings** | **0.641 ± 0.044** | 0.598 | +0.043 ± 0.030 (5/5) | **3.3 / 8.3** (−4.9 ± 0.8) |
+
+What it means:
+- **For the demo's drone class, the CNN finder is far better.** The DJI Mini 2 is boxed 93% of the time instead of 51%, in every seed, with the existing GRU and detector. The Tello gains +0.23.
+- **Overall it's also a bit better:** more time boxed (+0.04) and 60% less box-on-nothing time. It's worse on the small FPV drones, which the demo doesn't fly.
+- This fits E7: the CNN finds the Mini 2 in almost twice as many windows as Phase 1 (5,374 hits against 2,900), and the GRU accepts about 96–97% of either.
+- The CNN 1-box pipeline's headline validation numbers, scored November 28 with fixed settings, are 0.533 voted recall at 6.0 false alarms per minute. Phase 1 gives 0.535 at 6.4. On the application's metric they're level.
+- **Risks before using it in the demo:**
+  - The CNN learned FRED's 1280×720 view (input downscaled to 640×360), and the SilkyEvCam is probably 640×480, so it may not transfer. The Phase 1 grid has the same issue at a smaller scale.
+  - The CNN needs a second model file loaded.
+  - It costs 33 ms per window on CPU, which is still well under 250 ms.
+- **Decision for Max and Chris:** run the demo on the CNN finder (`src/finder_cnn.py`, `runs/fred-detector-phase3/seed_0.pt`) if it works on Max's live camera, and fall back to Phase 1 if it doesn't. If the video shows the CNN pipeline, the application has to describe the pipeline the video shows. The CNN 1-box validation numbers above (53%, 6.0 per minute) are measured and could replace the Phase 1 ones (54%, 6.4 per minute). Don't mix the two.
+
+Files: `runs/demo-replay-cnn.json`.
 
 ## E7. Which drones does the GRU reject? (diagnostic)
 
