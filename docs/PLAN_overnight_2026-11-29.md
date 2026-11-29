@@ -79,6 +79,10 @@ Reported:
 
 5 seeds, paired.
 
+## E12. E11 by drone type (added at 3:45 AM, after E11's totals; diagnostic only)
+
+The same replay and metrics, reported per recording and grouped by the drone class annotated in each recording ("mixed" if more than one). This changes no setting. It answers how the demo loop does on DJI-class drones, the class of the demo's DJI Mini 4K.
+
 ## E9. Latency (`src/bench_latency.py`)
 
 Time per 0.5 s window on this laptop, mean and 95th percentile over one validation recording:

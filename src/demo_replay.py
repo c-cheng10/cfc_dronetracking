@@ -77,19 +77,23 @@ def main():
     prm = json.loads((finder.OUT / "phase1_find_params.json").read_text())
     totals = {s: {d: {"covered": 0, "drone_steps": 0, "off_steps": 0} for d in ("tracker", "alarms only")} for s in SEEDS}
     minutes = 0.0
+    per_recording = {}
     for i, res in enumerate(results):
         x, y, t, _ = finder_cnn.load_events(res["name"])
         hot = finder.hot_pixel_mask(x, y, t, prm["hot_frac"])
         cold = ~hot[y * finder.WIDTH + x]
         ev, tracks = (x[cold], y[cold], t[cold]), finder.load_tracks(res["name"])
+        classes = sorted({g["cls"] for g in tracks.values()})
+        per_recording[res["name"]] = {"class": classes[0] if len(classes) == 1 else "mixed", "seeds": {}}
         for s in SEEDS:
             got, m = replay(res, scores[s][i], meta[s]["threshold"], ev, tracks)
+            per_recording[res["name"]]["seeds"][s] = {**got, "minutes": m}
             for d in got:
                 for k in got[d]:
                     totals[s][d][k] += got[d][k]
         minutes += m
         print(f"{res['name']} done", flush=True)
-    report = {"minutes": minutes, "seeds": {}}
+    report = {"minutes": minutes, "seeds": {}, "recordings": per_recording}
     for s in SEEDS:
         report["seeds"][s] = {d: {"on_drone": v["covered"] / v["drone_steps"],
                                   "off_drone_s_per_min": v["off_steps"] * STEP_US / 1e6 / minutes}
@@ -100,6 +104,12 @@ def main():
         print(f"{d:12} on-drone {np.mean(on):.3f} ± {np.std(on, ddof=1):.3f}   off-drone box {np.mean(off):.2f} ± {np.std(off, ddof=1):.2f} s per min")
     diff = [report["seeds"][s]["tracker"]["on_drone"] - report["seeds"][s]["alarms only"]["on_drone"] for s in SEEDS]
     print(f"tracker - alarms only, on-drone: {np.mean(diff):+.3f} ± {np.std(diff, ddof=1):.3f} (paired)")
+    for cls in sorted({r["class"] for r in per_recording.values()}):          # plan E12
+        recs = [r for r in per_recording.values() if r["class"] == cls]
+        for d in ("tracker", "alarms only"):
+            on = [sum(r["seeds"][s][d]["covered"] for r in recs) / max(sum(r["seeds"][s][d]["drone_steps"] for r in recs), 1) for s in SEEDS]
+            off = [sum(r["seeds"][s][d]["off_steps"] for r in recs) * STEP_US / 1e6 / sum(r["seeds"][s]["minutes"] for r in recs) for s in SEEDS]
+            print(f"  {cls:20} ({len(recs)} rec) {d:12} on-drone {np.mean(on):.3f} ± {np.std(on, ddof=1):.3f}   off-drone {np.mean(off):5.2f} s/min")
     args.out.write_text(json.dumps(report, indent=1) + "\n")
 
 
