@@ -80,14 +80,19 @@ def _build_sequence(sequence, event_path, annotation_path):
     images = np.empty((len(times), 2, HEIGHT, WIDTH), dtype=np.uint8)
     for image, start, end in zip(images, starts, ends, strict=True):
         frame = events[start:end]
-        x = frame["x"].astype(np.int32) // SCALE
-        y = frame["y"].astype(np.int32) // SCALE
-        polarity = frame["p"].astype(np.int32)
-        valid = (x < WIDTH) & (y < HEIGHT) & (polarity < 2)
-        indices = (polarity[valid] * HEIGHT + y[valid]) * WIDTH + x[valid]
-        counts = np.bincount(indices, minlength=image.size).reshape(image.shape)
-        image[:] = counts.clip(max=255)
+        image[:] = event_frame(frame["x"], frame["y"], frame["p"])
     return images, boxes
+
+
+def event_frame(x, y, p):
+    """[2, HEIGHT, WIDTH] uint8 event counts at half resolution, one channel per polarity."""
+    x = np.asarray(x).astype(np.int32) // SCALE
+    y = np.asarray(y).astype(np.int32) // SCALE
+    polarity = np.asarray(p).astype(np.int32)
+    valid = (x < WIDTH) & (y < HEIGHT) & (polarity < 2)
+    indices = (polarity[valid] * HEIGHT + y[valid]) * WIDTH + x[valid]
+    counts = np.bincount(indices, minlength=2 * HEIGHT * WIDTH).reshape(2, HEIGHT, WIDTH)
+    return counts.clip(max=255).astype(np.uint8)
 
 
 def _load_sequence(sequence, cache_dir):

@@ -135,6 +135,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
+    parser.add_argument("--split", choices=("phase1", "phase3"), default="phase1")
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error("--epochs must be positive")
@@ -144,7 +145,7 @@ def main():
     torch.set_num_threads(4)
     args.out.mkdir(parents=True, exist_ok=False)
 
-    train_sequences, val_sequences = load_splits()
+    train_sequences, val_sequences = load_splits(args.split)
     cache = args.out.parent / "fred-detection-cache"
     train_images, train_labels = load_detection_split(train_sequences, cache)
     val_images, val_labels = load_detection_split(val_sequences, cache)
@@ -177,6 +178,7 @@ def main():
         summary[metric] = {"mean": float(np.mean(values)), "std": float(np.std(values, ddof=1))}
     report = {
         "device": device,
+        "split": args.split,
         "torch_version": torch.__version__,
         "epochs": args.epochs,
         "batch_size": BATCH_SIZE,

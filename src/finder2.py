@@ -64,16 +64,17 @@ def propose(window_grids, w, prm):
     return boxes, counts[order]
 
 
-def run_sequence(name, prm, ev, tracks, window_grids=None):
-    """Same output as phase1_find.run_sequence, without the FFT (prominence columns are 0)."""
-    x, y, t = ev
+def run_sequence(name, prm, ev, tracks, window_grids=None, propose_fn=None):
+    """Same output as phase1_find.run_sequence, without the FFT (prominence columns are 0).
+    propose_fn(window_grids, w, prm) -> (boxes, scores) replaces the grid finder (src/finder_cnn.py)."""
+    x, y, t = ev[:3]
     started = time.perf_counter()
-    if window_grids is None:
+    if window_grids is None and propose_fn is None:
         window_grids = grids(x, y, t, prm["cell_px"], prm["hot_frac"])
     win_starts = np.arange(0, int(t[-1]) - finder.WIN_US + 1, finder.HOP_US)
     cand_rows, gt_rows = [], []
     for w, w0 in enumerate(win_starts):
-        boxes, cnts = propose(window_grids, w, prm)
+        boxes, cnts = (propose_fn or propose)(window_grids, w, prm)
         gts = finder.gt_in_window(tracks, w0, w0 + finder.WIN_US)
         matched = np.full(len(boxes), -1)
         ov = None
