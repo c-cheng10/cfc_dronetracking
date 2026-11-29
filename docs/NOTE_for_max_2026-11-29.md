@@ -44,6 +44,15 @@ Suggested order on the live camera:
 3. Watch for resolution: the CNN learned FRED's 1280×720 (input downscaled 2× to 640×360).
 4. Tell Chris which finder the video uses, because the application has to describe that pipeline. CNN 1-box validation is 53% voted recall at 6.0 false alarms per minute; Phase 1 is 54% at 6.4.
 
+## Camera resolution trap (both finders)
+
+The code assumes FRED's 1280×720: `phase1_find.WIDTH, HEIGHT`, and `fred_detection.event_frame`, which halves coordinates and **silently drops events outside 640×360**. If the SilkyEvCam is 640×480:
+- **CNN:** the detector is fully convolutional and takes any frame size divisible by 4. Build frames at scale 1 with height 480 (a 2×480×640 bincount, the same as `event_frame` but without the halving and with the real height). With a similar field of view, one VGA pixel covers about what one input pixel covered in training. Don't use `event_frame` as it is: at scale 2 drones come out half their trained size, and at scale 1 the bottom 120 rows are thrown away. Boxes come back in input pixels, so skip the `* SCALE`.
+- **Phase 1:** `cell_px` 48 was tuned at 1280 wide. At 640 wide the same field of view is about 24 px per cell. Re-tune it only on your own recording, as the handoff says.
+- **Lens:** the field of view sets how big the drone looks. The closer it is to FRED's, the better both finders transfer.
+
+Per-window code for both finders, exactly as the live loop would run it, is in `src/bench_latency.py` (`main()`, the timed blocks).
+
 ## Not for the demo or the application (review after December 1)
 
 The GRU trained on CNN boxes and the spatial vote are in the same branch. They're unconfirmed, and your call. See the results doc, "For Max".
