@@ -4,6 +4,16 @@ Settings were fixed in `docs/PLAN_overnight_2026-11-29.md` (commit ada4df6) befo
 
 Hardware: RTX 4060 Laptop GPU and 22 logical cores. The laptop ran on battery (Balanced power plan) until about 2:40 AM, which slows timings but not results.
 
+## Summary
+
+1. **Retraining the GRU on CNN boxes fixes the GRU bottleneck.** AUC on CNN boxes rises by +0.04 at 1 box and +0.08 at 3 boxes, in all 5 seeds. With CNN 3 boxes it reaches 0.934–0.936, level with the application's Phase 1 pipeline (0.931).
+2. **The best new pipeline is CNN 3 boxes + fine-tuned GRU + the spatial vote.** It matches the application's voted recall (0.522 against 0.535, paired −0.013 ± 0.032) at **half the false alarms**: 3.3 against 6.4 per minute, lower in all 5 seeds. It was picked as the best of about 14 scored setups, so it needs confirming on fresh data before it's claimed.
+3. **For the demo, the tracker more than doubles the time the drone is boxed** (27% → 60%), and the pipeline runs at 15 ms per window (95th percentile) against a 250 ms budget.
+4. **The GRU's rejections are small FPV drones in tight CNN boxes.** DJI-class drones are accepted at 87–97%.
+5. **The CfC still trails the GRU on real Phase 1 boxes** (AUC 0.910 against 0.931). On CNN boxes the two are level.
+
+None of this goes into the application before December 1. It changes models Max owns, needs his agreement, and has only been scored once, on validation.
+
 ## E1. 2-fold detector
 
 Validation AP50, 5 seeds:
@@ -99,3 +109,74 @@ What it means:
 - For the demo with the DJI Mini 4K, the GRU-on-CNN gap barely matters: DJI-class drones are accepted at 87–97% either way.
 
 Files: `runs/finder-misses.json`.
+
+## E3–E6, E10. Scorers on validation boxes
+
+The regression check passed: every baseline reproduces the earlier runs exactly (CNN 1 box 0.533 / 5.99, CNN 3 boxes 0.648 / 35.4, Phase 1 0.535 / 6.44).
+
+**A caveat on reading these numbers.** The planned threshold rule passes 2% of the out-of-fold training negatives. On CNN boxes that's far stricter than the GRU's own threshold: 2.6–7.9 against −0.1 to 0.9 at 3 boxes. So E3 to E6 run at about 1–6 false alarms per minute, against the baseline's 13–49, and their recall falls with it. A recall comparison between them mixes the model with the threshold. **AUC doesn't depend on the threshold, so it's the fair comparison between scorers.**
+
+AUC, hits against misses on the same boxes, 5 seeds, with the paired difference to the baseline GRU:
+
+| Scorer | CNN, 1 box | CNN, 3 boxes |
+|---|---|---|
+| baseline GRU | 0.872 ± 0.010 | 0.851 ± 0.020 |
+| CNN confidence alone | 0.760 (−0.112, 0/5 higher) | 0.873 (+0.023, 4/5) |
+| E4 fusion (GRU + CNN) | 0.894 (+0.022 ± 0.007, 5/5) | 0.918 (+0.068 ± 0.018, 5/5) |
+| **E6 retrain** | 0.913 (+0.041 ± 0.010, 5/5) | **0.936** (+0.085 ± 0.022, 5/5) |
+| **E6 finetune** | **0.916** (+0.044 ± 0.014, 5/5) | 0.934 (+0.083 ± 0.023, 5/5) |
+| E10 CfC + memory | 0.872 ± 0.006 | 0.864 ± 0.022 |
+| *Phase 1 boxes, baseline GRU (the application)* | *0.931 ± 0.011* | |
+| *Phase 1 boxes, CfC + memory* | *0.910 ± 0.004* | |
+
+At each scorer's planned threshold, mean of 5 seeds:
+
+| Setup | Recall | False/min | 3-of-4 vote: recall / false/min | Spatial vote: recall / false/min |
+|---|---|---|---|---|
+| **Application: Phase 1, 1 box, baseline GRU** | 0.606 | 12.9 | **0.535 / 6.4** | 0.356 / 4.6 |
+| CNN 1 box, baseline GRU | 0.626 | 13.1 | 0.533 / 6.0 | 0.493 / 2.4 |
+| CNN 3 boxes, baseline GRU | 0.714 | 48.9 | 0.648 / 35.4 | 0.596 / 10.7 |
+| CNN 3 boxes, E4 fusion | 0.567 | 8.4 | 0.476 / 5.1 | 0.455 / 2.7 |
+| CNN 3 boxes, E6 retrain | 0.641 | 10.1 | 0.543 / 6.1 | 0.516 / 3.3 |
+| **CNN 3 boxes, E6 finetune** | **0.647** | **9.6** | 0.548 / 5.8 | **0.522 / 3.3** |
+| CNN 3 boxes, E3 recalibrated | 0.470 | 6.3 | 0.380 / 3.1 | 0.366 / 1.7 |
+| Phase 1, 1 box, CfC + memory | 0.597 | 15.5 | 0.520 / 9.3 | 0.346 / 7.1 |
+
+CNN 3 boxes with the fine-tuned GRU, paired against the application:
+- **Per window:** recall +0.041 ± 0.022 (5/5 higher) at fewer false alarms (9.6 against 12.9 per minute, lower in 4/5). Better on both counts.
+- **3-of-4 vote:** level. Recall +0.013 ± 0.032 (2/5 higher), false alarms −0.6 ± 2.6 per minute.
+- **Spatial vote, against the application's 3-of-4 vote:** recall −0.013 ± 0.032 (2/5 higher), false alarms **−3.2 ± 2.5 per minute, lower in 5/5**.
+
+What it means:
+- **E6, the GRU trained on CNN boxes, is the fix that works.** It recovers the AUC the GRU lost on CNN boxes, in every seed. Fine-tuning for 10 epochs is as good as retraining for 40, and it's steadier: retrain seed 4 blew up at epoch 29 (loss 3.1) and recovered by epoch 40.
+- **Fusion helps the original GRU, but less than retraining it.** Fusing with the retrained GRU wasn't in the plan.
+- **E3 (recalibration alone) only moves the operating point.** Its AUC equals the baseline's by definition.
+- **The spatial vote shows something about the any-box vote.** On Phase 1 boxes it cuts voted recall from 0.535 to 0.356. Phase 1's single box often jumps between the drone and clutter, so the any-box vote has been confirming drones partly with alarms on *other* objects. On CNN boxes the spatial vote loses much less recall (0.648 → 0.596 at 3 boxes) and removes 70% of the false alarms. The 3-of-4 number in the application counts that cross-object support. It's a true description of the rule as written, but the spatial vote is the more honest number to quote for "the same object confirmed".
+- **CfC + memory on real Phase 1 boxes:** AUC 0.910 against the GRU's 0.931. Voted recall is −0.015 ± 0.022, with +2.9 ± 2.4 more false alarms per minute. This matches FINDINGS: the GRU still leads. On CNN boxes the two are level (0.872 against 0.872).
+- **Selection caveat.** About 14 setups were each scored once on validation. "CNN 3 boxes + fine-tune + spatial vote" was picked after seeing them all, so its validation numbers are optimistic. Confirm it on the test split once Max agrees the models are frozen, or on new recordings.
+
+Files: `runs/finder-fusion.json` (all seeds, thresholds and fusion weights), `runs/finder-fusion-gru/` (E6 weights and loss curves), `runs/finder-fusion-cache/` (boxes and packets).
+
+## E9. Latency (on AC power, nothing else running)
+
+One validation recording, 426 windows after warm-up, 4 CPU threads:
+
+| Path | Mean | 95th percentile | Max |
+|---|---|---|---|
+| **Phase 1 finder + GRU (the demo)** | **11.5 ms** | **15.1 ms** | 26.0 ms |
+| CNN finder + GRU, CPU | 32.8 ms | 37.1 ms | 44.2 ms |
+| CNN finder + GRU, GPU | 27.8 ms | 32.4 ms | 39.7 ms |
+| Tracker step (30 Hz; budget 33 ms) | 0.10 ms | 0.16 ms | 0.45 ms |
+
+- **Everything fits the 250 ms budget with a margin of 6× or more,** including the CNN on the CPU alone.
+- On battery with the GPU busy, the same paths took 3–4× longer (Phase 1 at 47 ms mean, CNN on CPU at 124 ms with a 283 ms max). **Run the demo plugged in.**
+- These are this laptop's numbers. Max's machine has to be measured on its own, which is already in his handoff.
+
+Files: `runs/bench-latency.json`.
+
+## For Max (after December 1)
+
+1. Review `src/finder_fusion.py` (E6 trains a `time_gru` on CNN boxes; your call whether it becomes an arm), `src/tracker.py`, `src/demo_replay.py`, `src/train/event_detector_folds.py`, and the `device` argument added to `src/finder_cnn.py`.
+2. Decide whether "CNN 3 boxes + fine-tuned GRU + spatial vote" is worth confirming on the test split.
+3. The 2-fold split gave unequal folds (AP50 0.63 against 0.76). A split balanced by detector difficulty, or 3 folds, would give fairer out-of-fold boxes.
+4. Untested idea from E7: grow small CNN boxes to at least 48 px before building packets.
