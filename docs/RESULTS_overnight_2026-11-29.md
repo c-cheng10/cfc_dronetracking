@@ -45,3 +45,57 @@ What it means:
 Per-step cost is 0.3 ms mean and 1.8 ms max, against a 33 ms budget.
 
 Files: `runs/tracker-check.json`.
+
+## E11. Demo replay: finder → GRU → vote → tracker
+
+All 15 validation recordings (27.6 camera-minutes), Phase 1 finder at 1 box, `time_gru` at its own threshold, 3-of-4 vote, 5 seeds:
+
+| Display | Drone boxed (share of time) | Box on nothing (s per minute) |
+|---|---|---|
+| Voted alarm boxes alone | 0.269 ± 0.007 | 14.6 ± 1.3 |
+| **With the tracker** | **0.598 ± 0.017** | **8.3 ± 1.5** |
+
+Paired difference in time boxed: **+0.329 ± 0.010**, higher in all 5 seeds.
+
+What it means:
+- **The tracker more than doubles the time the drone is boxed** while it flies (27% → 60%), and cuts the time a box sits on nothing by 43%.
+- The reason: an alarm box comes every 0.25 s and covers a 0.5 s swept area, while the tracker re-centres on the drone 30 times a second.
+- This is the "tracks the drone while it's flying" requirement for the demo, measured.
+- About 60% boxed overall includes the small FPV drones (see E8). The DJI-class numbers will be higher, but they weren't broken out because that wasn't in the plan.
+
+Ground truth is matched at each 30 Hz step to the annotation nearest it (within half a step). The plan said "at every annotation time", which is the same thing to within 17 ms.
+
+Files: `runs/demo-replay.json`.
+
+## E7. Which drones does the GRU reject? (diagnostic)
+
+The share of validation drone hits that the baseline GRU accepts, mean ± std over 5 seeds, at 1 box per window:
+
+| Drone | CNN boxes | Phase 1 boxes |
+|---|---|---|
+| DJI Mini 2 | 0.970 ± 0.014 | 0.958 ± 0.026 |
+| DJI Mini 3 | 0.921 ± 0.035 | 0.977 ± 0.012 |
+| DJI Tello EDU | 0.868 ± 0.042 | 0.955 ± 0.022 |
+| **Betafpv air75** | **0.489 ± 0.064** | 0.872 ± 0.034 |
+| **DarwinFPV cineape20** | **0.601 ± 0.056** | 0.845 ± 0.037 |
+| Drone in fewer than 12 of ~15 frames | 0.327 ± 0.101 | 0.515 ± 0.140 |
+| All | 0.773 | 0.904 |
+
+By box size (area in px², quartiles over all CNN hits):
+
+| CNN box area | 437–1,821 | 1,821–2,732 | 2,732–4,230 | over 4,230 |
+|---|---|---|---|---|
+| Accepted | 0.554 | 0.786 | 0.838 | 0.913 |
+
+By event count in the box: 0.554 / 0.685 / 0.896 / 0.956 from the fewest-events quartile to the most. Phase 1's fewest-events quartile is accepted at 0.820.
+
+By CNN confidence: 0.674 / 0.763 / 0.810 / 0.851 from the least to the most confident quartile.
+
+What it means:
+- **The GRU's losses on CNN boxes are almost all small FPV drones in small boxes.** It accepts 87–97% of the DJI drones the CNN finds, which is about what it does on Phase 1 boxes.
+- The drones themselves aren't the problem. The same Betafpv and DarwinFPV drones are accepted at 85–87% inside Phase 1's boxes. Phase 1 boxes are never smaller than one 48 px grid cell. The CNN boxes these drones fit tightly, often 20–40 px across, so they hold too few events for the GRU.
+- **So the fix is about box size or retraining, not about the drones.** One untested option is to grow small CNN boxes to at least 48 px before building packets. It isn't in tonight's plan, so it's for Max to agree to first.
+- The CNN's confidence carries information the GRU lacks (acceptance rises with it), which is the case for fusion (E4).
+- For the demo with the DJI Mini 4K, the GRU-on-CNN gap barely matters: DJI-class drones are accepted at 87–97% either way.
+
+Files: `runs/finder-misses.json`.
