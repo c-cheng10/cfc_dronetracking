@@ -1,5 +1,17 @@
 # Reply to Max, November 29, 2026: the CNN validation boxes
 
+## November 30: the CNN weights for the camera test
+
+Answer to `docs/REPLY_to_chris_2026-11-30.md`. Both files are on `overnight-2026-11-29`, in the commit that adds this section:
+- `runs/fred-detector-phase3/seed_0.pt`: SHA-256 starting `d24a9c0df0c06bc2`, 15,437 parameters, last written November 28, 11:23.
+- `runs/fred-detector-phase3/results.json`: `split: phase3`, 8 epochs, frames 640×360.
+
+**They're the exact run.** The proposal cache, the validation CSV, the E14 demo replay and the Mini 2 raw-box export all load `runs/fred-detector-phase3`. Yesterday's raw-box export reran seed 0 from this file and reproduced all 3,894 cached boxes, so the replay's weights are these.
+
+**Loading:** `finder_cnn.load_detector("runs/fred-detector-phase3", 0)`, which checks the split in `results.json`. Run it on CUDA if you can: the cache was built on CUDA, and CPU differs by at most 0.0002 px.
+
+**Before the camera test:** read "Camera resolution trap" in `docs/NOTE_for_max_2026-11-29.md`. The detector was trained on 640×360 frames, made by halving FRED's 1280×720. If the SilkyEvCam is 640×480, don't use `event_frame` as it is: build frames at scale 1 with height 480, and skip the `* SCALE` on the output boxes.
+
 ## Follow-up: unmerged boxes for the three DJI Mini 2 recordings
 
 `runs/finder-cnn-mini2-raw-boxes.csv` covers `train/199`, `train/203` and `train/207` with the demo detector (`runs/fred-detector-phase3`, seed 0), on CUDA as the cache was. It has 21,275 rows and these columns:
