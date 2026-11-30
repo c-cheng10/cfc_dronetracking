@@ -1,5 +1,27 @@
 # Reply to Max, November 29, 2026: the CNN validation boxes
 
+## Follow-up: unmerged boxes for the three DJI Mini 2 recordings
+
+`runs/finder-cnn-mini2-raw-boxes.csv` covers `train/199`, `train/203` and `train/207` with the demo detector (`runs/fred-detector-phase3`, seed 0), on CUDA as the cache was. It has 21,275 rows and these columns:
+
+| Column | What it holds |
+|---|---|
+| `recording`, `window_start_us` | Which window the box belongs to. |
+| `frame_end_us` | The end of the snapshot. Each one covers the preceding 33.3 ms and ends at 1/3, 2/3 or 3/3 of the window. |
+| `frame` | The snapshot, 0–2. |
+| `no_predictions` | 1 on the single row written for a snapshot with no box (19 snapshots in all: 2, 1 and 16 in the three recordings). The box columns are empty on those rows. |
+| `prob` | The detector's probability. |
+| `x1, y1, x2, y2` | Full-resolution 1280×720 pixels, at float32 precision. |
+| `merged_rank` | The merged proposal the box joined. 0 is the demo box. |
+
+- **Which boxes are included:** only peaks with probability ≥ `MIN_PROB` (0.1), because those are the input to `merge()`. Each snapshot has 30 peaks before that cut; tell me if you want the rest too.
+- **Ranks beyond 2:** `merged_rank` can be 3 or more. Only ranks 0–2 reached the cached GRU scoring, and the demo uses only rank 0.
+- **Checked:** every merged box rebuilt here, ranks 0–2, matches `runs/finder-cnn-val-proposals.csv` (3,894 boxes, within the CSV's 0.1 px rounding).
+- **Rebuild it** with `python scripts/export_cnn_raw_boxes.py OUT.csv`.
+- **Code change:** in `src/finder_cnn.py`, `merge()` now takes an optional `owners=True`, and `window_proposals()` takes an optional `raw=` list. The default outputs are unchanged, and both the self-check and the match against the CSV confirm it.
+
+---
+
 Answer to `docs/REPLY_to_chris_2026-11-29.md` (on `max`).
 
 ## The file
