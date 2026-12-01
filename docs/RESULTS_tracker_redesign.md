@@ -125,7 +125,8 @@ So on the CNN, the extra off-drone time doesn't come from the Mini 2 recordings.
 | 1, per-frame detections | `273d8bd` |
 | 2, tracker | `a6d56ad` |
 | 3, pre-registration (plan, replay `--detect`, ID switches, `--bench`) | `40203ee` |
-| 3–5, results and live wiring | the commit that adds this file |
+| 5, live wiring (`--tracker detect`, `--detect-every`) | `27cc489` |
+| 3–4, results, speed and this report | `9462e87` |
 
 **Run artefacts** (gitignored, under `runs/`):
 - `frame-detections/val_seed{0-4}.npz`;
