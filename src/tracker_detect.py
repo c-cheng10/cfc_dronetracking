@@ -286,5 +286,71 @@ def _self_check():
     print("tracker_detect self-checks passed")
 
 
+def bench(n=300, recording="train/206"):
+    """Plan E17 step 4: the detector on one 640x480 frame (batch 1, as live) and one tracker update with 1-3 tracks."""
+    import platform
+    import time
+
+    import torch
+
+    from src import finder_cnn
+    from src.data.fred_detection import FRAME_US
+    from src.frame_detections import detections
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = finder_cnn.load_detector("runs/fred-detector-phase3", 0).to(device)
+    x, y, t, p = finder_cnn.load_events(recording)                     # a training recording, cropped to the VGA sensor
+    ends = np.linspace(2e6, int(t[-1]) - 1e6, n).astype(np.int64)
+    frames = []
+    for e in ends:
+        a, b = np.searchsorted(t, [e - FRAME_US, e])
+        keep = (x[a:b] < 640) & (y[a:b] < 480) & (p[a:b] < 2)
+        idx = (p[a:b][keep].astype(np.int64) * 480 + y[a:b][keep]) * 640 + x[a:b][keep]
+        frames.append(np.bincount(idx, minlength=2 * 480 * 640).reshape(2, 480, 640).clip(max=255).astype(np.uint8))
+    det_ms, trk_ms = [], {1: [], 2: [], 3: []}
+    with torch.inference_mode():
+        for f in frames[:10]:                                           # warm-up
+            detections(torch.from_numpy(f[None]), model, device)
+        for f in frames:
+            t0 = time.perf_counter()
+            detections(torch.from_numpy(f[None]), model, device)
+            if device == "cuda":
+                torch.cuda.synchronize()
+            det_ms.append((time.perf_counter() - t0) * 1e3)
+    rng = np.random.default_rng(0)
+    for n_tracks in trk_ms:
+        tr = DetectTracker()
+        pos = rng.uniform(100, 500, (n_tracks, 2))
+        for f in range(1, n + 1):
+            pos += rng.normal(0, 3, pos.shape)
+            boxes = np.concatenate([pos - 10, pos + 10], axis=1)
+            clutter = rng.uniform(0, 600, (4, 2))
+            boxes = np.concatenate([boxes, np.concatenate([clutter, clutter + 15], axis=1)])
+            probs = np.concatenate([np.full(n_tracks, 0.9), rng.uniform(0.1, 0.5, 4)])
+            t0 = time.perf_counter()
+            tr.step(f * FRAME_STEP_US, probs, boxes)
+            if f > 10:
+                trk_ms[n_tracks].append((time.perf_counter() - t0) * 1e3)
+    q = lambda v: f"mean {np.mean(v):.2f} ms, p95 {np.percentile(v, 95):.2f} ms"
+    total = np.array(det_ms) + np.array(trk_ms[3][:len(det_ms)] + [np.mean(trk_ms[3])] * max(0, len(det_ms) - len(trk_ms[3])))
+    report = {"device": device, "machine": f"{platform.machine()} {platform.processor()}", "torch_threads": torch.get_num_threads(),
+              "detector_ms": det_ms, "tracker_ms": trk_ms}
+    print(f"device {device} ({report['machine']}, {report['torch_threads']} threads)")
+    print(f"detector, 640x480 batch 1: {q(det_ms)}")
+    for k, v in trk_ms.items():
+        print(f"tracker update, {k} track(s) + 4 clutter detections: {q(v)}")
+    print(f"detector + tracker (3 tracks): {q(total)}; budget 33.3 ms per frame -> "
+          f"{'30 Hz' if np.percentile(total, 95) <= 33.3 else 'over budget: run the detector every 2nd frame (15 Hz)'}")
+    return report
+
+
 if __name__ == "__main__":
+    import argparse
+    import json
+    from pathlib import Path
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--bench", type=Path, metavar="OUT", help="plan E17 step 4: time the detector and the tracker, write OUT")
+    args = ap.parse_args()
     _self_check()
+    if args.bench:
+        args.bench.write_text(json.dumps(bench(), indent=1) + "\n")
