@@ -8,12 +8,17 @@ The alarm decision is the scored pipeline, unchanged: every 0.25 s on the last 0
 seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws (default: the best measured per finder in plan E15b); it never alarms.
 Camera frames for the CNN are built at the sensor's own resolution (FRED's event_frame would halve them and drop
 rows past 360); --cnn-upscale enlarges them when the drone is smaller than the CNN's training drones.
-Logs: runs/live/<stamp>.csv per window; at exit, processing time per window and the lag behind the data.
+Outputs, one <stamp> per run: runs/live/<stamp>.csv per window (line-buffered); live runs also <stamp>.raw (events) and
+<stamp>.mp4 (the annotated view; --no-video to skip). At exit: processing time per window and the lag behind the data.
+Stop with q, Esc, Ctrl-C or the window's close button so the .mp4 is finalised. Tested live on a SilkyEvCam Gen3.1
+(640x480) with OpenEB 5.2: see docs/LIVE_DEMO_RESULTS_2026-11-30.md.
 """
 
 import argparse
 import csv
 import json
+import queue
+import signal
 import threading
 import time
 from collections import deque
@@ -54,34 +59,54 @@ def fred_source(name, speed):
         yield x[a:b], y[a:b], t[a:b], p[a:b]
 
 
-def metavision_source(path):
-    from metavision_core.event_io import EventsIterator                 # untested here: no camera on Chris's laptop
+def open_camera():
+    """First camera found -> (device, width, height). Tested with a SilkyEvCam Gen3.1 (640x480) on OpenEB 5.2."""
+    from metavision_core.event_io.raw_reader import initiate_device
+    device = initiate_device("")
+    geometry = device.get_i_geometry()
+    return device, geometry.get_width(), geometry.get_height()
+
+
+def metavision_source(path, device=None, raw=None):
+    from metavision_core.event_io import EventsIterator
     if path:
         it = EventsIterator(input_path=path, delta_t=CHUNK_US)
     else:
-        OUT.mkdir(parents=True, exist_ok=True)
-        raw = OUT / f"{datetime.now():%Y%m%d-%H%M%S}.raw"
         try:
-            from metavision_core.event_io.raw_reader import initiate_device
-            device = initiate_device("")
             device.get_i_events_stream().log_raw_data(str(raw))
-            it = EventsIterator.from_device(device, delta_t=CHUNK_US)
             print(f"recording raw events to {raw}")
         except Exception as e:                                          # API differs across SDK versions
             print(f"WARNING: not recording raw events ({e}); use metavision_simple_recorder alongside")
-            it = EventsIterator(input_path="", delta_t=CHUNK_US)
+        it = EventsIterator.from_device(device, delta_t=CHUNK_US)
+    last_t = -1
     for ev in it:
         if len(ev):
-            yield (ev["x"].astype(np.int32), ev["y"].astype(np.int32), ev["t"].astype(np.int64), ev["p"].astype(np.float32))
+            t = ev["t"].astype(np.int64)                                # HAL "NonMonotonicTimeHigh": a few events up to 4 ms out
+            if (np.diff(t) < 0).any() or t[0] < last_t:                 # of order, which gave negative packet gaps -> NaN scores
+                order = np.argsort(t, kind="stable")                    # sort within the chunk, then lift the few that fall
+                ev, t = ev[order], np.maximum(t[order], last_t)         # before the previous chunk's end onto it
+            last_t = int(t[-1])
+            yield (ev["x"].astype(np.int32), ev["y"].astype(np.int32), t, ev["p"].astype(np.float32))
 
 
 def sensor_size(args, fred):
     if fred:
         return finder.WIDTH, finder.HEIGHT
     from metavision_core.event_io import EventsIterator
-    if args.source != "live":
-        return EventsIterator(input_path=args.source).get_size()[::-1]   # get_size() is (height, width)
-    return args.width, args.height
+    return EventsIterator(input_path=args.source).get_size()[::-1]       # get_size() is (height, width)
+
+
+def count_stats():
+    """fred_stats() without the FRED events: the packet rows are the Phase 1 CSV's drone and active windows, so the
+    mean/std of their log1p event counts come straight from the committed CSVs. Matches the count_mean/count_std
+    saved in runs/phase3-cfc-2026-11-25 model bundles (7.447931, 2.316330) to 1e-6."""
+    from src import phase1_fft as phase1
+    counts = []
+    for sequence in load_splits("phase3")[0]:
+        with phase1.csv_path(sequence).open(newline="") as source:
+            counts += [float(r["event_count"]) for r in csv.DictReader(source) if r["background_type"] in {"drone", "active"}]
+    log_count = np.log1p(np.array(counts, dtype=np.float32))
+    return float(log_count.mean()), float(log_count.std())
 
 
 # ---------------------------------------------------------------- one 0.5 s window -> (box, n events, score)
@@ -92,8 +117,7 @@ class Pipeline:
         if cell_px:
             self.prm["cell_px"] = cell_px
         if not STATS.exists():                                          # mean/std of training log counts, once
-            from src.finder_fusion import fred_stats
-            STATS.write_text(json.dumps(fred_stats()))
+            STATS.write_text(json.dumps(count_stats()))
         self.stats = tuple(json.loads(STATS.read_text()))
         self.gru = PACKET_ARMS["time_gru"][2](2)
         self.gru.load_state_dict(torch.load(GRU / "seed_0.pt", map_location="cpu"))
@@ -138,7 +162,60 @@ class Pipeline:
 
 
 # ---------------------------------------------------------------- display
-def draw(img_events, tracks, banner, width, height, bearing_fn):
+RED = (0, 0, 255)                     # BGR
+
+
+def tag(img, text, x, y, scale):
+    """Red text on a black plate, readable over dense events."""
+    import cv2
+    (w, h), base = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 2)
+    x = int(min(max(x, 0), img.shape[1] - w - 4))
+    cv2.rectangle(img, (x, y - h - 4), (x + w + 4, y + base), (0, 0, 0), -1)
+    cv2.putText(img, text, (x + 2, y), cv2.FONT_HERSHEY_SIMPLEX, scale, RED, 2, cv2.LINE_AA)
+
+
+class VideoRecorder:
+    """The annotated view to an .mp4 on its own thread (OpenCV releases the GIL), so encoding never delays the detector.
+    Paced by event time: the clip plays at real speed even when drawing falls behind, by repeating the last frame."""
+    FPS = 30
+
+    def __init__(self, path):
+        self.path, self.frames = path, queue.Queue(maxsize=90)
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def add(self, t_us, img):
+        try:
+            self.frames.put_nowait((t_us, img))
+        except queue.Full:                                              # encoder behind: skip; the gap repeats a frame
+            pass
+
+    def _run(self):
+        import cv2
+        writer = t_first = last = None
+        written = 0
+        while (item := self.frames.get()) is not None:
+            t_us, img = item
+            if writer is None:
+                writer = cv2.VideoWriter(str(self.path), cv2.VideoWriter_fourcc(*"mp4v"), self.FPS, img.shape[1::-1])
+                t_first = t_us
+            due = (t_us - t_first) * self.FPS // 1_000_000 + 1
+            while last is not None and written < due - 1:
+                writer.write(last)
+                written += 1
+            if written < due:
+                writer.write(img)
+                written += 1
+            last = img
+        if writer is not None:
+            writer.release()
+
+    def close(self):
+        self.frames.put(None)
+        self.thread.join()
+
+
+def draw(img_events, tracks, banner, width, height, bearing_fn, candidate=None, threshold=None):
     import cv2
     on, off = img_events
     img = np.full((height, width, 3), 18, np.uint8)
@@ -146,26 +223,32 @@ def draw(img_events, tracks, banner, width, height, bearing_fn):
     img[on > 0] = (235, 235, 235)
     k = SHOW_W / width
     img = cv2.resize(img, (SHOW_W, int(height * k)), interpolation=cv2.INTER_NEAREST)
+    if candidate is not None and candidate[0] is not None:             # --show-candidates: the finder's box, every window
+        box, score = candidate
+        x1, y1, x2, y2 = (box * k).astype(int)
+        hot = score > threshold
+        cv2.rectangle(img, (x1, y1), (x2, y2), RED, 2 if hot else 1)
+        tag(img, f"cand p={1 / (1 + np.exp(-score)):.2f}" + (" FIRE" if hot else ""), x1, min(y2 + 18, img.shape[0] - 4), 0.45)
     for tr in tracks:
         x1, y1, x2, y2 = (tr.box * k).astype(int)
-        colour = (0, 165, 255) if tr.coasting else (60, 220, 60)
+        x1, y1, x2, y2 = x1 - 4, y1 - 4, x2 + 4, y2 + 4                # a little margin so the drone itself stays visible
         if tr.coasting:                                                 # dashed: following events, no fresh GRU alarm
-            for i in range(x1, x2, 8):
-                cv2.line(img, (i, y1), (min(i + 4, x2), y1), colour, 2)
-                cv2.line(img, (i, y2), (min(i + 4, x2), y2), colour, 2)
-            for j in range(y1, y2, 8):
-                cv2.line(img, (x1, j), (x1, min(j + 4, y2)), colour, 2)
-                cv2.line(img, (x2, j), (x2, min(j + 4, y2)), colour, 2)
+            for i in range(x1, x2, 12):
+                cv2.line(img, (i, y1), (min(i + 6, x2), y1), RED, 3)
+                cv2.line(img, (i, y2), (min(i + 6, x2), y2), RED, 3)
+            for j in range(y1, y2, 12):
+                cv2.line(img, (x1, j), (x1, min(j + 6, y2)), RED, 3)
+                cv2.line(img, (x2, j), (x2, min(j + 6, y2)), RED, 3)
         else:
-            cv2.rectangle(img, (x1, y1), (x2, y2), colour, 2)
+            cv2.rectangle(img, (x1, y1), (x2, y2), RED, 3)
         trail = np.array([(px * k, py * k) for _, px, py in tr.trail], np.int32)
         if len(trail) > 1:
-            cv2.polylines(img, [trail], False, colour, 1)
-        label = f"#{tr.id} p={1 / (1 + np.exp(-tr.score)):.2f}" + (" COASTING" if tr.coasting else "")   # score is a logit
+            cv2.polylines(img, [trail], False, RED, 2)
+        label = f"DRONE #{tr.id} p={1 / (1 + np.exp(-tr.score)):.2f}" + (" COASTING" if tr.coasting else "")   # score is a logit
         b = bearing_fn(*tr.centre)
         if b:
             label += f"  az {b[0]:+.1f}  el {b[1]:+.1f}"
-        cv2.putText(img, label, (x1, max(y1 - 6, 14)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 1, cv2.LINE_AA)
+        tag(img, label, x1, max(y1 - 8, 44), 0.6)
     cv2.rectangle(img, (0, 0), (SHOW_W, 26), (0, 0, 0), -1)
     cv2.putText(img, banner, (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
     return img
@@ -189,20 +272,29 @@ def main():
                     help="auto: the best measured display per finder (E15b): fast with phase1, handoff with cnn")
     ap.add_argument("--focal-mm", type=float, default=8.0, help="Computar M0814-MP2: 8 mm")
     ap.add_argument("--pitch-mm", type=float, default=0.015, help="SilkyEvCam VGA pixel pitch (check the datasheet)")
-    ap.add_argument("--width", type=int, default=640)
-    ap.add_argument("--height", type=int, default=480)
     ap.add_argument("--cnn-upscale", type=int, default=1, help="pick on our own recording, never on FRED validation")
     ap.add_argument("--cell-px", type=int, help="Phase 1 cell size override (frozen 48 was tuned at 1280 wide)")
     ap.add_argument("--speed", type=float, default=1.0, help="FRED replay speed; 0 = as fast as possible")
     ap.add_argument("--seconds", type=float, help="stop after this much data")
     ap.add_argument("--no-display", action="store_true")
-    ap.add_argument("--video", type=Path, help="also write the annotated view to this .mp4")
+    ap.add_argument("--video", type=Path, help="write the annotated view to this .mp4 (live: runs/live/<stamp>.mp4 by default)")
+    ap.add_argument("--no-video", action="store_true", help="live: don't record the annotated view")
     ap.add_argument("--snapshot", type=Path, help="save the last drawn view to this .png at exit")
+    ap.add_argument("--show-candidates", action="store_true",
+                    help="debug: draw the finder's box and GRU probability every window (thin red; thicker with FIRE when the GRU fires)")
     args = ap.parse_args()
 
     fred = args.source.startswith(("train/", "val/", "test/"))
-    width, height = sensor_size(args, fred)
-    source = fred_source(args.source, args.speed) if fred else metavision_source("" if args.source == "live" else args.source)
+    OUT.mkdir(parents=True, exist_ok=True)
+    stamp = f"{datetime.now():%Y%m%d-%H%M%S}"                           # one name for the run's .raw, .csv and .mp4
+    if args.source == "live" and not args.video and not args.no_video:
+        args.video = OUT / f"{stamp}.mp4"
+    if args.source == "live":
+        camera, width, height = open_camera()
+        source = metavision_source("", camera, OUT / f"{stamp}.raw")
+    else:
+        width, height = sensor_size(args, fred)
+        source = fred_source(args.source, args.speed) if fred else metavision_source(args.source)
     mode = f"REPLAY: {args.source} (FRED)" if fred else ("LIVE" if args.source == "live" else f"REPLAY: {Path(args.source).name}")
     pipe = Pipeline(args.finder, width, height, fred, args.cnn_upscale, args.cell_px)
     if fred:                                                            # as validated: mask from the whole recording
@@ -216,18 +308,26 @@ def main():
     draw_frames = not args.no_display or args.video or args.snapshot
     if draw_frames:
         import cv2
-    OUT.mkdir(parents=True, exist_ok=True)
-    log_path = OUT / f"{datetime.now():%Y%m%d-%H%M%S}.csv"
-    log = csv.writer(open(log_path, "w", newline=""))
+    log_path = OUT / f"{stamp}.csv"
+    log_file = open(log_path, "w", newline="", buffering=1)             # line-buffered: readable while running
+    log = csv.writer(log_file)
     log.writerow(["wall_s", "window_start_us", "x1", "y1", "x2", "y2", "n_events", "score", "alarm", "voted", "track_id", "coasting", "ms", "lag_ms"])
     print(f"{mode} | finder {args.finder} | tracker {args.tracker} | {width}x{height} | GRU threshold {pipe.threshold:.3f} | {pipe.device}")
 
     chunks, fired, known = deque(), deque(maxlen=4), set()
     t0 = next_win = next_step = None
     calib, calibrating = [], not fred
-    ms, steps_ms, lags, writer, last_draw, img = [], [], [], None, 0.0, None
+    ms, steps_ms, lags, last_draw, last_draw_t, img = [], [], [], 0.0, 0, None
+    candidate, on_top = None, False
+    recorder = VideoRecorder(args.video) if args.video else None
+    if recorder:
+        print(f"recording the annotated view to {args.video}")
+    stop = []                                                           # Ctrl-C ends the loop cleanly, so the .mp4 is finalised
+    signal.signal(signal.SIGINT, lambda *_: stop.append(1))
     wall0 = time.perf_counter()
     for x, y, t, p in source:
+        if stop:
+            break
         arrived = time.perf_counter()
         if not len(t):
             continue
@@ -264,6 +364,7 @@ def main():
             i0, i1 = np.searchsorted(et, [w0, next_win])
             s0 = time.perf_counter()
             box, n, score = pipe.window(ex[i0:i1], ey[i0:i1], et[i0:i1], ep[i0:i1], w0)
+            candidate = (box, score) if args.show_candidates and score is not None else None
             alarm = score is not None and score > pipe.threshold
             fired.append(alarm)
             voted = alarm and sum(fired) >= 3
@@ -278,25 +379,29 @@ def main():
                           "" if score is None else f"{score:.4f}", int(alarm), int(voted),
                           track.id if track else "", int(track.coasting) if track else "", f"{ms[-1]:.1f}", f"{lags[-1]:.1f}"])
             next_win += finder.HOP_US
-        if draw_frames and (time.perf_counter() - last_draw >= 1 / 30):
-            last_draw = time.perf_counter()
+        due = (time.perf_counter() - last_draw >= 1 / 30) if args.source == "live" else (now - last_draw_t >= 33_333)
+        if draw_frames and due:                                         # 30 fps of wall time live, of event time in replays
+            last_draw, last_draw_t = time.perf_counter(), now
             ex, ey, et, ep = recent(now - STEP_US)
             i0 = np.searchsorted(et, now - STEP_US)
             frame = pipe.frame(ex[i0:], ey[i0:], ep[i0:]) if not fred else event_frame(ex[i0:], ey[i0:], ep[i0:]).repeat(2, 1).repeat(2, 2)
             p95 = np.percentile(ms[-40:], 95) if ms else 0
             banner = (f"{mode} | {args.finder} finder | {(now - t0) / 1e6:6.1f} s | window p95 {p95:5.1f} ms"
                       f" | lag {lags[-1] if lags else 0:5.0f} ms | tracks {len(tracker.tracks)}")
-            img = draw((frame[1], frame[0]), tracker.tracks, banner, width, height, bearing_fn)
-            if args.video:
-                if writer is None:
-                    writer = cv2.VideoWriter(str(args.video), cv2.VideoWriter_fourcc(*"mp4v"), 30, img.shape[1::-1])
-                writer.write(img)
+            img = draw((frame[1], frame[0]), tracker.tracks, banner, width, height, bearing_fn, candidate, pipe.threshold)
+            if recorder:
+                recorder.add(now, img)
             if not args.no_display:
                 cv2.imshow("cfc drone tracker", img)
-                if cv2.waitKey(1) & 0xFF in (27, ord("q")):
-                    break
-    if writer is not None:
-        writer.release()
+                if not on_top:                                          # else it can open behind the terminal
+                    cv2.setWindowProperty("cfc drone tracker", cv2.WND_PROP_TOPMOST, 1)
+                    on_top = True
+                if cv2.waitKey(1) & 0xFF in (27, ord("q")) or cv2.getWindowProperty("cfc drone tracker", cv2.WND_PROP_VISIBLE) < 1:
+                    break                                               # q, Esc, or the window's close button
+    if recorder:
+        recorder.close()
+        print(f"video {args.video}")
+    log_file.close()
     if args.snapshot and img is not None:
         cv2.imwrite(str(args.snapshot), img)
     if ms:
