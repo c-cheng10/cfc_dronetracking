@@ -5,7 +5,7 @@ python -m src.live_demo --source runs/live/X.raw --finder cnn  # a camera record
 python -m src.live_demo --source train/92 --finder cnn         # a FRED *training* recording at real-time speed (labelled REPLAY)
 
 The alarm decision is the scored pipeline, unchanged: every 0.25 s on the last 0.5 s of events, 1 box, the GRU's
-seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws (rule "fast", plan E15); it never alarms.
+seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws (default rule "handoff", the best measured in plan E15); it never alarms.
 Camera frames for the CNN are built at the sensor's own resolution (FRED's event_frame would halve them and drop
 rows past 360); --cnn-upscale enlarges them when the drone is smaller than the CNN's training drones.
 Logs: runs/live/<stamp>.csv per window; at exit, processing time per window and the lag behind the data.
@@ -185,7 +185,8 @@ def main():
     ap.add_argument("--source", required=True, help="live | path/to/file.raw | train/NN (FRED training recording)")
     ap.add_argument("--finder", choices=("phase1", "cnn"), default="phase1",
                     help="phase1: the application's scored pipeline; cnn: CNN boxes (then the 6069 must describe the CNN pipeline)")
-    ap.add_argument("--tracker", choices=("fast", "handoff"), default="fast")
+    ap.add_argument("--tracker", choices=("fast", "handoff"), default="handoff",
+                    help="handoff: best measured display (E15); fast: event-sized boxes, pending E15b")
     ap.add_argument("--focal-mm", type=float, default=8.0, help="Computar M0814-MP2: 8 mm")
     ap.add_argument("--pitch-mm", type=float, default=0.015, help="SilkyEvCam VGA pixel pitch (check the datasheet)")
     ap.add_argument("--width", type=int, default=640)

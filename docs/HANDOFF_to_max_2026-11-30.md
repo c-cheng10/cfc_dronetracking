@@ -27,7 +27,7 @@ python -m src.live_demo --source train/206 --finder cnn        # a FRED training
   - `--snapshot out.png`;
   - a CSV per run in `runs/live/`.
 - **Hot pixels:** live mode calibrates on the first 10 s, so keep the scene empty then.
-- **The camera path is untested.** There's no camera or Metavision SDK on Chris's laptop. The code uses `EventsIterator` and tries `initiate_device(...).get_i_events_stream().log_raw_data(...)` to record raw events. If your SDK version differs, fix those two calls; it prints a warning and keeps running without recording. If you've already written your own `live_demo.py`, keep whichever works, and take `src/tracker.py` (rule `fast`) and `Pipeline.frame()` (native-resolution camera frames) from this one.
+- **The camera path is untested.** There's no camera or Metavision SDK on Chris's laptop. The code uses `EventsIterator` and tries `initiate_device(...).get_i_events_stream().log_raw_data(...)` to record raw events. If your SDK version differs, fix those two calls; it prints a warning and keeps running without recording. If you've already written your own `live_demo.py`, keep whichever works, and take `src/tracker.py` and `Pipeline.frame()` (native-resolution camera frames) from this one.
 
 **Finder choice.** `--finder phase1` is the application's scored pipeline: 54% voted recall at 6.4 false alarms per minute. `--finder cnn` boxed a Mini 2 93% of the time in the replay, against 51%. If the video uses the CNN, tell Chris, and the 6069 quotes 53% at 6.0.
 
@@ -103,6 +103,26 @@ Pretrain on open data, then fine-tune on ours:
 3. **Mix FRED into every batch** (about half), or the models forget it.
 4. **Our negatives (birds, trees, traffic, LED lights) are the false-alarm fix.** They matter more than extra drone types.
 
+### Negatives in training (Chris, November 30: needs your agreement, since it changes `docs/DATA_PLAN_negatives.md`)
+
+Your plan keeps negatives as a stress set that is only scored. Chris wants them in training too, because false alarms (6.4 per minute) are our biggest gap. Doing both, honestly:
+
+1. **Split every negative source by recording or session:** about two thirds for training and one third for the stress set. The stress set is still never used to choose anything and is scored once per final model. No recording is ever on both sides.
+2. **Mine our own false alarms. This is the most valuable source.**
+   - Run `src/live_demo.py` on our empty-scene recordings: street, trees, birds, traffic, LED signs.
+   - Every box the GRU fires on is a false alarm we'd show IDEaS, so it goes into training as a negative.
+   - Repeat after each retrain until false alarms on held-out empty sessions stop falling.
+3. **Sources, in order:**
+   - **Our SilkyEvCam:** empty scenes and birds at the demo site and elsewhere. This is the right sensor and the right resolution.
+   - **EV-Flying birds:** request them from the FRED lab now, since a reply can take weeks. Check the licence before any use.
+   - **Not for training:**
+     - DSEC: a moving car, so the whole scene moves. A static node never sees that, so it would teach the wrong thing. Keep it as a worst-case stress test only.
+     - EV-UAV: its licence bans commercial use, and we're a company.
+4. **Also already in Stage A:** the finder's out-of-fold boxes that hit no drone are negatives.
+5. **Balance:** sample about 1–3 negatives per positive per batch, rather than all of them. Set the threshold at 2% of held-out negatives, as now.
+6. **Report:** false alarms per minute on held-out empty sessions and on the stress set, next to recall by IDEaS class, 5 seeds paired.
+7. **Downloads:** ask Max (or Chris) before each one, by name and size.
+
 **Is more data better? Measure it with a learning curve.** Train on 25%, 50% and 100% of our sessions, scored on held-out sessions, 5 seeds.
 - Still rising from 50% to 100%: record more.
 - Flat: stop recording and fix the model or the labels.
@@ -113,10 +133,13 @@ These models are small (GRU about 4,900 parameters, detector about 15,000) and s
 
 ## 5. Coming from Chris's side
 
-- **Done:** tracker rule `fast`, the default in the live demo.
-  - The box is set from the drone's last 33 ms of events, not the 0.5 s path.
-  - It updates every 11 ms, with gates that widen with speed.
-- **Running:** the replay test of `fast` against the old rule, on box overlap and centre error, 5 seeds, both finders (`docs/PLAN_demo_boxing_2026-11-30.md`). Results to follow.
+- **The live demo's default tracker is `handoff`, the old rule,** because it's the best measured.
+- **Tested and lost: `fast`** (E15, `docs/PLAN_demo_boxing_2026-11-30.md`). It sizes the box from the drone's last 33 ms of events and updates every 11 ms.
+  - Phase 1: box IoU 0.105 against 0.200 for `handoff` (0/5 seeds).
+  - CNN: 0.134 against 0.294 (0/5 seeds).
+  - Its boxes were too small.
+- **Running: a size correction calibrated on training recordings (E15b),** scored once on validation. If it wins, Chris switches the default and tells you.
+- **The best measured display today is the CNN finder with the `handoff` tracker:** the drone boxed 64% of the time, box IoU 0.29, and 3.3 s per minute with a box on nothing.
 - **After December 8, a new framework:**
   - a quick first detection;
   - tracking at the event camera's own rate;
