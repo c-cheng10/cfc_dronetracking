@@ -144,7 +144,7 @@ def main():
                                   "iou": v["iou"] / v["drone_steps"],
                                   "centre_error_px": float(np.median(v["errors"])) if v["errors"] else None}
                               for d, v in totals[s].items()}
-    ms = lambda vals: f"{np.mean(vals):.3f} ± {np.std(vals, ddof=1):.3f}"
+    ms = lambda vals: f"{np.mean(vals):.3f} Â± {np.std(vals, ddof=1):.3f}"
     for d in DISPLAYS:
         get = lambda k: [report["seeds"][s][d][k] for s in SEEDS]
         print(f"{d:12} on-drone {ms(get('on_drone'))}   IoU {ms(get('iou'))}   centre error {np.mean(get('centre_error_px')):.1f} px"
@@ -152,14 +152,14 @@ def main():
     for a_, b_ in (("tracker", "alarms only"), ("fast", "tracker")):
         for k in ("on_drone", "iou"):
             diff = [report["seeds"][s][a_][k] - report["seeds"][s][b_][k] for s in SEEDS]
-            print(f"{a_} - {b_}, {k}: {np.mean(diff):+.3f} ± {np.std(diff, ddof=1):.3f} (paired, {sum(v > 0 for v in diff)}/5 higher)")
+            print(f"{a_} - {b_}, {k}: {np.mean(diff):+.3f} Â± {np.std(diff, ddof=1):.3f} (paired, {sum(v > 0 for v in diff)}/5 higher)")
     print(f"fast step: mean {report['fast_step_ms']['mean']:.3f} ms, p95 {report['fast_step_ms']['p95']:.3f} ms, max {report['fast_step_ms']['max']:.2f} ms")
     for cls in sorted({r["class"] for r in per_recording.values()}):          # plan E12
         recs = [r for r in per_recording.values() if r["class"] == cls]
         for d in DISPLAYS:
             agg = lambda k, s: sum(r["seeds"][s][d][k] for r in recs) / max(sum(r["seeds"][s][d]["drone_steps"] for r in recs), 1)
             on, io = [agg("covered", s) for s in SEEDS], [agg("iou", s) for s in SEEDS]
-            print(f"  {cls:20} ({len(recs)} rec) {d:12} on-drone {np.mean(on):.3f} ± {np.std(on, ddof=1):.3f}   IoU {np.mean(io):.3f}")
+            print(f"  {cls:20} ({len(recs)} rec) {d:12} on-drone {np.mean(on):.3f} Â± {np.std(on, ddof=1):.3f}   IoU {np.mean(io):.3f}")
     args.out.write_text(json.dumps(report, indent=1) + "\n")
 
 
