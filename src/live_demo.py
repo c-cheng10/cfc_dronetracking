@@ -5,7 +5,10 @@ python -m src.live_demo --source runs/live/X.raw --finder cnn  # a camera record
 python -m src.live_demo --source train/92 --finder cnn         # a FRED *training* recording at real-time speed (labelled REPLAY)
 
 The alarm decision is the scored pipeline, unchanged: every 0.25 s on the last 0.5 s of events, 1 box, the GRU's
-seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws (default: the best measured per finder in plan E15b); it never alarms.
+seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws; it never alarms. Default ("auto"): the best
+measured display per finder, which is "detect" with phase1 (plan E17, docs/RESULTS_tracker_redesign.md) and "handoff"
+with cnn (E15b; "detect" failed E17's off-drone rule there). "detect" runs the CNN detector (seed 0) on every 33 ms frame,
+or every --detect-every frames when the machine is too slow (default 2 on CPU, 1 on CUDA).
 Camera frames for the CNN are built at the sensor's own resolution (FRED's event_frame would halve them and drop
 rows past 360); --cnn-upscale enlarges them when the drone is smaller than the CNN's training drones.
 Logs: runs/live/<stamp>.csv per window; at exit, processing time per window and the lag behind the data.
@@ -30,6 +33,7 @@ from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
 from src.models.packet_models import PACKET_ARMS
 from src.tracker import FAST_STEP_US, STEP_US, Tracker, bearing
+from src.tracker_detect import FALLBACK_ID_OFFSET, DetectDisplay, KTrack
 from src.train.event_detector import predict as detect
 
 OUT = Path("runs/live")
@@ -103,6 +107,20 @@ class Pipeline:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.detector = finder_cnn.load_detector("runs/fred-detector-phase3", 0).to(self.device) if finder_name == "cnn" else None
         self.hot = None
+
+    def detections(self, x, y, p):
+        """Plan E17: the detector's peaks (prob >= MIN_PROB) on one 33 ms frame, boxes in sensor pixels. Display only."""
+        if self.detector is None:
+            self.detector = finder_cnn.load_detector("runs/fred-detector-phase3", 0).to(self.device)
+        frame = torch.from_numpy(self.frame(x, y, p)[None])
+        if self.up > 1 and not self.fred:
+            frame = frame.repeat_interleave(self.up, 2).repeat_interleave(self.up, 3)
+        with torch.inference_mode():
+            conf, boxes = detect(self.detector, frame, self.device)[0]
+        with np.errstate(over="ignore"):
+            probs = 1 / (1 + np.exp(-conf))
+        keep = probs >= finder_cnn.MIN_PROB
+        return probs[keep], boxes[keep] * (SCALE if self.fred else 1 / self.up)
 
     def frame(self, x, y, p):
         if self.fred:
@@ -185,8 +203,10 @@ def main():
     ap.add_argument("--source", required=True, help="live | path/to/file.raw | train/NN (FRED training recording)")
     ap.add_argument("--finder", choices=("phase1", "cnn"), default="phase1",
                     help="phase1: the application's scored pipeline; cnn: CNN boxes (then the 6069 must describe the CNN pipeline)")
-    ap.add_argument("--tracker", choices=("auto", "fast", "handoff"), default="auto",
-                    help="auto: the best measured display per finder (E15b): fast with phase1, handoff with cnn")
+    ap.add_argument("--tracker", choices=("auto", "detect", "fast", "handoff"), default="auto",
+                    help="auto: the best measured display per finder: detect with phase1 (E17), handoff with cnn (E15b)")
+    ap.add_argument("--detect-every", type=int, help="detect tracker: run the detector every N 33 ms frames "
+                    "(default 1 on CUDA, 2 on CPU, where one 640x480 frame measured 31 ms mean / 41 ms p95 in E17 step 4)")
     ap.add_argument("--focal-mm", type=float, default=8.0, help="Computar M0814-MP2: 8 mm")
     ap.add_argument("--pitch-mm", type=float, default=0.015, help="SilkyEvCam VGA pixel pitch (check the datasheet)")
     ap.add_argument("--width", type=int, default=640)
@@ -209,9 +229,14 @@ def main():
         hx, hy, ht, _ = finder_cnn.load_events(args.source)
         pipe.hot = finder.hot_pixel_mask(hx, hy, ht, pipe.prm["hot_frac"])
     if args.tracker == "auto":
-        args.tracker = "fast" if args.finder == "phase1" else "handoff"
-    tracker = Tracker(args.tracker)
-    step_us = FAST_STEP_US if args.tracker == "fast" else STEP_US
+        args.tracker = "detect" if args.finder == "phase1" else "handoff"
+    detecting = args.tracker == "detect"
+    tracker = DetectDisplay() if detecting else Tracker(args.tracker)
+    step_us = FAST_STEP_US if args.tracker in ("fast", "detect") else STEP_US
+    if detecting and args.detect_every is None:
+        args.detect_every = 1 if pipe.device == "cuda" else 2
+    next_frame, frame_count, det_ms, trk_ms = None, 0, [], []
+    shown = lambda now: tracker.shown(now) if detecting else tracker.tracks
     bearing_fn = (lambda cx, cy: None) if fred else (lambda cx, cy: bearing(cx, cy, width, height, args.focal_mm, args.pitch_mm))
     draw_frames = not args.no_display or args.video or args.snapshot
     if draw_frames:
@@ -220,7 +245,9 @@ def main():
     log_path = OUT / f"{datetime.now():%Y%m%d-%H%M%S}.csv"
     log = csv.writer(open(log_path, "w", newline=""))
     log.writerow(["wall_s", "window_start_us", "x1", "y1", "x2", "y2", "n_events", "score", "alarm", "voted", "track_id", "coasting", "ms", "lag_ms"])
-    print(f"{mode} | finder {args.finder} | tracker {args.tracker} | {width}x{height} | GRU threshold {pipe.threshold:.3f} | {pipe.device}")
+    print(f"{mode} | finder {args.finder} | tracker {args.tracker}"
+          + (f" (detector every {args.detect_every} frame(s), {30 / args.detect_every:.0f} Hz)" if detecting else "")
+          + f" | {width}x{height} | GRU threshold {pipe.threshold:.3f} | {pipe.device}")
 
     chunks, fired, known = deque(), deque(maxlen=4), set()
     t0 = next_win = next_step = None
@@ -233,7 +260,7 @@ def main():
             continue
         if t0 is None:
             t0 = int(t[0])
-            next_win, next_step = t0 + finder.WIN_US, t0 + step_us
+            next_win, next_step, next_frame = t0 + finder.WIN_US, t0 + step_us, t0 + STEP_US
         now = int(t[-1])
         if calibrating:                                                 # live: hot pixels from the first CALIB_S
             calib.append((x, y, t))
@@ -243,7 +270,7 @@ def main():
             pipe.hot = finder.hot_pixel_mask(cx, cy, ct - t0, pipe.prm["hot_frac"])
             print(f"hot-pixel calibration: {int(pipe.hot.sum())} pixels masked")
             calibrating, calib = False, []
-            t0, next_win, next_step = now, now + finder.WIN_US, now + step_us
+            t0, next_win, next_step, next_frame = now, now + finder.WIN_US, now + step_us, now + STEP_US
             continue
         chunks.append((x, y, t, p))
         while chunks and int(chunks[0][2][-1]) < now - finder.WIN_US - STEP_US:
@@ -253,9 +280,21 @@ def main():
         recent = lambda since: [np.concatenate(v) for v in zip(*(c for c in chunks if int(c[2][-1]) >= since))]
         while next_step <= now:
             ex, ey, et, ep = recent(next_step - STEP_US)
+            if detecting and next_frame <= next_step:      # plan E17: the frame's detections, then the fallback step
+                f0, f1 = np.searchsorted(et, [next_frame - FRAME_US, next_frame])
+                s0 = time.perf_counter()
+                probs, boxes = (pipe.detections(ex[f0:f1], ey[f0:f1], ep[f0:f1]) if frame_count % args.detect_every == 0
+                                else (np.zeros(0), np.zeros((0, 4))))
+                s1 = time.perf_counter()
+                tracker.frame(next_frame, probs, boxes)
+                if frame_count % args.detect_every == 0:
+                    det_ms.append((s1 - s0) * 1e3)
+                trk_ms.append((time.perf_counter() - s1) * 1e3)
+                frame_count += 1
+                next_frame += STEP_US
             i0, i1 = np.searchsorted(et, [next_step - STEP_US, next_step])
             s0 = time.perf_counter()
-            tracker.step(next_step, ex[i0:i1], ey[i0:i1])
+            (tracker.fast_step if detecting else tracker.step)(next_step, ex[i0:i1], ey[i0:i1])
             steps_ms.append((time.perf_counter() - s0) * 1e3)
             next_step += step_us
         while next_win <= now:
@@ -271,12 +310,14 @@ def main():
             done = time.perf_counter()
             ms.append((done - s0) * 1e3)
             lags.append((done - arrived) * 1e3)
-            if track is not None and track.id not in known:
-                known.add(track.id)
+            tid = None if track is None else track.id + (0 if isinstance(track, KTrack) or not detecting else FALLBACK_ID_OFFSET)
+            if tid is not None and tid not in known:
+                known.add(tid)
                 beep()
             log.writerow([f"{done - wall0:.3f}", w0, *(np.round(box, 1) if box is not None else [""] * 4), n,
                           "" if score is None else f"{score:.4f}", int(alarm), int(voted),
-                          track.id if track else "", int(track.coasting) if track else "", f"{ms[-1]:.1f}", f"{lags[-1]:.1f}"])
+                          "" if tid is None else tid, int(getattr(track, "coasting", False)) if track else "",
+                          f"{ms[-1]:.1f}", f"{lags[-1]:.1f}"])
             next_win += finder.HOP_US
         if draw_frames and (time.perf_counter() - last_draw >= 1 / 30):
             last_draw = time.perf_counter()
@@ -285,8 +326,8 @@ def main():
             frame = pipe.frame(ex[i0:], ey[i0:], ep[i0:]) if not fred else event_frame(ex[i0:], ey[i0:], ep[i0:]).repeat(2, 1).repeat(2, 2)
             p95 = np.percentile(ms[-40:], 95) if ms else 0
             banner = (f"{mode} | {args.finder} finder | {(now - t0) / 1e6:6.1f} s | window p95 {p95:5.1f} ms"
-                      f" | lag {lags[-1] if lags else 0:5.0f} ms | tracks {len(tracker.tracks)}")
-            img = draw((frame[1], frame[0]), tracker.tracks, banner, width, height, bearing_fn)
+                      f" | lag {lags[-1] if lags else 0:5.0f} ms | tracks {len(shown(now))}")
+            img = draw((frame[1], frame[0]), shown(now), banner, width, height, bearing_fn)
             if args.video:
                 if writer is None:
                     writer = cv2.VideoWriter(str(args.video), cv2.VideoWriter_fourcc(*"mp4v"), 30, img.shape[1::-1])
@@ -303,6 +344,9 @@ def main():
         print(f"windows {len(ms)}: mean {np.mean(ms):.1f} ms, p95 {np.percentile(ms, 95):.1f} ms (budget 250); "
               f"lag p95 {np.percentile(lags, 95):.0f} ms; tracker step p95 {np.percentile(steps_ms, 95):.2f} ms; "
               f"tracks confirmed {len(known)}; log {log_path}")
+    if det_ms:
+        print(f"detect tracker: detector {len(det_ms)} frames, mean {np.mean(det_ms):.1f} ms, p95 {np.percentile(det_ms, 95):.1f} ms; "
+              f"tracker update mean {np.mean(trk_ms):.2f} ms, p95 {np.percentile(trk_ms, 95):.2f} ms")
 
 
 if __name__ == "__main__":

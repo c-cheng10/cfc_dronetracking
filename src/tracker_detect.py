@@ -47,6 +47,7 @@ LINK_GROW_PX = 25
 COAST_AFTER_US = 300_000
 ALARM_TIMEOUT_US = 1_000_000
 FALLBACK_ID_OFFSET = 1_000_000  # fallback ("fast") track ids are shown as offset + their own id
+TRAIL_US = 2_000_000           # display only
 
 F = np.eye(6)
 F[0, 2] = F[1, 3] = DT
@@ -76,6 +77,8 @@ class KTrack:
     misses: int = 0               # consecutive frames without a match
     active: bool = False
     last_alarm_us: int = None     # the last voted alarm linked to this track
+    score: float = None           # that alarm's GRU logit (display only)
+    trail: list = field(default_factory=list)   # (t_us, cx, cy) over the last TRAIL_US (display only)
 
     @property
     def centre(self):
@@ -142,6 +145,9 @@ class DetectTracker:
             k.misses += 1
         alive = []
         for k in self.tracks:
+            k.trail.append((t_us, float(k.x[0]), float(k.x[1])))
+            while k.trail and k.trail[0][0] < t_us - TRAIL_US:
+                k.trail.pop(0)
             if not k.active and k.hits >= CONFIRM_HITS and self.frame_index - k.born < CONFIRM_FRAMES:
                 k.active = True
             if not k.active and self.frame_index - k.born >= CONFIRM_FRAMES - 1 and k.hits < CONFIRM_HITS:
@@ -165,6 +171,7 @@ class Shown:
     coasting: bool
     source: str                   # "detect" or "fallback"
     trail: list = field(default_factory=list)
+    score: float = None           # the linked alarm's GRU logit
 
     @property
     def centre(self):
@@ -191,7 +198,7 @@ class DetectDisplay:
                 cands.append((np.hypot(*(p - c)), k.id, k))
         if cands:
             k = min(cands, key=lambda r: r[:2])[2]
-            k.last_alarm_us = t_us
+            k.last_alarm_us, k.score = t_us, score
             self.links["detect"] += 1
             return k
         self.links["fallback"] += 1
@@ -211,9 +218,9 @@ class DetectDisplay:
                 continue
             age = t_us - k.last_alarm_us
             if age <= ALARM_TIMEOUT_US:
-                out.append(Shown(k.id, k.box, age > COAST_AFTER_US, "detect"))
+                out.append(Shown(k.id, k.box, age > COAST_AFTER_US, "detect", list(k.trail), k.score))
         for k in self._fallback_live:                                   # Tracker("fast") applies the same 0.3 s / 1 s rule
-            out.append(Shown(FALLBACK_ID_OFFSET + k.id, k.box, k.coasting, "fallback", list(k.trail)))
+            out.append(Shown(FALLBACK_ID_OFFSET + k.id, k.box, k.coasting, "fallback", list(k.trail), k.score))
         return out
 
 
