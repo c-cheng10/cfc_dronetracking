@@ -13,6 +13,9 @@
   ALARM_TIMEOUT_S without an alarm.
 - Fewer than MIN_EVENTS in its box: rule "handoff" drops it; rule "hold" moves it on its velocity and drops it
   after HOLD_S without enough events.
+- Rule "fast" (plan E15, docs/PLAN_demo_boxing_2026-11-30.md) is "handoff" plus: snap a new or displaced track onto
+  the last 33 ms of events in the alarm box instead of keeping the 0.5 s swept box; step every FAST_STEP_US; median
+  centre; size from the events' spread (clamped to [MIN_SIDE_PX, last alarm box]); gates that widen with speed.
 
 python -m src.tracker --check     # offline check on the Phase 3 validation recordings (plan E8)
 """
@@ -35,6 +38,11 @@ HOLD_S = 1.0
 TRAIL_S = 2.0
 ALPHA, BETA = 0.5, 0.1
 COAST_AFTER_US = 300_000       # one 0.25 s window plus slack
+FAST_STEP_US = 11_111          # rule "fast": 3 steps per 33 ms frame, each on the last STEP_US of events
+MIN_SIDE_PX = 6
+SIZE_KEEP = 0.7
+SPREAD_Q = 80                  # half-size = q80(|event - median|) / 0.8, exact for a uniform blob
+SIZE_GAIN = np.array([1.829, 3.696])   # labelled side / event-spread side, per axis: plan E15b, runs/tracker-size-gain.json (22 training recordings)
 
 
 @dataclass
@@ -49,6 +57,9 @@ class Track:
     last_seen_us: int = 0
     trail: deque = field(default_factory=deque)
     coasting: bool = False
+    max_size: np.ndarray = None   # rule "fast": the last alarm box's size caps the event-based size
+    snap: bool = False            # rule "fast": re-centre and re-size on the alarm box's events at the next step
+    raw_spread: np.ndarray = None # rule "fast": the last event-spread size before gain and clamp (for --calibrate)
 
     @property
     def box(self):
@@ -62,7 +73,7 @@ def centre_size(box):
 
 class Tracker:
     def __init__(self, rule="handoff", alarm_timeout_s=ALARM_TIMEOUT_S):
-        if rule not in ("handoff", "hold"):
+        if rule not in ("handoff", "hold", "fast"):
             raise ValueError(rule)
         self.rule, self.alarm_timeout_us = rule, None if alarm_timeout_s is None else alarm_timeout_s * 1e6
         self.tracks, self._ids = [], count(1)
@@ -70,14 +81,22 @@ class Tracker:
     def alarm(self, t_us, box, score):
         """A voted alarm. Returns the track it updated or started."""
         c, s = centre_size(box)
-        near = [k for k in self.tracks if np.hypot(*(k.centre - c)) <= LINK_PX]
+        fast = self.rule == "fast"
+        reach = lambda k: LINK_PX + (np.hypot(*k.velocity) * 0.25 if fast else 0)
+        near = [k for k in self.tracks if np.hypot(*(k.centre - c)) <= reach(k)]
         if near:
             k = min(near, key=lambda k: np.hypot(*(k.centre - c)))
-            k.centre, k.size, k.last_alarm_us, k.score, k.coasting = c, s, t_us, score, False
+            k.last_alarm_us, k.score, k.coasting = t_us, score, False
+            if not fast:
+                k.centre, k.size = c, s
+            else:
+                k.max_size, k.snap = s, k.snap or not np.all(np.abs(k.centre - c) <= s / 2)
         else:
-            k = Track(next(self._ids), c, s, t_us, t_us, score, last_seen_us=t_us)
+            k = Track(next(self._ids), c, s, t_us, t_us, score, last_seen_us=t_us, max_size=s, snap=fast)
             self.tracks.append(k)
-        k.trail.append((t_us, *c))
+        if k.snap:                                    # search the whole alarm box at the next step
+            k.centre, k.size, k.velocity = c, s, np.zeros(2)
+        k.trail.append((t_us, *k.centre))
         return k
 
     def step(self, t_us, x, y):
@@ -87,9 +106,25 @@ class Tracker:
         for k in self.tracks:
             dt = max(t_us - k.t_us, 1) / 1e6
             predicted = k.centre + k.velocity * dt
-            lo, hi = predicted - k.size / 2 - GROW_PX, predicted + k.size / 2 + GROW_PX
+            grow = GROW_PX + (0.5 * np.hypot(*k.velocity) * dt if self.rule == "fast" else 0)
+            lo, hi = predicted - k.size / 2 - grow, predicted + k.size / 2 + grow
             inside = (x >= lo[0]) & (x < hi[0]) & (y >= lo[1]) & (y < hi[1])
-            if inside.sum() >= MIN_EVENTS:
+            if inside.sum() >= MIN_EVENTS and self.rule == "fast":
+                xs, ys = x[inside], y[inside]
+                med = np.array([np.median(xs), np.median(ys)])
+                spread = np.array([np.percentile(np.abs(xs - med[0]), SPREAD_Q),
+                                   np.percentile(np.abs(ys - med[1]), SPREAD_Q)]) * 2 / (SPREAD_Q / 100)
+                k.raw_spread = spread
+                spread = np.clip(spread * SIZE_GAIN, MIN_SIDE_PX, np.maximum(k.max_size, MIN_SIDE_PX))
+                if k.snap:
+                    k.centre, k.size, k.velocity, k.snap = med, spread, np.zeros(2), False
+                else:
+                    residual = med - predicted
+                    k.centre = predicted + ALPHA * residual
+                    k.velocity = k.velocity + BETA * residual / dt
+                    k.size = SIZE_KEEP * k.size + (1 - SIZE_KEEP) * spread
+                k.last_seen_us = t_us
+            elif inside.sum() >= MIN_EVENTS:
                 residual = np.array([x[inside].mean(), y[inside].mean()]) - predicted
                 k.centre = predicted + ALPHA * residual
                 k.velocity = k.velocity + BETA * residual / dt
@@ -130,6 +165,17 @@ def _self_check():
     assert tracks[0].coasting and not tr.step(31 * STEP_US, [], []), "handoff rule drops an empty box"
     assert tr.alarm(0, (0, 0, 10, 10), 1).id != tr.alarm(0, (500, 500, 510, 510), 1).id
     assert bearing(640, 360, 1280, 720, 8) == (0.0, 0.0)
+    # rule "fast": a 20 px blob at 1500 px/s; the alarm box is its 0.5 s swept path, ending at t = 0.5 s
+    fast, speed = Tracker("fast"), 1500
+    blob = lambda t: (rng.uniform(100 + speed * t / 1e6 - 10, 100 + speed * t / 1e6 + 10, 60), rng.uniform(300, 320, 60))
+    fast.alarm(500_000, (90, 300, 100 + speed * 0.5 + 10, 320), 1.0)
+    for i in range(1, 91):                           # 1 s at FAST_STEP_US
+        t = 500_000 + i * FAST_STEP_US
+        tracks = fast.step(t, *blob(t))
+    true_x = 100 + speed * t / 1e6
+    assert len(tracks) == 1 and abs(tracks[0].centre[0] - true_x) < 15, (tracks[0].centre, true_x)
+    expect = np.minimum(20 * SIZE_GAIN, [speed * 0.5 + 20, 20])          # gained, clamped to the alarm box
+    assert np.all(np.abs(tracks[0].size - expect) < 0.4 * expect), (tracks[0].size, expect)   # not the 770 px swept box
 
 
 def check(out):
@@ -176,10 +222,47 @@ def check(out):
     out.write_text(json.dumps(report, indent=1) + "\n")
 
 
+def calibrate(out):
+    """Plan E15b: SIZE_GAIN from the Phase 3 *training* recordings (labelled side / raw event-spread side)."""
+    from src import finder_cnn
+    from src import phase1_find as finder
+    from src.data.cnn_windows import load_splits
+    hot_frac = json.loads((finder.OUT / "phase1_find_params.json").read_text())["hot_frac"]
+    per_rec = {}
+    for name in load_splits("phase3")[0]:
+        gt = max(finder.load_tracks(name).values(), key=lambda g: g["t"][-1] - g["t"][0])
+        x, y, t, _ = finder_cnn.load_events(name)
+        cold = ~finder.hot_pixel_mask(x, y, t, hot_frac)[y * finder.WIDTH + x]
+        x, y, t = x[cold], y[cold], t[cold]
+        tr = Tracker("fast", alarm_timeout_s=None)
+        tr.alarm(int(gt["t"][0]), gt["box"][0], 1.0)
+        ratios = []
+        for now in range(int(gt["t"][0]) + FAST_STEP_US, int(gt["t"][-1]) + 1, FAST_STEP_US):
+            i0, i1 = np.searchsorted(t, [now - STEP_US, now])
+            live = tr.step(now, x[i0:i1], y[i0:i1])
+            if not live:
+                break
+            j = np.searchsorted(gt["t"], now)
+            k = live[0]
+            if j < len(gt["t"]) and abs(int(gt["t"][j]) - now) <= FAST_STEP_US // 2 and k.raw_spread is not None:
+                b = np.asarray(gt["box"][j], float)
+                if b[0] <= k.centre[0] <= b[2] and b[1] <= k.centre[1] <= b[3]:
+                    ratios.append((b[2:] - b[:2]) / k.raw_spread)
+        if ratios:
+            per_rec[name] = {"cls": gt["cls"], "n": len(ratios), "ratio": np.median(ratios, axis=0).tolist()}
+            print(name, per_rec[name], flush=True)
+    gain = np.median([r["ratio"] for r in per_rec.values()], axis=0)
+    print(f"SIZE_GAIN = {gain.round(3).tolist()} from {len(per_rec)} training recordings")
+    out.write_text(json.dumps({"size_gain": gain.tolist(), "recordings": per_rec}, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", type=Path, metavar="OUT", help="run the offline check and write OUT")
+    parser.add_argument("--calibrate", type=Path, metavar="OUT", help="plan E15b: size gain on training recordings")
     args = parser.parse_args()
     _self_check()
     if args.check:
         check(args.check)
+    if args.calibrate:
+        calibrate(args.calibrate)
