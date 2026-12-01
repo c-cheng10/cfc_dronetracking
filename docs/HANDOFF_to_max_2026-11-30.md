@@ -133,12 +133,13 @@ These models are small (GRU about 4,900 parameters, detector about 15,000) and s
 
 ## 5. Coming from Chris's side
 
-- **The live demo's default tracker is `handoff`, the old rule,** because it's the best measured.
+- **The live demo's default tracker is `auto`:** `fast` with `--finder phase1` and `handoff` with `--finder cnn`, the best measured for each (E15b, below).
 - **Tested and lost: `fast`** (E15, `docs/PLAN_demo_boxing_2026-11-30.md`). It sizes the box from the drone's last 33 ms of events and updates every 11 ms.
   - Phase 1: box IoU 0.105 against 0.200 for `handoff` (0/5 seeds).
   - CNN: 0.134 against 0.294 (0/5 seeds).
   - Its boxes were too small.
-- **Running: a size correction calibrated on training recordings (E15b),** scored once on validation. If it wins, Chris switches the default and tells you.
+- **E15b: with a size gain calibrated on training recordings, `fast` wins on Phase 1** (IoU 0.323 against 0.200, 5/5; off-drone 6.0 against 8.3 s per minute). **On the CNN it's mixed:** IoU 0.315 against 0.294 (5/5), but on-drone −0.010 (0/5) and off-drone 5.9 against 3.3 s per minute, so `handoff` stays for the CNN.
+- **Next: the detection-driven tracker redesign,** `docs/HANDOFF_tracker_redesign_2026-11-30.md`.
 - **The best measured display today is the CNN finder with the `handoff` tracker:** the drone boxed 64% of the time, box IoU 0.29, and 3.3 s per minute with a box on nothing.
 - **After December 8, a new framework:**
   - a quick first detection;
