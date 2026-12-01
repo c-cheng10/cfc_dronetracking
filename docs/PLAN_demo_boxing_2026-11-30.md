@@ -34,6 +34,18 @@ Displays: "alarms only", tracker "handoff" and tracker "fast". Everything is sco
 
 **Primary:** IoU, fast minus handoff, paired by seed, for each finder. **Secondary:** on-drone, off-drone and centre error. Each is reported once, whatever it shows. Nothing is tuned on validation; if "fast" loses, it's reported as a loss.
 
+## E15b (added after E15's Phase 1 result, before its CNN result was read)
+
+**E15, Phase 1** (commit aea99be with the encoding fix, `runs/demo-replay-e15-phase1.json`):
+- "fast" lost the primary metric. IoU was 0.105 against 0.200 (−0.095 ± 0.003, 0/5 higher).
+- Its centre is closer: 3.8 px against 4.2.
+- It shows off-drone boxes for 6.0 s per minute against 8.3, and on-drone is +0.006 (5/5).
+
+So the event-spread size is too small. Fix, calibrated on **training** recordings only:
+- **Calibrate.** `python -m src.tracker --calibrate OUT` starts rule "fast" on the ground-truth box of each Phase 3 training recording's longest track, follows it on events alone, and takes, per axis, the median of (labelled side / raw event-spread side) over steps where the track centre lies inside the labelled box. The pooled gain is the median of the per-recording medians.
+- **Apply.** Rule "fast" multiplies the event-spread size by that gain (`SIZE_GAIN`), then clamps as before. Nothing else changes.
+- **Score once.** The E15 replay is run again with the gain, for both finders, and scored once. Primary metric: IoU, fast minus handoff, paired.
+
 ## Speed check (E16)
 
 The same replay, timing each tracker step: the mean and 95th percentile per step for "fast", against the 11.1 ms budget.
