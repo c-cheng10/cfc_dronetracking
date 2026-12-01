@@ -1,0 +1,2608 @@
+{
+ "minutes": 27.656390099999996,
+ "seeds": {
+  "0": {
+   "tracker": {
+    "on_drone": 0.5736391201809693,
+    "off_drone_s_per_min": 6.216704833072195,
+    "iou": 0.1908337344111416,
+    "centre_error_px": 4.179109660081177,
+    "id_switches_per_min": 174.20928698861536
+   },
+   "fast": {
+    "on_drone": 0.578139288636473,
+    "off_drone_s_per_min": 4.4714957213450655,
+    "iou": 0.3083226106572521,
+    "centre_error_px": 3.805346637959202,
+    "id_switches_per_min": 13.559253345938307
+   },
+   "alarms only": {
+    "on_drone": 0.2582904172883477,
+    "off_drone_s_per_min": 12.738339158732073,
+    "iou": 0.07184953720311073,
+    "centre_error_px": 22.14158982548453,
+    "id_switches_per_min": 0.0
+   },
+   "detect": {
+    "on_drone": 0.5818934398613852,
+    "off_drone_s_per_min": 4.375075328431964,
+    "iou": 0.38099244953673467,
+    "centre_error_px": 3.0473076755250874,
+    "id_switches_per_min": 15.94568193482345
+   }
+  },
+  "1": {
+   "tracker": {
+    "on_drone": 0.602493141454493,
+    "off_drone_s_per_min": 7.925756297456914,
+    "iou": 0.20038758496559056,
+    "centre_error_px": 4.139479682038175,
+    "id_switches_per_min": 191.8543953427964
+   },
+   "fast": {
+    "on_drone": 0.6065360735428599,
+    "off_drone_s_per_min": 5.530914788477764,
+    "iou": 0.3256487772998596,
+    "centre_error_px": 3.8087209009161627,
+    "id_switches_per_min": 21.080119201818754
+   },
+   "alarms only": {
+    "on_drone": 0.2714058815035857,
+    "off_drone_s_per_min": 14.614921055803306,
+    "iou": 0.07607335677279636,
+    "centre_error_px": 21.88023930509529,
+    "id_switches_per_min": 0.0
+   },
+   "detect": {
+    "on_drone": 0.6123357558839101,
+    "off_drone_s_per_min": 5.428468121007594,
+    "iou": 0.40757912490869924,
+    "centre_error_px": 3.1046246430817557,
+    "id_switches_per_min": 19.66995685384117
+   }
+  },
+  "2": {
+   "tracker": {
+    "on_drone": 0.6110362419983636,
+    "off_drone_s_per_min": 10.121730746052792,
+    "iou": 0.20408168666852297,
+    "centre_error_px": 4.187811277125754,
+    "id_switches_per_min": 191.27586720003637
+   },
+   "fast": {
+    "on_drone": 0.6151754343745488,
+    "off_drone_s_per_min": 7.730505001807884,
+    "iou": 0.3290804542367785,
+    "centre_error_px": 3.8432619408956517,
+    "id_switches_per_min": 23.647337835316407
+   },
+   "alarms only": {
+    "on_drone": 0.2722962891659046,
+    "off_drone_s_per_min": 15.93588043871279,
+    "iou": 0.07612967938864865,
+    "centre_error_px": 21.70973284036448,
+    "id_switches_per_min": 0.0
+   },
+   "detect": {
+    "on_drone": 0.6217933291620542,
+    "off_drone_s_per_min": 7.512353862841993,
+    "iou": 0.41330184658020336,
+    "centre_error_px": 3.04979181195134,
+    "id_switches_per_min": 21.00780318397375
+   }
+  },
+  "3": {
+   "tracker": {
+    "on_drone": 0.5893054820233913,
+    "off_drone_s_per_min": 8.018560925635773,
+    "iou": 0.1988490480931752,
+    "centre_error_px": 4.19926689179749,
+    "id_switches_per_min": 179.8137783716032
+   },
+   "fast": {
+    "on_drone": 0.5932040236800308,
+    "off_drone_s_per_min": 5.926238399421479,
+    "iou": 0.3184492163425453,
+    "centre_error_px": 3.8349279762427795,
+    "id_switches_per_min": 19.236060746771145
+   },
+   "alarms only": {
+    "on_drone": 0.26854213794099246,
+    "off_drone_s_per_min": 14.014704109919249,
+    "iou": 0.0748247175962593,
+    "centre_error_px": 21.93171219946119,
+    "id_switches_per_min": 0.0
+   },
+   "detect": {
+    "on_drone": 0.5970303701208066,
+    "off_drone_s_per_min": 5.847896830179584,
+    "iou": 0.4030299721201775,
+    "centre_error_px": 3.0409245861831398,
+    "id_switches_per_min": 19.453008800306158
+   }
+  },
+  "4": {
+   "tracker": {
+    "on_drone": 0.6132983587620927,
+    "off_drone_s_per_min": 8.998433168615163,
+    "iou": 0.20612640736100488,
+    "centre_error_px": 4.176760197105561,
+    "id_switches_per_min": 196.8080425651792
+   },
+   "fast": {
+    "on_drone": 0.6181835683688695,
+    "off_drone_s_per_min": 6.270941304085815,
+    "iou": 0.3316468742724804,
+    "centre_error_px": 3.838092523645133,
+    "id_switches_per_min": 21.767121371346295
+   },
+   "alarms only": {
+    "on_drone": 0.2758338547432257,
+    "off_drone_s_per_min": 15.552609376883213,
+    "iou": 0.07678602778478728,
+    "centre_error_px": 22.005681084665387,
+    "id_switches_per_min": 0.0
+   },
+   "detect": {
+    "on_drone": 0.6207104009240988,
+    "off_drone_s_per_min": 6.316740990719538,
+    "iou": 0.4091347728578043,
+    "centre_error_px": 3.0153259119390303,
+    "id_switches_per_min": 18.440584550476096
+   }
+  }
+ },
+ "recordings": {
+  "train/92": {
+   "class": "DJI Mini 3",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 2830,
+      "drone_steps": 3228,
+      "off_steps": 185,
+      "iou": 1029.2681234903825,
+      "id_switches": 582
+     },
+     "fast": {
+      "covered": 2832,
+      "drone_steps": 3228,
+      "off_steps": 127,
+      "iou": 1691.8799780670063,
+      "id_switches": 12
+     },
+     "alarms only": {
+      "covered": 1473,
+      "drone_steps": 3228,
+      "off_steps": 1035,
+      "iou": 491.56209327764435,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2832,
+      "drone_steps": 3228,
+      "off_steps": 134,
+      "iou": 2083.2933349741306,
+      "id_switches": 19
+     },
+     "minutes": 1.86498135
+    },
+    "1": {
+     "tracker": {
+      "covered": 2876,
+      "drone_steps": 3228,
+      "off_steps": 172,
+      "iou": 1075.7651611525566,
+      "id_switches": 691
+     },
+     "fast": {
+      "covered": 2877,
+      "drone_steps": 3228,
+      "off_steps": 113,
+      "iou": 1725.677834884092,
+      "id_switches": 13
+     },
+     "alarms only": {
+      "covered": 1519,
+      "drone_steps": 3228,
+      "off_steps": 1074,
+      "iou": 509.03805607702776,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2877,
+      "drone_steps": 3228,
+      "off_steps": 113,
+      "iou": 2063.361658839049,
+      "id_switches": 11
+     },
+     "minutes": 1.86498135
+    },
+    "2": {
+     "tracker": {
+      "covered": 2809,
+      "drone_steps": 3228,
+      "off_steps": 202,
+      "iou": 1031.5297201309706,
+      "id_switches": 606
+     },
+     "fast": {
+      "covered": 2810,
+      "drone_steps": 3228,
+      "off_steps": 211,
+      "iou": 1677.9383376848646,
+      "id_switches": 15
+     },
+     "alarms only": {
+      "covered": 1421,
+      "drone_steps": 3228,
+      "off_steps": 1076,
+      "iou": 485.4629160235668,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2810,
+      "drone_steps": 3228,
+      "off_steps": 202,
+      "iou": 2058.979745732029,
+      "id_switches": 13
+     },
+     "minutes": 1.86498135
+    },
+    "3": {
+     "tracker": {
+      "covered": 2852,
+      "drone_steps": 3228,
+      "off_steps": 172,
+      "iou": 1047.2851075081967,
+      "id_switches": 598
+     },
+     "fast": {
+      "covered": 2854,
+      "drone_steps": 3228,
+      "off_steps": 143,
+      "iou": 1705.9708868496298,
+      "id_switches": 12
+     },
+     "alarms only": {
+      "covered": 1523,
+      "drone_steps": 3228,
+      "off_steps": 1053,
+      "iou": 502.5987028203962,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2854,
+      "drone_steps": 3228,
+      "off_steps": 134,
+      "iou": 2088.353900919866,
+      "id_switches": 7
+     },
+     "minutes": 1.86498135
+    },
+    "4": {
+     "tracker": {
+      "covered": 2884,
+      "drone_steps": 3228,
+      "off_steps": 172,
+      "iou": 1068.4729914990364,
+      "id_switches": 681
+     },
+     "fast": {
+      "covered": 2885,
+      "drone_steps": 3228,
+      "off_steps": 142,
+      "iou": 1727.0364161330165,
+      "id_switches": 12
+     },
+     "alarms only": {
+      "covered": 1558,
+      "drone_steps": 3228,
+      "off_steps": 1087,
+      "iou": 518.5259720383775,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2885,
+      "drone_steps": 3228,
+      "off_steps": 127,
+      "iou": 2104.3621825631226,
+      "id_switches": 19
+     },
+     "minutes": 1.86498135
+    }
+   }
+  },
+  "train/58": {
+   "class": "DarwinFPV cineape20",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 2196,
+      "drone_steps": 3149,
+      "off_steps": 316,
+      "iou": 395.21060786462544,
+      "id_switches": 637
+     },
+     "fast": {
+      "covered": 2278,
+      "drone_steps": 3149,
+      "off_steps": 318,
+      "iou": 817.5773389122335,
+      "id_switches": 24
+     },
+     "alarms only": {
+      "covered": 191,
+      "drone_steps": 3149,
+      "off_steps": 1699,
+      "iou": 55.97600553420553,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2304,
+      "drone_steps": 3149,
+      "off_steps": 276,
+      "iou": 1570.0487337996067,
+      "id_switches": 39
+     },
+     "minutes": 1.8877589
+    },
+    "1": {
+     "tracker": {
+      "covered": 2073,
+      "drone_steps": 3149,
+      "off_steps": 234,
+      "iou": 341.69772738420124,
+      "id_switches": 590
+     },
+     "fast": {
+      "covered": 2144,
+      "drone_steps": 3149,
+      "off_steps": 316,
+      "iou": 768.1463720485517,
+      "id_switches": 26
+     },
+     "alarms only": {
+      "covered": 138,
+      "drone_steps": 3149,
+      "off_steps": 1588,
+      "iou": 46.519449076160015,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2174,
+      "drone_steps": 3149,
+      "off_steps": 288,
+      "iou": 1508.973503665964,
+      "id_switches": 52
+     },
+     "minutes": 1.8877589
+    },
+    "2": {
+     "tracker": {
+      "covered": 2161,
+      "drone_steps": 3149,
+      "off_steps": 276,
+      "iou": 387.5268055935934,
+      "id_switches": 612
+     },
+     "fast": {
+      "covered": 2253,
+      "drone_steps": 3149,
+      "off_steps": 459,
+      "iou": 803.9434551599671,
+      "id_switches": 35
+     },
+     "alarms only": {
+      "covered": 160,
+      "drone_steps": 3149,
+      "off_steps": 1724,
+      "iou": 55.4258217880895,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2289,
+      "drone_steps": 3149,
+      "off_steps": 457,
+      "iou": 1629.4821943538266,
+      "id_switches": 34
+     },
+     "minutes": 1.8877589
+    },
+    "3": {
+     "tracker": {
+      "covered": 1880,
+      "drone_steps": 3149,
+      "off_steps": 239,
+      "iou": 320.80934388666026,
+      "id_switches": 533
+     },
+     "fast": {
+      "covered": 1958,
+      "drone_steps": 3149,
+      "off_steps": 327,
+      "iou": 698.4556726874457,
+      "id_switches": 23
+     },
+     "alarms only": {
+      "covered": 128,
+      "drone_steps": 3149,
+      "off_steps": 1454,
+      "iou": 45.035726325078926,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 1992,
+      "drone_steps": 3149,
+      "off_steps": 320,
+      "iou": 1403.191858506807,
+      "id_switches": 29
+     },
+     "minutes": 1.8877589
+    },
+    "4": {
+     "tracker": {
+      "covered": 2220,
+      "drone_steps": 3149,
+      "off_steps": 268,
+      "iou": 395.64585086727845,
+      "id_switches": 664
+     },
+     "fast": {
+      "covered": 2297,
+      "drone_steps": 3149,
+      "off_steps": 280,
+      "iou": 827.7274461739581,
+      "id_switches": 22
+     },
+     "alarms only": {
+      "covered": 142,
+      "drone_steps": 3149,
+      "off_steps": 1784,
+      "iou": 52.023015109761445,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2318,
+      "drone_steps": 3149,
+      "off_steps": 300,
+      "iou": 1652.1284410797302,
+      "id_switches": 20
+     },
+     "minutes": 1.8877589
+    }
+   }
+  },
+  "train/95": {
+   "class": "Betafpv air75",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 665,
+      "drone_steps": 2924,
+      "off_steps": 895,
+      "iou": 112.86190691363186,
+      "id_switches": 155
+     },
+     "fast": {
+      "covered": 722,
+      "drone_steps": 2924,
+      "off_steps": 746,
+      "iou": 315.5771390611762,
+      "id_switches": 15
+     },
+     "alarms only": {
+      "covered": 51,
+      "drone_steps": 2924,
+      "off_steps": 735,
+      "iou": 11.187991656122538,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 749,
+      "drone_steps": 2924,
+      "off_steps": 776,
+      "iou": 518.2153541101783,
+      "id_switches": 11
+     },
+     "minutes": 1.90386985
+    },
+    "1": {
+     "tracker": {
+      "covered": 700,
+      "drone_steps": 2924,
+      "off_steps": 936,
+      "iou": 115.88574439770346,
+      "id_switches": 181
+     },
+     "fast": {
+      "covered": 745,
+      "drone_steps": 2924,
+      "off_steps": 724,
+      "iou": 327.68969054550723,
+      "id_switches": 29
+     },
+     "alarms only": {
+      "covered": 52,
+      "drone_steps": 2924,
+      "off_steps": 810,
+      "iou": 11.69667901427478,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 777,
+      "drone_steps": 2924,
+      "off_steps": 750,
+      "iou": 563.9592084102137,
+      "id_switches": 29
+     },
+     "minutes": 1.90386985
+    },
+    "2": {
+     "tracker": {
+      "covered": 717,
+      "drone_steps": 2924,
+      "off_steps": 1298,
+      "iou": 127.19999825739596,
+      "id_switches": 177
+     },
+     "fast": {
+      "covered": 773,
+      "drone_steps": 2924,
+      "off_steps": 1072,
+      "iou": 341.05276047951133,
+      "id_switches": 33
+     },
+     "alarms only": {
+      "covered": 52,
+      "drone_steps": 2924,
+      "off_steps": 1017,
+      "iou": 11.868143632418272,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 818,
+      "drone_steps": 2924,
+      "off_steps": 1026,
+      "iou": 585.7875895886878,
+      "id_switches": 14
+     },
+     "minutes": 1.90386985
+    },
+    "3": {
+     "tracker": {
+      "covered": 736,
+      "drone_steps": 2924,
+      "off_steps": 1293,
+      "iou": 121.6689081611751,
+      "id_switches": 187
+     },
+     "fast": {
+      "covered": 781,
+      "drone_steps": 2924,
+      "off_steps": 1046,
+      "iou": 341.5046809140324,
+      "id_switches": 28
+     },
+     "alarms only": {
+      "covered": 52,
+      "drone_steps": 2924,
+      "off_steps": 1005,
+      "iou": 11.927847623483183,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 828,
+      "drone_steps": 2924,
+      "off_steps": 1069,
+      "iou": 590.9696840328558,
+      "id_switches": 12
+     },
+     "minutes": 1.90386985
+    },
+    "4": {
+     "tracker": {
+      "covered": 692,
+      "drone_steps": 2924,
+      "off_steps": 1075,
+      "iou": 112.7030693529516,
+      "id_switches": 178
+     },
+     "fast": {
+      "covered": 745,
+      "drone_steps": 2924,
+      "off_steps": 819,
+      "iou": 328.242782341551,
+      "id_switches": 26
+     },
+     "alarms only": {
+      "covered": 52,
+      "drone_steps": 2924,
+      "off_steps": 869,
+      "iou": 11.694953692535732,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 766,
+      "drone_steps": 2924,
+      "off_steps": 834,
+      "iou": 554.5647931564471,
+      "id_switches": 14
+     },
+     "minutes": 1.90386985
+    }
+   }
+  },
+  "train/224": {
+   "class": "DJI Tello EDU",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 3284,
+      "drone_steps": 3508,
+      "off_steps": 0,
+      "iou": 1127.6632220773586,
+      "id_switches": 330
+     },
+     "fast": {
+      "covered": 3283,
+      "drone_steps": 3508,
+      "off_steps": 1,
+      "iou": 1863.8210853829103,
+      "id_switches": 5
+     },
+     "alarms only": {
+      "covered": 2857,
+      "drone_steps": 3508,
+      "off_steps": 237,
+      "iou": 766.0056577641205,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3284,
+      "drone_steps": 3508,
+      "off_steps": 0,
+      "iou": 1819.0095486329985,
+      "id_switches": 7
+     },
+     "minutes": 1.95275825
+    },
+    "1": {
+     "tracker": {
+      "covered": 3373,
+      "drone_steps": 3508,
+      "off_steps": 1,
+      "iou": 1152.8609402523714,
+      "id_switches": 351
+     },
+     "fast": {
+      "covered": 3372,
+      "drone_steps": 3508,
+      "off_steps": 1,
+      "iou": 1893.531911617245,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 3007,
+      "drone_steps": 3508,
+      "off_steps": 245,
+      "iou": 799.4566154475832,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3373,
+      "drone_steps": 3508,
+      "off_steps": 0,
+      "iou": 1880.1441911529157,
+      "id_switches": 0
+     },
+     "minutes": 1.95275825
+    },
+    "2": {
+     "tracker": {
+      "covered": 3418,
+      "drone_steps": 3508,
+      "off_steps": 31,
+      "iou": 1159.8585969066646,
+      "id_switches": 350
+     },
+     "fast": {
+      "covered": 3417,
+      "drone_steps": 3508,
+      "off_steps": 31,
+      "iou": 1909.0389789897577,
+      "id_switches": 2
+     },
+     "alarms only": {
+      "covered": 3082,
+      "drone_steps": 3508,
+      "off_steps": 253,
+      "iou": 809.9039722982928,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3418,
+      "drone_steps": 3508,
+      "off_steps": 30,
+      "iou": 1885.3421616186115,
+      "id_switches": 0
+     },
+     "minutes": 1.95275825
+    },
+    "3": {
+     "tracker": {
+      "covered": 3358,
+      "drone_steps": 3508,
+      "off_steps": 1,
+      "iou": 1149.8986081396663,
+      "id_switches": 351
+     },
+     "fast": {
+      "covered": 3357,
+      "drone_steps": 3508,
+      "off_steps": 1,
+      "iou": 1887.970881697303,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 2969,
+      "drone_steps": 3508,
+      "off_steps": 245,
+      "iou": 792.1725442670278,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3358,
+      "drone_steps": 3508,
+      "off_steps": 0,
+      "iou": 1939.2021000999741,
+      "id_switches": 0
+     },
+     "minutes": 1.95275825
+    },
+    "4": {
+     "tracker": {
+      "covered": 3418,
+      "drone_steps": 3508,
+      "off_steps": 1,
+      "iou": 1159.9110704480292,
+      "id_switches": 350
+     },
+     "fast": {
+      "covered": 3417,
+      "drone_steps": 3508,
+      "off_steps": 1,
+      "iou": 1909.0389789897577,
+      "id_switches": 2
+     },
+     "alarms only": {
+      "covered": 3075,
+      "drone_steps": 3508,
+      "off_steps": 245,
+      "iou": 808.7398185725831,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3418,
+      "drone_steps": 3508,
+      "off_steps": 0,
+      "iou": 1741.7405549451803,
+      "id_switches": 5
+     },
+     "minutes": 1.95275825
+    }
+   }
+  },
+  "train/199": {
+   "class": "DJI Mini 2",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 2762,
+      "drone_steps": 3392,
+      "off_steps": 73,
+      "iou": 1267.4835691772832,
+      "id_switches": 348
+     },
+     "fast": {
+      "covered": 2764,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1485.7930030349462,
+      "id_switches": 11
+     },
+     "alarms only": {
+      "covered": 1987,
+      "drone_steps": 3392,
+      "off_steps": 394,
+      "iou": 456.7432750064376,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2764,
+      "drone_steps": 3392,
+      "off_steps": 28,
+      "iou": 1812.8372932735986,
+      "id_switches": 68
+     },
+     "minutes": 1.91720305
+    },
+    "1": {
+     "tracker": {
+      "covered": 2762,
+      "drone_steps": 3392,
+      "off_steps": 73,
+      "iou": 1267.1108044051246,
+      "id_switches": 348
+     },
+     "fast": {
+      "covered": 2764,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1485.7930030349462,
+      "id_switches": 11
+     },
+     "alarms only": {
+      "covered": 2002,
+      "drone_steps": 3392,
+      "off_steps": 394,
+      "iou": 461.4657462106917,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2764,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1897.3894647649183,
+      "id_switches": 53
+     },
+     "minutes": 1.91720305
+    },
+    "2": {
+     "tracker": {
+      "covered": 2769,
+      "drone_steps": 3392,
+      "off_steps": 73,
+      "iou": 1268.7042184360282,
+      "id_switches": 348
+     },
+     "fast": {
+      "covered": 2771,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1489.6763628285044,
+      "id_switches": 11
+     },
+     "alarms only": {
+      "covered": 2002,
+      "drone_steps": 3392,
+      "off_steps": 401,
+      "iou": 461.8163363223751,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2771,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1762.6049434636957,
+      "id_switches": 51
+     },
+     "minutes": 1.91720305
+    },
+    "3": {
+     "tracker": {
+      "covered": 2762,
+      "drone_steps": 3392,
+      "off_steps": 73,
+      "iou": 1267.1108044051246,
+      "id_switches": 348
+     },
+     "fast": {
+      "covered": 2764,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1485.7930030349462,
+      "id_switches": 11
+     },
+     "alarms only": {
+      "covered": 2002,
+      "drone_steps": 3392,
+      "off_steps": 394,
+      "iou": 461.4657462106917,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2764,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1867.7527245991544,
+      "id_switches": 43
+     },
+     "minutes": 1.91720305
+    },
+    "4": {
+     "tracker": {
+      "covered": 2739,
+      "drone_steps": 3392,
+      "off_steps": 73,
+      "iou": 1256.293949079209,
+      "id_switches": 340
+     },
+     "fast": {
+      "covered": 2741,
+      "drone_steps": 3392,
+      "off_steps": 6,
+      "iou": 1474.1683272616863,
+      "id_switches": 11
+     },
+     "alarms only": {
+      "covered": 1965,
+      "drone_steps": 3392,
+      "off_steps": 385,
+      "iou": 452.2728014002441,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2734,
+      "drone_steps": 3392,
+      "off_steps": 19,
+      "iou": 1719.9908428710885,
+      "id_switches": 54
+     },
+     "minutes": 1.91720305
+    }
+   }
+  },
+  "train/13": {
+   "class": "Betafpv air75",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 1983,
+      "drone_steps": 2889,
+      "off_steps": 412,
+      "iou": 474.2732866826898,
+      "id_switches": 598
+     },
+     "fast": {
+      "covered": 2001,
+      "drone_steps": 2889,
+      "off_steps": 181,
+      "iou": 1179.421899073246,
+      "id_switches": 95
+     },
+     "alarms only": {
+      "covered": 193,
+      "drone_steps": 2889,
+      "off_steps": 1479,
+      "iou": 57.06653731755078,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 1998,
+      "drone_steps": 2889,
+      "off_steps": 171,
+      "iou": 1308.3258830689317,
+      "id_switches": 45
+     },
+     "minutes": 1.877759
+    },
+    "1": {
+     "tracker": {
+      "covered": 2313,
+      "drone_steps": 2889,
+      "off_steps": 745,
+      "iou": 586.7137886175012,
+      "id_switches": 711
+     },
+     "fast": {
+      "covered": 2341,
+      "drone_steps": 2889,
+      "off_steps": 355,
+      "iou": 1382.4955932607693,
+      "id_switches": 135
+     },
+     "alarms only": {
+      "covered": 235,
+      "drone_steps": 2889,
+      "off_steps": 1923,
+      "iou": 70.54289965573797,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2335,
+      "drone_steps": 2889,
+      "off_steps": 366,
+      "iou": 1502.7248455046008,
+      "id_switches": 105
+     },
+     "minutes": 1.877759
+    },
+    "2": {
+     "tracker": {
+      "covered": 2196,
+      "drone_steps": 2889,
+      "off_steps": 637,
+      "iou": 554.8119204381934,
+      "id_switches": 676
+     },
+     "fast": {
+      "covered": 2208,
+      "drone_steps": 2889,
+      "off_steps": 319,
+      "iou": 1307.7077423051976,
+      "id_switches": 124
+     },
+     "alarms only": {
+      "covered": 232,
+      "drone_steps": 2889,
+      "off_steps": 1754,
+      "iou": 69.59071495062238,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2223,
+      "drone_steps": 2889,
+      "off_steps": 265,
+      "iou": 1583.0677471341182,
+      "id_switches": 70
+     },
+     "minutes": 1.877759
+    },
+    "3": {
+     "tracker": {
+      "covered": 2144,
+      "drone_steps": 2889,
+      "off_steps": 423,
+      "iou": 571.8091922456614,
+      "id_switches": 631
+     },
+     "fast": {
+      "covered": 2171,
+      "drone_steps": 2889,
+      "off_steps": 227,
+      "iou": 1282.009027923937,
+      "id_switches": 113
+     },
+     "alarms only": {
+      "covered": 241,
+      "drone_steps": 2889,
+      "off_steps": 1588,
+      "iou": 68.34435163095281,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2134,
+      "drone_steps": 2889,
+      "off_steps": 214,
+      "iou": 1471.8375349162384,
+      "id_switches": 64
+     },
+     "minutes": 1.877759
+    },
+    "4": {
+     "tracker": {
+      "covered": 2346,
+      "drone_steps": 2889,
+      "off_steps": 763,
+      "iou": 611.7111632529036,
+      "id_switches": 722
+     },
+     "fast": {
+      "covered": 2358,
+      "drone_steps": 2889,
+      "off_steps": 314,
+      "iou": 1407.3103155912568,
+      "id_switches": 139
+     },
+     "alarms only": {
+      "covered": 269,
+      "drone_steps": 2889,
+      "off_steps": 1928,
+      "iou": 76.22091152170945,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2362,
+      "drone_steps": 2889,
+      "off_steps": 273,
+      "iou": 1619.436457148445,
+      "id_switches": 77
+     },
+     "minutes": 1.877759
+    }
+   }
+  },
+  "train/37": {
+   "class": "Betafpv air75",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 946,
+      "drone_steps": 2096,
+      "off_steps": 603,
+      "iou": 205.63986631089875,
+      "id_switches": 166
+     },
+     "fast": {
+      "covered": 934,
+      "drone_steps": 2096,
+      "off_steps": 362,
+      "iou": 515.5997464783051,
+      "id_switches": 17
+     },
+     "alarms only": {
+      "covered": 50,
+      "drone_steps": 2096,
+      "off_steps": 746,
+      "iou": 17.490621510647344,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 988,
+      "drone_steps": 2096,
+      "off_steps": 318,
+      "iou": 629.9243446299714,
+      "id_switches": 41
+     },
+     "minutes": 1.8533148
+    },
+    "1": {
+     "tracker": {
+      "covered": 915,
+      "drone_steps": 2096,
+      "off_steps": 647,
+      "iou": 177.08122035743455,
+      "id_switches": 165
+     },
+     "fast": {
+      "covered": 888,
+      "drone_steps": 2096,
+      "off_steps": 437,
+      "iou": 500.7453241609553,
+      "id_switches": 23
+     },
+     "alarms only": {
+      "covered": 47,
+      "drone_steps": 2096,
+      "off_steps": 771,
+      "iou": 16.69374346000766,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 988,
+      "drone_steps": 2096,
+      "off_steps": 379,
+      "iou": 651.468963348044,
+      "id_switches": 72
+     },
+     "minutes": 1.8533148
+    },
+    "2": {
+     "tracker": {
+      "covered": 982,
+      "drone_steps": 2096,
+      "off_steps": 789,
+      "iou": 224.74485562837927,
+      "id_switches": 201
+     },
+     "fast": {
+      "covered": 977,
+      "drone_steps": 2096,
+      "off_steps": 565,
+      "iou": 546.9091821175002,
+      "id_switches": 24
+     },
+     "alarms only": {
+      "covered": 50,
+      "drone_steps": 2096,
+      "off_steps": 873,
+      "iou": 17.45443333023788,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 1064,
+      "drone_steps": 2096,
+      "off_steps": 532,
+      "iou": 703.82736551459,
+      "id_switches": 65
+     },
+     "minutes": 1.8533148
+    },
+    "3": {
+     "tracker": {
+      "covered": 958,
+      "drone_steps": 2096,
+      "off_steps": 781,
+      "iou": 205.52786129563785,
+      "id_switches": 182
+     },
+     "fast": {
+      "covered": 932,
+      "drone_steps": 2096,
+      "off_steps": 551,
+      "iou": 520.4731796647761,
+      "id_switches": 25
+     },
+     "alarms only": {
+      "covered": 56,
+      "drone_steps": 2096,
+      "off_steps": 806,
+      "iou": 17.369797154567266,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 1048,
+      "drone_steps": 2096,
+      "off_steps": 486,
+      "iou": 696.4677557551279,
+      "id_switches": 79
+     },
+     "minutes": 1.8533148
+    },
+    "4": {
+     "tracker": {
+      "covered": 939,
+      "drone_steps": 2096,
+      "off_steps": 677,
+      "iou": 196.4167423220675,
+      "id_switches": 175
+     },
+     "fast": {
+      "covered": 962,
+      "drone_steps": 2096,
+      "off_steps": 446,
+      "iou": 535.5553323955612,
+      "id_switches": 25
+     },
+     "alarms only": {
+      "covered": 47,
+      "drone_steps": 2096,
+      "off_steps": 810,
+      "iou": 16.268525988847742,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 1026,
+      "drone_steps": 2096,
+      "off_steps": 440,
+      "iou": 685.5806493781275,
+      "id_switches": 88
+     },
+     "minutes": 1.8533148
+    }
+   }
+  },
+  "train/207": {
+   "class": "DJI Mini 2",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 613,
+      "drone_steps": 3218,
+      "off_steps": 67,
+      "iou": 320.0936629444668,
+      "id_switches": 53
+     },
+     "fast": {
+      "covered": 614,
+      "drone_steps": 3218,
+      "off_steps": 64,
+      "iou": 343.2133737057256,
+      "id_switches": 10
+     },
+     "alarms only": {
+      "covered": 320,
+      "drone_steps": 3218,
+      "off_steps": 79,
+      "iou": 93.11993661243167,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 614,
+      "drone_steps": 3218,
+      "off_steps": 62,
+      "iou": 415.2129130903814,
+      "id_switches": 5
+     },
+     "minutes": 2.02609085
+    },
+    "1": {
+     "tracker": {
+      "covered": 810,
+      "drone_steps": 3218,
+      "off_steps": 199,
+      "iou": 415.7551651036482,
+      "id_switches": 62
+     },
+     "fast": {
+      "covered": 808,
+      "drone_steps": 3218,
+      "off_steps": 179,
+      "iou": 468.35071544253697,
+      "id_switches": 11
+     },
+     "alarms only": {
+      "covered": 444,
+      "drone_steps": 3218,
+      "off_steps": 172,
+      "iou": 121.26160014623309,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 809,
+      "drone_steps": 3218,
+      "off_steps": 233,
+      "iou": 531.7040748162373,
+      "id_switches": 19
+     },
+     "minutes": 2.02609085
+    },
+    "2": {
+     "tracker": {
+      "covered": 870,
+      "drone_steps": 3218,
+      "off_steps": 469,
+      "iou": 427.3875124706456,
+      "id_switches": 66
+     },
+     "fast": {
+      "covered": 871,
+      "drone_steps": 3218,
+      "off_steps": 363,
+      "iou": 497.60946591582183,
+      "id_switches": 42
+     },
+     "alarms only": {
+      "covered": 472,
+      "drone_steps": 3218,
+      "off_steps": 298,
+      "iou": 127.11470713152967,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 898,
+      "drone_steps": 3218,
+      "off_steps": 391,
+      "iou": 566.7944635708283,
+      "id_switches": 17
+     },
+     "minutes": 2.02609085
+    },
+    "3": {
+     "tracker": {
+      "covered": 847,
+      "drone_steps": 3218,
+      "off_steps": 267,
+      "iou": 416.9964455312256,
+      "id_switches": 59
+     },
+     "fast": {
+      "covered": 848,
+      "drone_steps": 3218,
+      "off_steps": 235,
+      "iou": 484.77614602277697,
+      "id_switches": 44
+     },
+     "alarms only": {
+      "covered": 432,
+      "drone_steps": 3218,
+      "off_steps": 202,
+      "iou": 112.81470156921583,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 857,
+      "drone_steps": 3218,
+      "off_steps": 275,
+      "iou": 604.4343743186802,
+      "id_switches": 29
+     },
+     "minutes": 2.02609085
+    },
+    "4": {
+     "tracker": {
+      "covered": 882,
+      "drone_steps": 3218,
+      "off_steps": 314,
+      "iou": 444.9956565535441,
+      "id_switches": 65
+     },
+     "fast": {
+      "covered": 882,
+      "drone_steps": 3218,
+      "off_steps": 263,
+      "iou": 511.3630757965724,
+      "id_switches": 50
+     },
+     "alarms only": {
+      "covered": 456,
+      "drone_steps": 3218,
+      "off_steps": 217,
+      "iou": 122.27507538088291,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 887,
+      "drone_steps": 3218,
+      "off_steps": 335,
+      "iou": 579.0064371795462,
+      "id_switches": 15
+     },
+     "minutes": 2.02609085
+    }
+   }
+  },
+  "train/203": {
+   "class": "DJI Mini 2",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 719,
+      "drone_steps": 2068,
+      "off_steps": 61,
+      "iou": 345.78042948785566,
+      "id_switches": 99
+     },
+     "fast": {
+      "covered": 712,
+      "drone_steps": 2068,
+      "off_steps": 30,
+      "iou": 357.69837165660533,
+      "id_switches": 9
+     },
+     "alarms only": {
+      "covered": 359,
+      "drone_steps": 2068,
+      "off_steps": 136,
+      "iou": 104.3660398712941,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 704,
+      "drone_steps": 2068,
+      "off_steps": 38,
+      "iou": 402.13047961788425,
+      "id_switches": 6
+     },
+     "minutes": 2.04831285
+    },
+    "1": {
+     "tracker": {
+      "covered": 930,
+      "drone_steps": 2068,
+      "off_steps": 201,
+      "iou": 446.54225588692685,
+      "id_switches": 114
+     },
+     "fast": {
+      "covered": 930,
+      "drone_steps": 2068,
+      "off_steps": 156,
+      "iou": 472.0599716987351,
+      "id_switches": 10
+     },
+     "alarms only": {
+      "covered": 510,
+      "drone_steps": 2068,
+      "off_steps": 217,
+      "iou": 146.86841366894447,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 952,
+      "drone_steps": 2068,
+      "off_steps": 148,
+      "iou": 561.9664823290774,
+      "id_switches": 11
+     },
+     "minutes": 2.04831285
+    },
+    "2": {
+     "tracker": {
+      "covered": 929,
+      "drone_steps": 2068,
+      "off_steps": 604,
+      "iou": 444.2116659384681,
+      "id_switches": 113
+     },
+     "fast": {
+      "covered": 929,
+      "drone_steps": 2068,
+      "off_steps": 470,
+      "iou": 471.8566996863309,
+      "id_switches": 13
+     },
+     "alarms only": {
+      "covered": 505,
+      "drone_steps": 2068,
+      "off_steps": 366,
+      "iou": 143.23394407199078,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 926,
+      "drone_steps": 2068,
+      "off_steps": 515,
+      "iou": 562.1745871943773,
+      "id_switches": 15
+     },
+     "minutes": 2.04831285
+    },
+    "3": {
+     "tracker": {
+      "covered": 922,
+      "drone_steps": 2068,
+      "off_steps": 189,
+      "iou": 442.90204120526755,
+      "id_switches": 115
+     },
+     "fast": {
+      "covered": 915,
+      "drone_steps": 2068,
+      "off_steps": 158,
+      "iou": 464.67102844572804,
+      "id_switches": 10
+     },
+     "alarms only": {
+      "covered": 486,
+      "drone_steps": 2068,
+      "off_steps": 218,
+      "iou": 141.3328243300754,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 908,
+      "drone_steps": 2068,
+      "off_steps": 165,
+      "iou": 583.9182603452615,
+      "id_switches": 16
+     },
+     "minutes": 2.04831285
+    },
+    "4": {
+     "tracker": {
+      "covered": 922,
+      "drone_steps": 2068,
+      "off_steps": 285,
+      "iou": 441.6529381959747,
+      "id_switches": 114
+     },
+     "fast": {
+      "covered": 922,
+      "drone_steps": 2068,
+      "off_steps": 240,
+      "iou": 467.86849230995256,
+      "id_switches": 10
+     },
+     "alarms only": {
+      "covered": 502,
+      "drone_steps": 2068,
+      "off_steps": 247,
+      "iou": 142.0617569471084,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 938,
+      "drone_steps": 2068,
+      "off_steps": 228,
+      "iou": 558.5485179553845,
+      "id_switches": 11
+     },
+     "minutes": 2.04831285
+    }
+   }
+  },
+  "train/31": {
+   "class": "mixed",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 1985,
+      "drone_steps": 3108,
+      "off_steps": 809,
+      "iou": 639.3216865836444,
+      "id_switches": 367
+     },
+     "fast": {
+      "covered": 2003,
+      "drone_steps": 3108,
+      "off_steps": 516,
+      "iou": 1095.7773431738005,
+      "id_switches": 54
+     },
+     "alarms only": {
+      "covered": 486,
+      "drone_steps": 3108,
+      "off_steps": 1148,
+      "iou": 153.79943184893935,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2053,
+      "drone_steps": 3108,
+      "off_steps": 485,
+      "iou": 1237.436731280548,
+      "id_switches": 64
+     },
+     "minutes": 1.8933144
+    },
+    "1": {
+     "tracker": {
+      "covered": 2096,
+      "drone_steps": 3108,
+      "off_steps": 1053,
+      "iou": 634.6237267000646,
+      "id_switches": 410
+     },
+     "fast": {
+      "covered": 2102,
+      "drone_steps": 3108,
+      "off_steps": 595,
+      "iou": 1161.505316868556,
+      "id_switches": 149
+     },
+     "alarms only": {
+      "covered": 473,
+      "drone_steps": 3108,
+      "off_steps": 1328,
+      "iou": 160.97429434239356,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2158,
+      "drone_steps": 3108,
+      "off_steps": 553,
+      "iou": 1393.7881980514967,
+      "id_switches": 121
+     },
+     "minutes": 1.8933144
+    },
+    "2": {
+     "tracker": {
+      "covered": 2164,
+      "drone_steps": 3108,
+      "off_steps": 1131,
+      "iou": 699.3877976226397,
+      "id_switches": 457
+     },
+     "fast": {
+      "covered": 2164,
+      "drone_steps": 3108,
+      "off_steps": 644,
+      "iou": 1203.0050889695397,
+      "id_switches": 166
+     },
+     "alarms only": {
+      "covered": 489,
+      "drone_steps": 3108,
+      "off_steps": 1436,
+      "iou": 168.04082265015492,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2226,
+      "drone_steps": 3108,
+      "off_steps": 592,
+      "iou": 1442.6080465336192,
+      "id_switches": 147
+     },
+     "minutes": 1.8933144
+    },
+    "3": {
+     "tracker": {
+      "covered": 1973,
+      "drone_steps": 3108,
+      "off_steps": 783,
+      "iou": 655.4580408224597,
+      "id_switches": 380
+     },
+     "fast": {
+      "covered": 1993,
+      "drone_steps": 3108,
+      "off_steps": 430,
+      "iou": 1107.339782462913,
+      "id_switches": 87
+     },
+     "alarms only": {
+      "covered": 452,
+      "drone_steps": 3108,
+      "off_steps": 1186,
+      "iou": 152.91563014099583,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 1998,
+      "drone_steps": 3108,
+      "off_steps": 463,
+      "iou": 1290.448248107777,
+      "id_switches": 115
+     },
+     "minutes": 1.8933144
+    },
+    "4": {
+     "tracker": {
+      "covered": 2149,
+      "drone_steps": 3108,
+      "off_steps": 1172,
+      "iou": 711.0785620911406,
+      "id_switches": 433
+     },
+     "fast": {
+      "covered": 2143,
+      "drone_steps": 3108,
+      "off_steps": 663,
+      "iou": 1191.2305614479133,
+      "id_switches": 115
+     },
+     "alarms only": {
+      "covered": 513,
+      "drone_steps": 3108,
+      "off_steps": 1400,
+      "iou": 168.99598600900902,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2130,
+      "drone_steps": 3108,
+      "off_steps": 689,
+      "iou": 1381.5704770011143,
+      "id_switches": 94
+     },
+     "minutes": 1.8933144
+    }
+   }
+  },
+  "test/93": {
+   "class": "DJI Mini 3",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 2983,
+      "drone_steps": 3212,
+      "off_steps": 2,
+      "iou": 1151.7708730740037,
+      "id_switches": 748
+     },
+     "fast": {
+      "covered": 2999,
+      "drone_steps": 3212,
+      "off_steps": 0,
+      "iou": 1489.9071567574615,
+      "id_switches": 18
+     },
+     "alarms only": {
+      "covered": 2022,
+      "drone_steps": 3212,
+      "off_steps": 759,
+      "iou": 591.1358462586835,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2999,
+      "drone_steps": 3212,
+      "off_steps": 0,
+      "iou": 2153.5924122863917,
+      "id_switches": 15
+     },
+     "minutes": 1.8533148
+    },
+    "1": {
+     "tracker": {
+      "covered": 2984,
+      "drone_steps": 3212,
+      "off_steps": 11,
+      "iou": 1166.0847836033317,
+      "id_switches": 772
+     },
+     "fast": {
+      "covered": 3015,
+      "drone_steps": 3212,
+      "off_steps": 60,
+      "iou": 1502.3202417139291,
+      "id_switches": 18
+     },
+     "alarms only": {
+      "covered": 2062,
+      "drone_steps": 3212,
+      "off_steps": 787,
+      "iou": 609.225005480558,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3022,
+      "drone_steps": 3212,
+      "off_steps": 30,
+      "iou": 2124.0743140264153,
+      "id_switches": 5
+     },
+     "minutes": 1.8533148
+    },
+    "2": {
+     "tracker": {
+      "covered": 3049,
+      "drone_steps": 3212,
+      "off_steps": 80,
+      "iou": 1180.8214300689933,
+      "id_switches": 752
+     },
+     "fast": {
+      "covered": 3067,
+      "drone_steps": 3212,
+      "off_steps": 203,
+      "iou": 1531.5792494926602,
+      "id_switches": 16
+     },
+     "alarms only": {
+      "covered": 2059,
+      "drone_steps": 3212,
+      "off_steps": 819,
+      "iou": 605.4909830413592,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3067,
+      "drone_steps": 3212,
+      "off_steps": 173,
+      "iou": 2209.9914795665504,
+      "id_switches": 21
+     },
+     "minutes": 1.8533148
+    },
+    "3": {
+     "tracker": {
+      "covered": 2998,
+      "drone_steps": 3212,
+      "off_steps": 9,
+      "iou": 1159.8790105905762,
+      "id_switches": 754
+     },
+     "fast": {
+      "covered": 3006,
+      "drone_steps": 3212,
+      "off_steps": 30,
+      "iou": 1496.058634920352,
+      "id_switches": 18
+     },
+     "alarms only": {
+      "covered": 2050,
+      "drone_steps": 3212,
+      "off_steps": 768,
+      "iou": 603.04699337798,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3013,
+      "drone_steps": 3212,
+      "off_steps": 0,
+      "iou": 2166.362814281421,
+      "id_switches": 11
+     },
+     "minutes": 1.8533148
+    },
+    "4": {
+     "tracker": {
+      "covered": 3006,
+      "drone_steps": 3212,
+      "off_steps": 41,
+      "iou": 1177.1123305433744,
+      "id_switches": 776
+     },
+     "fast": {
+      "covered": 3037,
+      "drone_steps": 3212,
+      "off_steps": 90,
+      "iou": 1518.337598503432,
+      "id_switches": 19
+     },
+     "alarms only": {
+      "covered": 2059,
+      "drone_steps": 3212,
+      "off_steps": 797,
+      "iou": 605.691610717225,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 3044,
+      "drone_steps": 3212,
+      "off_steps": 60,
+      "iou": 2208.215391913148,
+      "id_switches": 5
+     },
+     "minutes": 1.8533148
+    }
+   }
+  },
+  "train/175": {
+   "class": "DJI Tello EDU",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.749490809676683,
+      "id_switches": 0
+     },
+     "fast": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.87880479912914,
+      "id_switches": 0
+     },
+     "alarms only": {
+      "covered": 22,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 6.369647945260696,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.87880479912914,
+      "id_switches": 0
+     },
+     "minutes": 1.9710914
+    },
+    "1": {
+     "tracker": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.749490809676683,
+      "id_switches": 0
+     },
+     "fast": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.87880479912914,
+      "id_switches": 0
+     },
+     "alarms only": {
+      "covered": 22,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 6.369647945260696,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.87880479912914,
+      "id_switches": 0
+     },
+     "minutes": 1.9710914
+    },
+    "2": {
+     "tracker": {
+      "covered": 75,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 34.398584402102,
+      "id_switches": 1
+     },
+     "fast": {
+      "covered": 75,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 34.8387402574235,
+      "id_switches": 1
+     },
+     "alarms only": {
+      "covered": 28,
+      "drone_steps": 1984,
+      "off_steps": 1,
+      "iou": 6.47408196829769,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 75,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 37.269877786562255,
+      "id_switches": 1
+     },
+     "minutes": 1.9710914
+    },
+    "3": {
+     "tracker": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.749490809676683,
+      "id_switches": 0
+     },
+     "fast": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.87880479912914,
+      "id_switches": 0
+     },
+     "alarms only": {
+      "covered": 22,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 6.369647945260696,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 24.075876626907824,
+      "id_switches": 0
+     },
+     "minutes": 1.9710914
+    },
+    "4": {
+     "tracker": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.749490809676683,
+      "id_switches": 0
+     },
+     "fast": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.87880479912914,
+      "id_switches": 0
+     },
+     "alarms only": {
+      "covered": 22,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 6.369647945260696,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 45,
+      "drone_steps": 1984,
+      "off_steps": 0,
+      "iou": 21.87880479912914,
+      "id_switches": 0
+     },
+     "minutes": 1.9710914
+    }
+   }
+  },
+  "train/164": {
+   "class": "DJI Tello EDU",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 733,
+      "drone_steps": 1061,
+      "off_steps": 195,
+      "iou": 323.55026211852015,
+      "id_switches": 139
+     },
+     "fast": {
+      "covered": 733,
+      "drone_steps": 1061,
+      "off_steps": 113,
+      "iou": 422.036787143943,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 452,
+      "drone_steps": 1061,
+      "off_steps": 244,
+      "iou": 104.16954210347733,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 733,
+      "drone_steps": 1061,
+      "off_steps": 136,
+      "iou": 503.73716555788496,
+      "id_switches": 1
+     },
+     "minutes": 0.811103
+    },
+    "1": {
+     "tracker": {
+      "covered": 748,
+      "drone_steps": 1061,
+      "off_steps": 195,
+      "iou": 328.41407441614535,
+      "id_switches": 162
+     },
+     "fast": {
+      "covered": 748,
+      "drone_steps": 1061,
+      "off_steps": 113,
+      "iou": 425.6553174770056,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 470,
+      "drone_steps": 1061,
+      "off_steps": 246,
+      "iou": 111.27541733962165,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 748,
+      "drone_steps": 1061,
+      "off_steps": 136,
+      "iou": 543.6902429522187,
+      "id_switches": 12
+     },
+     "minutes": 0.811103
+    },
+    "2": {
+     "tracker": {
+      "covered": 763,
+      "drone_steps": 1061,
+      "off_steps": 203,
+      "iou": 337.5672197862625,
+      "id_switches": 170
+     },
+     "fast": {
+      "covered": 763,
+      "drone_steps": 1061,
+      "off_steps": 113,
+      "iou": 435.81079740222776,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 494,
+      "drone_steps": 1061,
+      "off_steps": 267,
+      "iou": 115.40710215663925,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 763,
+      "drone_steps": 1061,
+      "off_steps": 135,
+      "iou": 506.16313319039955,
+      "id_switches": 1
+     },
+     "minutes": 0.811103
+    },
+    "3": {
+     "tracker": {
+      "covered": 733,
+      "drone_steps": 1061,
+      "off_steps": 195,
+      "iou": 323.8312547816541,
+      "id_switches": 139
+     },
+     "fast": {
+      "covered": 733,
+      "drone_steps": 1061,
+      "off_steps": 113,
+      "iou": 418.12292681128406,
+      "id_switches": 4
+     },
+     "alarms only": {
+      "covered": 456,
+      "drone_steps": 1061,
+      "off_steps": 230,
+      "iou": 106.85228125166567,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 733,
+      "drone_steps": 1061,
+      "off_steps": 128,
+      "iou": 510.3731230665806,
+      "id_switches": 14
+     },
+     "minutes": 0.811103
+    },
+    "4": {
+     "tracker": {
+      "covered": 771,
+      "drone_steps": 1061,
+      "off_steps": 195,
+      "iou": 341.93470730803165,
+      "id_switches": 161
+     },
+     "fast": {
+      "covered": 771,
+      "drone_steps": 1061,
+      "off_steps": 113,
+      "iou": 441.59806906309655,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 491,
+      "drone_steps": 1061,
+      "off_steps": 257,
+      "iou": 116.7162457404023,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 771,
+      "drone_steps": 1061,
+      "off_steps": 136,
+      "iou": 502.23853649510664,
+      "id_switches": 10
+     },
+     "minutes": 0.811103
+    }
+   }
+  },
+  "train/18": {
+   "class": "DarwinFPV cineape20",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 1957,
+      "drone_steps": 2643,
+      "off_steps": 697,
+      "iou": 476.151034789763,
+      "id_switches": 591
+     },
+     "fast": {
+      "covered": 1976,
+      "drone_steps": 2643,
+      "off_steps": 339,
+      "iou": 1163.6560277321491,
+      "id_switches": 99
+     },
+     "alarms only": {
+      "covered": 253,
+      "drone_steps": 2643,
+      "off_steps": 1492,
+      "iou": 73.56766546417956,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 1972,
+      "drone_steps": 2643,
+      "off_steps": 311,
+      "iou": 1262.6429919014893,
+      "id_switches": 105
+     },
+     "minutes": 1.89498105
+    },
+    "1": {
+     "tracker": {
+      "covered": 2275,
+      "drone_steps": 2643,
+      "off_steps": 1115,
+      "iou": 557.5338451776863,
+      "id_switches": 744
+     },
+     "fast": {
+      "covered": 2297,
+      "drone_steps": 2643,
+      "off_steps": 461,
+      "iou": 1347.9594860935906,
+      "id_switches": 149
+     },
+     "alarms only": {
+      "covered": 280,
+      "drone_steps": 2643,
+      "off_steps": 2075,
+      "iou": 86.68932270521765,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2281,
+      "drone_steps": 2643,
+      "off_steps": 442,
+      "iou": 1590.7466341376546,
+      "id_switches": 45
+     },
+     "minutes": 1.89498105
+    },
+    "2": {
+     "tracker": {
+      "covered": 2328,
+      "drone_steps": 2643,
+      "off_steps": 1109,
+      "iou": 560.9270325147016,
+      "id_switches": 755
+     },
+     "fast": {
+      "covered": 2335,
+      "drone_steps": 2643,
+      "off_steps": 430,
+      "iou": 1366.7917900094228,
+      "id_switches": 164
+     },
+     "alarms only": {
+      "covered": 252,
+      "drone_steps": 2643,
+      "off_steps": 2119,
+      "iou": 82.77905117203586,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2322,
+      "drone_steps": 2643,
+      "off_steps": 379,
+      "iou": 1524.234727760346,
+      "id_switches": 114
+     },
+     "minutes": 1.89498105
+    },
+    "3": {
+     "tracker": {
+      "covered": 2147,
+      "drone_steps": 2643,
+      "off_steps": 1026,
+      "iou": 517.2092106785373,
+      "id_switches": 689
+     },
+     "fast": {
+      "covered": 2165,
+      "drone_steps": 2643,
+      "off_steps": 427,
+      "iou": 1270.175243294009,
+      "id_switches": 150
+     },
+     "alarms only": {
+      "covered": 270,
+      "drone_steps": 2643,
+      "off_steps": 1911,
+      "iou": 83.10503445950148,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2138,
+      "drone_steps": 2643,
+      "off_steps": 393,
+      "iou": 1413.3531602438861,
+      "id_switches": 113
+     },
+     "minutes": 1.89498105
+    },
+    "4": {
+     "tracker": {
+      "covered": 2308,
+      "drone_steps": 2643,
+      "off_steps": 1129,
+      "iou": 575.6639136987991,
+      "id_switches": 773
+     },
+     "fast": {
+      "covered": 2325,
+      "drone_steps": 2643,
+      "off_steps": 462,
+      "iou": 1360.6601795990791,
+      "id_switches": 164
+     },
+     "alarms only": {
+      "covered": 290,
+      "drone_steps": 2643,
+      "off_steps": 2124,
+      "iou": 88.45177163153005,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 2300,
+      "drone_steps": 2643,
+      "off_steps": 434,
+      "iou": 1556.3843223869699,
+      "id_switches": 83
+     },
+     "minutes": 1.89498105
+    }
+   }
+  },
+  "train/75": {
+   "class": "DarwinFPV cineape20",
+   "seeds": {
+    "0": {
+     "tracker": {
+      "covered": 136,
+      "drone_steps": 3074,
+      "off_steps": 843,
+      "iou": 39.08697739577805,
+      "id_switches": 5
+     },
+     "fast": {
+      "covered": 128,
+      "drone_steps": 3074,
+      "off_steps": 907,
+      "iou": 48.19970827281735,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 17,
+      "drone_steps": 3074,
+      "off_steps": 386,
+      "iou": 3.0753767670679655,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 141,
+      "drone_steps": 3074,
+      "off_steps": 895,
+      "iou": 93.47425702634936,
+      "id_switches": 15
+     },
+     "minutes": 1.90053655
+    },
+    "1": {
+     "tracker": {
+      "covered": 136,
+      "drone_steps": 3074,
+      "off_steps": 994,
+      "iou": 39.08697739577805,
+      "id_switches": 5
+     },
+     "fast": {
+      "covered": 128,
+      "drone_steps": 3074,
+      "off_steps": 1073,
+      "iou": 48.19970827281735,
+      "id_switches": 3
+     },
+     "alarms only": {
+      "covered": 17,
+      "drone_steps": 3074,
+      "off_steps": 496,
+      "iou": 3.0753767670679655,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 142,
+      "drone_steps": 3074,
+      "off_steps": 1060,
+      "iou": 100.67236965815421,
+      "id_switches": 9
+     },
+     "minutes": 1.90053655
+    },
+    "2": {
+     "tracker": {
+      "covered": 161,
+      "drone_steps": 3074,
+      "off_steps": 1496,
+      "iou": 41.33304962876579,
+      "id_switches": 6
+     },
+     "fast": {
+      "covered": 150,
+      "drone_steps": 3074,
+      "off_steps": 1528,
+      "iou": 56.850544056364114,
+      "id_switches": 5
+     },
+     "alarms only": {
+      "covered": 17,
+      "drone_steps": 3074,
+      "off_steps": 818,
+      "iou": 3.429666778295468,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 168,
+      "drone_steps": 3074,
+      "off_steps": 1530,
+      "iou": 116.01686978552885,
+      "id_switches": 18
+     },
+     "minutes": 1.90053655
+    },
+    "3": {
+     "tracker": {
+      "covered": 133,
+      "drone_steps": 3074,
+      "off_steps": 1202,
+      "iou": 40.83802440228103,
+      "id_switches": 7
+     },
+     "fast": {
+      "covered": 128,
+      "drone_steps": 3074,
+      "off_steps": 1223,
+      "iou": 47.6388363698661,
+      "id_switches": 4
+     },
+     "alarms only": {
+      "covered": 20,
+      "drone_steps": 3074,
+      "off_steps": 568,
+      "iou": 3.9144858880662534,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 139,
+      "drone_steps": 3074,
+      "off_steps": 1199,
+      "iou": 96.76604566131881,
+      "id_switches": 6
+     },
+     "minutes": 1.90053655
+    },
+    "4": {
+     "tracker": {
+      "covered": 164,
+      "drone_steps": 3074,
+      "off_steps": 1301,
+      "iou": 50.03429545718062,
+      "id_switches": 11
+     },
+     "fast": {
+      "covered": 158,
+      "drone_steps": 3074,
+      "off_steps": 1364,
+      "iou": 59.23783311268477,
+      "id_switches": 4
+     },
+     "alarms only": {
+      "covered": 21,
+      "drone_steps": 3074,
+      "off_steps": 754,
+      "iou": 4.458505873573375,
+      "id_switches": 0
+     },
+     "detect": {
+      "covered": 169,
+      "drone_steps": 3074,
+      "off_steps": 1366,
+      "iou": 115.53994246065972,
+      "id_switches": 15
+     },
+     "minutes": 1.90053655
+    }
+   }
+  }
+ },
+ "fast_step_ms": {
+  "mean": 0.35404979890437266,
+  "p95": 1.0687001049518585,
+  "max": 263.3126999717206
+ },
+ "detect_frame_ms": {
+  "mean": 0.1153336747743177,
+  "p95": 0.22749998606741428,
+  "max": 30.501600122079253
+ },
+ "e17": {
+  "against": "fast",
+  "paired_diff": {
+   "iou": [
+    0.07266983887948258,
+    0.08193034760883966,
+    0.08422139234342485,
+    0.08458075577763219,
+    0.0774878985853239
+   ],
+   "on_drone": [
+    0.0037541512249121833,
+    0.005799682341050216,
+    0.006617894787505407,
+    0.0038263464407758407,
+    0.0025268325552293414
+   ],
+   "off_drone_s_per_min": [
+    -0.09642039291310134,
+    -0.10244666747017028,
+    -0.218151138965891,
+    -0.0783415692418945,
+    0.045799686633722914
+   ],
+   "centre_error_px": [
+    -0.7580389624341146,
+    -0.704096257834407,
+    -0.7934701289443118,
+    -0.7940033900596397,
+    -0.8227666117061028
+   ],
+   "id_switches_per_min": [
+    2.386428588885142,
+    -1.4101623479775824,
+    -2.6395346513426574,
+    0.21694805353501323,
+    -3.3265368208701993
+   ]
+  },
+  "accepted": true
+ }
+}

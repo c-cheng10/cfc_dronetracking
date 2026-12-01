@@ -1,0 +1,56 @@
+train/92 done
+train/58 done
+train/95 done
+train/224 done
+train/199 done
+train/13 done
+train/37 done
+train/207 done
+train/203 done
+train/31 done
+test/93 done
+train/175 done
+train/164 done
+train/18 done
+train/75 done
+tracker      on-drone 0.598 ± 0.017   IoU 0.200 ± 0.006   centre error 4.2 px   off-drone box 8.26 s per min   ID switches 186.79 per min
+fast         on-drone 0.602 ± 0.017   IoU 0.323 ± 0.009   centre error 3.8 px   off-drone box 5.99 s per min   ID switches 19.86 per min
+alarms only  on-drone 0.269 ± 0.007   IoU 0.075 ± 0.002   centre error 21.9 px   off-drone box 14.57 s per min   ID switches 0.00 per min
+detect       on-drone 0.607 ± 0.017   IoU 0.403 ± 0.013   centre error 3.1 px   off-drone box 5.90 s per min   ID switches 18.90 per min
+tracker - alarms only, on_drone: +0.329 ± 0.010 (paired, 5/5 higher)
+tracker - alarms only, iou: +0.125 ± 0.004 (paired, 5/5 higher)
+fast - tracker, on_drone: +0.004 ± 0.000 (paired, 5/5 higher)
+fast - tracker, iou: +0.123 ± 0.004 (paired, 5/5 higher)
+fast step: mean 0.354 ms, p95 1.069 ms, max 263.31 ms
+detect - fast, iou: +0.080 ± 0.005 (paired, 5/5 higher)
+detect - fast, on_drone: +0.005 ± 0.002 (paired, 5/5 higher)
+detect - fast, off_drone_s_per_min: -0.090 ± 0.094 (paired, 1/5 higher)
+detect - fast, centre_error_px: -0.774 ± 0.046 (paired, 0/5 higher)
+detect - fast, id_switches_per_min: -0.955 ± 2.303 (paired, 2/5 higher)
+E17 acceptance (IoU higher 5/5, on-drone no more than 0.01 lower, off-drone not higher): PASS
+detect frame update: mean 0.115 ms, p95 0.227 ms
+  Betafpv air75        (3 rec) tracker      on-drone 0.486 ± 0.019   IoU 0.111
+  Betafpv air75        (3 rec) fast         on-drone 0.494 ± 0.019   IoU 0.274
+  Betafpv air75        (3 rec) alarms only  on-drone 0.042 ± 0.003   IoU 0.012
+  Betafpv air75        (3 rec) detect       on-drone 0.508 ± 0.021   IoU 0.346
+  DJI Mini 2           (3 rec) tracker      on-drone 0.513 ± 0.023   IoU 0.241
+  DJI Mini 2           (3 rec) fast         on-drone 0.512 ± 0.023   IoU 0.276
+  DJI Mini 2           (3 rec) alarms only  on-drone 0.333 ± 0.015   IoU 0.082
+  DJI Mini 2           (3 rec) detect       on-drone 0.514 ± 0.024   IoU 0.332
+  DJI Mini 3           (2 rec) tracker      on-drone 0.909 ± 0.004   IoU 0.344
+  DJI Mini 3           (2 rec) fast         on-drone 0.912 ± 0.005   IoU 0.499
+  DJI Mini 3           (2 rec) alarms only  on-drone 0.551 ± 0.009   IoU 0.171
+  DJI Mini 3           (2 rec) detect       on-drone 0.913 ± 0.006   IoU 0.660
+  DJI Tello EDU        (3 rec) tracker      on-drone 0.636 ± 0.012   IoU 0.230
+  DJI Tello EDU        (3 rec) fast         on-drone 0.636 ± 0.012   IoU 0.358
+  DJI Tello EDU        (3 rec) alarms only  on-drone 0.533 ± 0.017   IoU 0.139
+  DJI Tello EDU        (3 rec) detect       on-drone 0.636 ± 0.012   IoU 0.365
+  DarwinFPV cineape20  (3 rec) tracker      on-drone 0.502 ± 0.026   IoU 0.107
+  DarwinFPV cineape20  (3 rec) fast         on-drone 0.513 ± 0.026   IoU 0.241
+  DarwinFPV cineape20  (3 rec) alarms only  on-drone 0.050 ± 0.002   IoU 0.016
+  DarwinFPV cineape20  (3 rec) detect       on-drone 0.515 ± 0.026   IoU 0.353
+  mixed                (1 rec) tracker      on-drone 0.667 ± 0.029   IoU 0.215
+  mixed                (1 rec) fast         on-drone 0.670 ± 0.025   IoU 0.371
+  mixed                (1 rec) alarms only  on-drone 0.155 ± 0.007   IoU 0.052
+  mixed                (1 rec) detect       on-drone 0.680 ± 0.029   IoU 0.434
+exit 0
