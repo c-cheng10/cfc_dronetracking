@@ -1,0 +1,106 @@
+# Handoff to Max, November 30, 2026: the live demo is written; data and training are yours
+
+**Deadline: December 8** (extended from December 1). Split from today:
+- **Chris:** box quality and speed: the tracker, the live runner and the display (branch `demo-2026-11-30`).
+- **Max:** the camera, the data and training.
+
+Everything in `docs/HANDOFF_from_chris_2026-11-28.md` still holds unless this file says otherwise.
+
+## 1. `src/live_demo.py` exists. Run it first
+
+```
+python -m src.live_demo --source live --finder cnn             # the SilkyEvCam, recorded to runs/live/<stamp>.raw
+python -m src.live_demo --source runs/live/X.raw --finder cnn  # one of your recordings
+python -m src.live_demo --source train/206 --finder cnn        # a FRED training recording (Mini 2), real time
+```
+
+- **The pipeline is frozen and verified.** On a validation recording, window by window, the live code reproduces the cached pipeline: Phase 1 boxes exactly, CNN boxes within 0.05 px, GRU scores within 1e-5.
+- **Real time, on FRED `train/206` on Chris's laptop:** 95th percentile per window 91 ms (Phase 1) and 103 ms (CNN), against a 250 ms budget. That was with another job running. A tracker step takes under 3 ms.
+- **Display:**
+  - the events of the last 33 ms;
+  - a solid green box when confirmed, dashed orange with COASTING when not;
+  - the GRU probability, a 2 s trail, and azimuth/elevation from `--focal-mm 8 --pitch-mm 0.015`;
+  - a beep on each new track;
+  - a banner with LIVE or REPLAY, the time, processing time and lag.
+- **Outputs:**
+  - `--video out.mp4` writes the annotated view, a clean screen capture for the IDEaS video alongside the phone shot;
+  - `--snapshot out.png`;
+  - a CSV per run in `runs/live/`.
+- **Hot pixels:** live mode calibrates on the first 10 s, so keep the scene empty then.
+- **The camera path is untested.** There's no camera or Metavision SDK on Chris's laptop. The code uses `EventsIterator` and tries `initiate_device(...).get_i_events_stream().log_raw_data(...)` to record raw events. If your SDK version differs, fix those two calls; it prints a warning and keeps running without recording. If you've already written your own `live_demo.py`, keep whichever works, and take `src/tracker.py` (rule `fast`) and `Pipeline.frame()` (native-resolution camera frames) from this one.
+
+**Finder choice.** `--finder phase1` is the application's scored pipeline: 54% voted recall at 6.4 false alarms per minute. `--finder cnn` boxed a Mini 2 93% of the time in the replay, against 51%. If the video uses the CNN, tell Chris, and the 6069 quotes 53% at 6.0.
+
+## 2. Our lens: Computar M0814-MP2, 8 mm
+
+This assumes 15 µm pixels: **check them against the SilkyEvCam datasheet**, which also fixes the bearing.
+
+- **Field of view** about 62° × 48°, and 1 px ≈ 1.9 cm at 10 m.
+- **A Mini-class drone (about 0.3 m) is 16 px at 10 m, 8 px at 20 m and 3 px at 50 m.** The CNN learned drones 15–46 px long (median 24) in its input. At `--cnn-upscale 1`, our drone matches training only inside about 10 m. Try `--cnn-upscale 2` beyond that.
+- **Choose the upscale, and Phase 1's `--cell-px`, on your own recordings** (section 3), never on FRED validation. Write the values into `docs/LIVE_DEMO_RESULTS_*.md`.
+- **Focus** at about 3 m, which is the hyperfocal distance at f/1.4 and keeps everything sharp from 1.5 m to infinity. Shoot at f/1.4–2.8, outdoors and in daylight. LED and fluorescent lights flicker at 120 Hz, which can look like a rotor, so keep them out of the view.
+- A 2/3″ lens covers 11 mm and the sensor diagonal is 12 mm, so the corners may darken slightly.
+
+## 3. Data, tailored to the drones IDEaS flies
+
+IDEaS's targets, from the test plan template ("precise targets provided may change"):
+
+| IDEaS class | Their drones | Our stand-in | Priority |
+|---|---|---|---|
+| Micro rotorcraft | DJI Mini 4 Pro | **our Mini 4K** (same class, 249 g) | 1 |
+| Mini rotorcraft | DJI Mavic 3, Autel EVO II | borrow or rent a Mavic-class drone | 2 |
+| FPV | SpeedyBee Master 5 (5-inch) | a 5-inch FPV | 3 (our weakest type, and the fast one) |
+| VTOL fixed-wing | Heewing Cruza T2, Chaos Choppers Hornet VTOL | — | 4 (hover phase only) |
+
+- **Don't train on IDEaS-type drones only.** Keep FRED as the base, and use our recordings to fine-tune and to evaluate by IDEaS class. A model trained only on a handful of drones and sessions is a model of that session.
+- **Above 250 g** (Mavic 3, EVO II, a 5-inch FPV), Canadian rules require registration and a basic pilot certificate. Check who can legally fly them before planning those sessions.
+
+### Before December 8 (needed for the demo; small)
+1. **Empty scene, 5 minutes,** at the demo site: false alarms per minute and hot pixels.
+2. **Mini 4K, 4–6 flights of 2–3 minutes:** crossing at 10, 20, 30 and 50 m, a hover at 15 m, and an approach. Paced or GPS distances go in a notes file next to each `.raw`.
+3. Use only these to choose `--cnn-upscale` and `--cell-px`. Then run the handoff's acceptance checks and shoot.
+
+### After December 8 (dataset v1, for TRL 5 by March 10)
+
+| Recording | Hours | How |
+|---|---|---|
+| Mini 4K | 3 | at least 10 sessions on at least 5 sites; 5–100 m; hover to full speed; sky, buildings, trees; sun and overcast |
+| Mavic-class | 1–2 | if we can get one |
+| 5-inch FPV | 1 | including fast passes |
+| Negatives, no drone | at least 5 | traffic, pedestrians, birds, trees in wind, flags, LED signs |
+
+**Hold out by session,** not by window, and score each IDEaS class separately.
+
+### How much data? Count it in hours and sessions, not GB
+
+- **Measure the camera's event rate** on the first real recording: file size divided by duration.
+- **Storage** is about the rate × 2–4 bytes per event. At 1–3 million events per second, that's about 7–40 GB per hour.
+- **So v1 (about 10–12 hours) is roughly 100–500 GB.** Buy a 1 TB SSD; 100 GB may not be enough.
+- **More hours only help if they're new conditions.** FRED is 69 minutes and gave AUC 0.98 in the lab. What fails on our camera will be new sites, new lighting and new drones, not too few hours.
+
+### Labels are the real bottleneck
+
+- **Semi-automatic labelling:** export each DJI flight log (GPS and altitude at 10 Hz). Survey the camera's position and heading, then project the drone into the image.
+- **GPS is too coarse to be the label.** About 2 m of error is about 30 px at 30 m. Use the projection as a search window, and set the box from the rotor-flicker events inside it.
+- **Hand-check a 5% sample** of the labels.
+- A short script for this is worth more than any extra hours of recording.
+
+## 4. Training (yours, after December 8; needs your sign-off on the shared code)
+
+1. **Fine-tune the detector on our camera's frames at native 640×480,** from the labels above. That fixes box size and location at the source.
+2. **Retrain the GRU on finder boxes.** In the overnight run it gained 0.04–0.08 AUC on CNN boxes, 5/5 seeds (`docs/RESULTS_overnight_2026-11-29.md`). Then add our negatives as hard examples.
+3. **Report by IDEaS class** on held-out sessions, 5 seeds, mean ± std, paired. The FRED test split stays closed.
+
+## 5. Coming from Chris's side
+
+- **Done:** tracker rule `fast`, the default in the live demo.
+  - The box is set from the drone's last 33 ms of events, not the 0.5 s path.
+  - It updates every 11 ms, with gates that widen with speed.
+- **Running:** the replay test of `fast` against the old rule, on box overlap and centre error, 5 seeds, both finders (`docs/PLAN_demo_boxing_2026-11-30.md`). Results to follow.
+- **After December 8, a new framework:**
+  - a quick first detection;
+  - tracking at the event camera's own rate;
+  - motion-compensated windows for fast drones;
+  - an alarm as soon as the evidence is strong, instead of a fixed 3-of-4 vote.
+
+  The current 0.5 s window and vote put the alarm 0.75–1 s after the drone appears and smear fast crossers. For December 8, the frozen pipeline stays.
