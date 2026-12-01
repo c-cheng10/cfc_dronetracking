@@ -53,3 +53,25 @@ The same replay, timing each tracker step: the mean and 95th percentile per step
 ## Not in scope
 
 The finder, the GRU, the vote, thresholds and training. Data and training are Max's lane (`docs/HANDOFF_to_max_2026-11-30.md`).
+
+## Results (scored once each; logs in `runs/demo-replay-e15*-{phase1,cnn}.log`)
+
+| Display | Finder | IoU | on-drone | off-drone s/min | centre error |
+|---|---|---|---|---|---|
+| `handoff` | Phase 1 | 0.200 ± 0.006 | 0.598 | 8.26 | 4.2 px |
+| `fast` E15 (gain 1) | Phase 1 | 0.105 ± 0.003 | 0.604 | 6.03 | 3.8 px |
+| `fast` E15b (gain 1.83, 3.70) | Phase 1 | **0.323 ± 0.009** | 0.602 | **5.99** | 3.8 px |
+| `handoff` | CNN, 1 box | 0.294 ± 0.018 | **0.641** | **3.31** | 4.0 px |
+| `fast` E15 | CNN, 1 box | 0.134 ± 0.008 | 0.632 | 5.89 | 3.7 px |
+| `fast` E15b | CNN, 1 box | 0.315 ± 0.018 | 0.631 | 5.92 | 3.8 px |
+
+Paired, fast E15b minus handoff:
+
+| Finder | IoU | on-drone |
+|---|---|---|
+| Phase 1 | +0.123 ± 0.004 (5/5) | +0.004 (5/5) |
+| CNN | +0.021 ± 0.001 (5/5) | −0.010 ± 0.008 (0/5) |
+
+- **Decision:** the live demo uses `fast` with the Phase 1 finder and `handoff` with the CNN finder.
+- **Caveat:** the CNN's alarm boxes are already tight, so on the CNN `fast` gains little IoU and its snap step sometimes re-centres onto clutter, which is why off-drone time rises.
+- **Speed (E16):** the `fast` step is 0.19 ms mean, 0.58 ms at the 95th percentile, against an 11.1 ms budget.
