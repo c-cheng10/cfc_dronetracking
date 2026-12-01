@@ -73,7 +73,8 @@ def metavision_source(path, device=None, raw=None):
         it = EventsIterator(input_path=path, delta_t=CHUNK_US)
     else:
         try:
-            device.get_i_events_stream().log_raw_data(str(raw))
+            if not device.get_i_events_stream().log_raw_data(str(raw)):     # False when the file can't be opened
+                raise OSError(f"cannot write {raw}")
             print(f"recording raw events to {raw}")
         except Exception as e:                                          # API differs across SDK versions
             print(f"WARNING: not recording raw events ({e}); use metavision_simple_recorder alongside")
