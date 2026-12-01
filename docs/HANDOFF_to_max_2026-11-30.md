@@ -87,9 +87,29 @@ IDEaS's targets, from the test plan template ("precise targets provided may chan
 
 ## 4. Training (yours, after December 8; needs your sign-off on the shared code)
 
-1. **Fine-tune the detector on our camera's frames at native 640×480,** from the labels above. That fixes box size and location at the source.
-2. **Retrain the GRU on finder boxes.** In the overnight run it gained 0.04–0.08 AUC on CNN boxes, 5/5 seeds (`docs/RESULTS_overnight_2026-11-29.md`). Then add our negatives as hard examples.
-3. **Report by IDEaS class** on held-out sessions, 5 seeds, mean ± std, paired. The FRED test split stays closed.
+Pretrain on open data, then fine-tune on ours:
+- FRED and other public sets teach the rotor signature.
+- Our recordings teach our sensor, lens, backgrounds and finder boxes.
+
+**Stage A: GRU on finder boxes, FRED only (about one night, all of it already built).**
+1. **Get realistic training boxes.** Run the demo's finder over the training recordings with the 2-fold detector (`src/train/event_detector_folds.py`), so each recording gets boxes from a detector that never saw it. Label each box by IoU above 0.1 with a labelled drone. `python -m src.finder_fusion cache` already does this into `runs/finder-fusion-cache/train_oof_seed*.pkl`.
+2. **Fine-tune** `time_gru` on those boxes for 10 epochs at rate 0.001 (`python -m src.finder_fusion train --arm finetune`). Overnight it matched a full retrain: AUC 0.934 against 0.936, both up from 0.851 at 3 CNN boxes, 5/5 seeds.
+3. **Re-pick each seed's threshold** at 2% of out-of-fold training negatives. Score validation once.
+4. **Caveat:** the two detector folds are unequal (AP50 0.63 against 0.77). Balance them first if you can.
+
+**Stage B: our camera, after dataset v1.**
+1. **Detector:** fine-tune on our labelled frames at native 640×480, which fixes box size and position at the source. Start from `runs/fred-detector-phase3`, with a low rate.
+2. **GRU:** repeat Stage A on our sessions, with folds by session.
+3. **Mix FRED into every batch** (about half), or the models forget it.
+4. **Our negatives (birds, trees, traffic, LED lights) are the false-alarm fix.** They matter more than extra drone types.
+
+**Is more data better? Measure it with a learning curve.** Train on 25%, 50% and 100% of our sessions, scored on held-out sessions, 5 seeds.
+- Still rising from 50% to 100%: record more.
+- Flat: stop recording and fix the model or the labels.
+
+These models are small (GRU about 4,900 parameters, detector about 15,000) and stop improving early. New conditions help; more hours of the same don't.
+
+**Report by IDEaS class** on held-out sessions, 5 seeds, mean ± std, paired. The FRED test split stays closed.
 
 ## 5. Coming from Chris's side
 

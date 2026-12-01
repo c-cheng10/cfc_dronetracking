@@ -42,6 +42,7 @@ FAST_STEP_US = 11_111          # rule "fast": 3 steps per 33 ms frame, each on t
 MIN_SIDE_PX = 6
 SIZE_KEEP = 0.7
 SPREAD_Q = 80                  # half-size = q80(|event - median|) / 0.8, exact for a uniform blob
+SIZE_GAIN = np.array([1.0, 1.0])   # labelled side / event-spread side, per axis (plan E15b: from --calibrate on training)
 
 
 @dataclass
@@ -58,6 +59,7 @@ class Track:
     coasting: bool = False
     max_size: np.ndarray = None   # rule "fast": the last alarm box's size caps the event-based size
     snap: bool = False            # rule "fast": re-centre and re-size on the alarm box's events at the next step
+    raw_spread: np.ndarray = None # rule "fast": the last event-spread size before gain and clamp (for --calibrate)
 
     @property
     def box(self):
@@ -112,7 +114,8 @@ class Tracker:
                 med = np.array([np.median(xs), np.median(ys)])
                 spread = np.array([np.percentile(np.abs(xs - med[0]), SPREAD_Q),
                                    np.percentile(np.abs(ys - med[1]), SPREAD_Q)]) * 2 / (SPREAD_Q / 100)
-                spread = np.clip(spread, MIN_SIDE_PX, np.maximum(k.max_size, MIN_SIDE_PX))
+                k.raw_spread = spread
+                spread = np.clip(spread * SIZE_GAIN, MIN_SIDE_PX, np.maximum(k.max_size, MIN_SIDE_PX))
                 if k.snap:
                     k.centre, k.size, k.velocity, k.snap = med, spread, np.zeros(2), False
                 else:
@@ -218,10 +221,47 @@ def check(out):
     out.write_text(json.dumps(report, indent=1) + "\n")
 
 
+def calibrate(out):
+    """Plan E15b: SIZE_GAIN from the Phase 3 *training* recordings (labelled side / raw event-spread side)."""
+    from src import finder_cnn
+    from src import phase1_find as finder
+    from src.data.cnn_windows import load_splits
+    hot_frac = json.loads((finder.OUT / "phase1_find_params.json").read_text())["hot_frac"]
+    per_rec = {}
+    for name in load_splits("phase3")[0]:
+        gt = max(finder.load_tracks(name).values(), key=lambda g: g["t"][-1] - g["t"][0])
+        x, y, t, _ = finder_cnn.load_events(name)
+        cold = ~finder.hot_pixel_mask(x, y, t, hot_frac)[y * finder.WIDTH + x]
+        x, y, t = x[cold], y[cold], t[cold]
+        tr = Tracker("fast", alarm_timeout_s=None)
+        tr.alarm(int(gt["t"][0]), gt["box"][0], 1.0)
+        ratios = []
+        for now in range(int(gt["t"][0]) + FAST_STEP_US, int(gt["t"][-1]) + 1, FAST_STEP_US):
+            i0, i1 = np.searchsorted(t, [now - STEP_US, now])
+            live = tr.step(now, x[i0:i1], y[i0:i1])
+            if not live:
+                break
+            j = np.searchsorted(gt["t"], now)
+            k = live[0]
+            if j < len(gt["t"]) and abs(int(gt["t"][j]) - now) <= FAST_STEP_US // 2 and k.raw_spread is not None:
+                b = np.asarray(gt["box"][j], float)
+                if b[0] <= k.centre[0] <= b[2] and b[1] <= k.centre[1] <= b[3]:
+                    ratios.append((b[2:] - b[:2]) / k.raw_spread)
+        if ratios:
+            per_rec[name] = {"cls": gt["cls"], "n": len(ratios), "ratio": np.median(ratios, axis=0).tolist()}
+            print(name, per_rec[name], flush=True)
+    gain = np.median([r["ratio"] for r in per_rec.values()], axis=0)
+    print(f"SIZE_GAIN = {gain.round(3).tolist()} from {len(per_rec)} training recordings")
+    out.write_text(json.dumps({"size_gain": gain.tolist(), "recordings": per_rec}, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", type=Path, metavar="OUT", help="run the offline check and write OUT")
+    parser.add_argument("--calibrate", type=Path, metavar="OUT", help="plan E15b: size gain on training recordings")
     args = parser.parse_args()
     _self_check()
     if args.check:
         check(args.check)
+    if args.calibrate:
+        calibrate(args.calibrate)
