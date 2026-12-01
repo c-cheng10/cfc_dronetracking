@@ -2,7 +2,7 @@
 
 Max, with Claude Code. Chris: this answers section 1 of `docs/HANDOFF_to_max_2026-11-30.md`.
 
-`src/live_demo.py` runs on our camera. With a still scene it keeps up easily (about 20 ms per window against the 250 ms budget). When something moves near the lens the event rate jumps a thousandfold and the loop falls behind, by up to 8.4 s. It has not confirmed a drone yet: in four sessions the GRU fired on single windows but never 3 of 4.
+`src/live_demo.py` runs on our camera. With a still scene it keeps up easily (about 20 ms per window against the 250 ms budget). When something moves near the lens the event rate jumps a thousandfold, and on November 30 the loop fell behind by up to 8.8 s. The December 1 changes (below) keep it within about half a second on the same recording, with the same alarms. It has not confirmed a drone yet: in four sessions the GRU fired on single windows but never 3 of 4.
 
 ## Setup
 
@@ -47,7 +47,7 @@ The CNN finder and `handoff` tracker were used throughout, and all five CSVs are
 
 ### Event rate
 
-Per second, from `20261130-210827.raw`: 3–7 thousand events/s with a still scene, and 3–16 million/s while something moved near the camera. Raw files grew at 5–20 MB/s during motion (855 MB for 142 s in 212357). The annotated MP4 compresses badly because of the noise: 740 MB for 142.6 s, about 5 MB/s.
+Per second, from `20261130-210827.raw`: 3–7 thousand events/s with a still scene, and 3–16 million/s while something moved near the camera. The still-scene rate depends on the lighting: in 212357 the empty room gave 0.75 million events/s from about 137,000 pixels, with a 120 Hz peak about 1,000 times the spectrum's median in every second, which is mains lighting flickering at twice 60 Hz. 210703, in the same room 17 minutes earlier, had no 120 Hz peak. The 300 busiest pixels give only 1.4% of 212357's events, so hot pixels aren't the problem. Raw files grew at 5–20 MB/s during motion (855 MB for 142 s in 212357). The annotated MP4 compresses badly because of the noise: 740 MB for 142.6 s, about 5 MB/s.
 
 ### Why it falls behind
 
@@ -62,7 +62,7 @@ The 0.5 s window computation isn't the bottleneck: windows took about 20 ms whil
 | `draw` | 13 s | 2,766 |
 | `astype` copies | 7 s | 179,244 |
 
-Next, in order: read the camera on its own thread and skip windows that are already stale (resetting the vote), so lag stays bounded at any event rate; then cut the costs above (bigger chunks, a rolling buffer instead of re-joining, cheaper frame building and drawing).
+On December 1 the frame building and most of `draw` moved to compiled code, and real-time runs started skipping stale windows (below). `gru_score` and the chunk joins are unchanged.
 
 ### Timestamps
 
@@ -80,12 +80,39 @@ In the still room the CNN proposed the same 19×15 px box at about (33, 274) in 
 
 The Gen3.1 has no hardware event rate controller or anti-flicker module (the HAL returns `None` for both), so rate limiting has to happen in software. ROI and biases are available. Defaults: `bias_diff` 299, `bias_diff_off` 221, `bias_diff_on` 384, `bias_fo` 1477, `bias_hpf` 1448, `bias_pr` 1250, `bias_refr` 1500.
 
+## December 1: lag, noise and frames
+
+Three changes, in `src/live_demo.py` and the new `src/event_kernels.py` (numba, now in `requirements.txt`; `python -m src.event_kernels` checks the kernels against the numpy code they replace).
+
+- Real-time sources (the camera, and `.raw` replays with `--speed 1`) are read and noise-filtered on their own thread. Each pass of the main loop takes everything that has arrived as one batch. When the next window is more than one hop behind the newest event, the stale windows are dropped, the 3-of-4 vote restarts, and the tracker takes one step on the newest events. The CSV's new `skipped` column counts the dropped windows. `--speed 0`, the default for `.raw`, still computes every window in order.
+- `--denoise` filters noise: an event is kept only if one of its 8 neighbours fired in the last 5 ms. Noise and flicker give isolated events; moving edges fire neighbours together. The default, `display`, filters only the view and the display tracker, so alarms are unchanged. `all` also filters what the CNN and GRU see, which hasn't been validated.
+- The CNN's frames and the view are built by compiled loops. The frame is identical to the old bincount version and costs 0.15 ms instead of 10.6 ms for 1,000 events.
+
+Alarms are unchanged. Replaying 212357 at full speed, all 569 windows (box, event count, GRU score, alarm, vote) match both the old code and the 212720 replay. The replay took 49 s instead of 101 s, and windows averaged 27.5 ms instead of 46.4 ms.
+
+Lag on 210827, the session that fell furthest behind, at real speed:
+
+| Run | Windows more than 250 ms behind | Worst |
+|---|---|---|
+| live, November 30, old code with display | 188 of 759 | 8.8 s |
+| replay, old code | 78 of 759 | 2.2 s |
+| replay, new code | 5 of 758 | 0.56 s |
+
+"Behind" is each window's result time minus its end in event time, relative to the run's freshest window, computed from the CSV's `wall_s` and `window_start_us`. The old-code replay feeds b760c3b the file at real speed; it draws at 30 fps of event time rather than wall time, which makes it look a little better than it did live. The new run skipped 1 window, and the 758 windows both runs computed are identical. On 212357 neither version fell more than 0.6 s behind at real speed, so it doesn't separate them.
+
+The noise filter kept 21% of the events in 212357's empty-room seconds, 46.9% of the whole recording's 232 M events, and 90.0% of 210827's 368.7 M, which had no flicker and a lot of motion. The filtered view shrank 212357's MP4 from 740 MB to 572 MB.
+
+On the camera, the first live run of the reader thread (20261201-112033, still room, 20 s) fell far behind: 9 windows at about 2 s each, 66 skipped. OpenEB's reader asks the HAL for the next buffer in a loop that never pauses, and the HAL's Python bindings never release the GIL, so the reader thread held it nearly all the time. Every time the main loop let go of it during a torch or numpy call, it waited up to Python's 5 ms switch interval to get it back. The replays didn't show this because their reader sleeps between chunks. `IdlePoll` in `src/live_demo.py` makes the camera reader sleep 1 ms while no buffer is waiting. The rerun (20261201-112254, same scene) gave 78 windows, p95 22 ms, lag p95 31 ms, none skipped. The first window took 463 ms (the first CUDA and GRU calls); after it, no window was more than 250 ms behind. The `.raw` it recorded replays normally.
+
+With motion, display and MP4 (20261201-112630, 30 s, Max waving a hand at the lens): 0.5–4.1 M events/s for 28 s, and no window during the motion was more than 98 ms behind or was skipped. Windows took 59 ms at p95. The only lag over 250 ms and all 4 skipped windows came in the first second, with the room still: the first CUDA and GRU calls and opening the window cost about 0.6 s at startup. No alarms. The peak rate was a quarter of 210827's 16 M/s bursts, which only the replay above covers.
+
 ## Not done yet
 
 - A flight test: the Mini 4K outdoors at 5–10 m against sky, with the view empty for the first 10 s.
 - `--cnn-upscale` and `--cell-px` are still unchosen. They need those flight recordings.
-- The speed fixes above.
-- Noise: the background noise is heavy indoors. Candidates are an event filter that drops isolated events, bias tuning, more light, and masking hot pixels in the display. A Kalman filter on the track would smooth the box but won't remove noise events.
+- `--denoise all`: check on FRED training recordings that the filter keeps drone events, and count how many alarms it changes on our recordings. It may help: in 212357 a 40×30 box collects about 1,500 noise events in 0.5 s, about as many as a typical training drone produces.
+- Indoors, turn off flickering lights or test by daylight. Bias tuning (higher contrast thresholds) would cut noise but also sensitivity to a small drone, so it belongs on the flight test.
+- `gru_score` costs up to 72 ms when the CNN boxes a large moving object; it's still on the CPU.
 - The pixel pitch check against the datasheet.
 
 The `.raw` and `.mp4` files are too big for git (GitHub refuses files over 100 MB) and stay on Max's laptop in `runs/live/`.
