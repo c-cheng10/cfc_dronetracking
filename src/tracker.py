@@ -42,7 +42,7 @@ FAST_STEP_US = 11_111          # rule "fast": 3 steps per 33 ms frame, each on t
 MIN_SIDE_PX = 6
 SIZE_KEEP = 0.7
 SPREAD_Q = 80                  # half-size = q80(|event - median|) / 0.8, exact for a uniform blob
-SIZE_GAIN = np.array([1.0, 1.0])   # labelled side / event-spread side, per axis (plan E15b: from --calibrate on training)
+SIZE_GAIN = np.array([1.829, 3.696])   # labelled side / event-spread side, per axis: plan E15b, runs/tracker-size-gain.json (22 training recordings)
 
 
 @dataclass
@@ -174,7 +174,8 @@ def _self_check():
         tracks = fast.step(t, *blob(t))
     true_x = 100 + speed * t / 1e6
     assert len(tracks) == 1 and abs(tracks[0].centre[0] - true_x) < 15, (tracks[0].centre, true_x)
-    assert 12 < tracks[0].size[0] < 35 and 12 < tracks[0].size[1] < 30, tracks[0].size     # not the 770 px swept box
+    expect = np.minimum(20 * SIZE_GAIN, [speed * 0.5 + 20, 20])          # gained, clamped to the alarm box
+    assert np.all(np.abs(tracks[0].size - expect) < 0.4 * expect), (tracks[0].size, expect)   # not the 770 px swept box
 
 
 def check(out):
