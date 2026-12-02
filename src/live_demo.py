@@ -37,6 +37,7 @@ import torch
 from src import finder_cnn
 from src import phase1_find as finder
 from src.bench_latency import GRU, gru_score
+from src.camera import device_events, open_camera
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
 from src.event_kernels import NoiseFilter, count_frame, event_image, warm_up
@@ -47,7 +48,7 @@ from src.train.event_detector import predict as detect
 OUT = Path("runs/live")
 STATS = Path("runs/live_demo_count_stats.json")
 CHUNK_US = 5_000                      # replay granularity
-CALIB_S = 10                          # hot-pixel calibration at startup (the scene should be empty)
+CALIB_S = 10                          # --finder phase1: hot-pixel calibration at startup (the scene should be empty)
 SHOW_W = 960
 DENOISE_US = 5_000                    # noise filter: keep an event if a neighbouring pixel fired this recently
 
@@ -75,31 +76,6 @@ def pace(source, speed):
         yield x, y, t, p
 
 
-def open_camera():
-    """First camera found -> (device, width, height). Tested with a SilkyEvCam Gen3.1 (640x480) on OpenEB 5.2."""
-    from metavision_core.event_io.raw_reader import initiate_device
-    device = initiate_device("")
-    geometry = device.get_i_geometry()
-    return device, geometry.get_width(), geometry.get_height()
-
-
-class IdlePoll:
-    """The camera's HAL event stream, except poll_buffer() sleeps until a buffer is waiting. OpenEB's reader asks for
-    the next buffer in a loop without pausing, and its bindings never release the GIL, so on the reader thread it held
-    the GIL nearly all the time and starved the main loop: with a still scene each window took 2 s instead of 20 ms."""
-
-    def __init__(self, stream):
-        self.stream = stream
-
-    def poll_buffer(self):
-        while (status := self.stream.poll_buffer()) == 0:              # 0: no buffer yet; 1: one waiting; -1: stopped
-            time.sleep(0.001)
-        return status
-
-    def __getattr__(self, name):
-        return getattr(self.stream, name)
-
-
 def metavision_source(path, device=None, raw=None):
     from metavision_core.event_io import EventsIterator
     if path:
@@ -111,8 +87,7 @@ def metavision_source(path, device=None, raw=None):
             print(f"recording raw events to {raw}")
         except Exception as e:                                          # API differs across SDK versions
             print(f"WARNING: not recording raw events ({e}); use metavision_simple_recorder alongside")
-        it = EventsIterator.from_device(device, delta_t=CHUNK_US)
-        it.reader.i_events_stream = IdlePoll(it.reader.i_events_stream)
+        it = device_events(device, CHUNK_US)
     last_t = -1
     for ev in it:
         if len(ev):
@@ -248,7 +223,7 @@ class Pipeline:
             a, b = np.searchsorted(t, ends - FRAME_US), np.searchsorted(t, ends)
             frames = torch.from_numpy(np.stack([self.frame(x[u:v], y[u:v], p[u:v]) for u, v in zip(a, b)]))
             if self.up > 1:
-                frames = frames.repeat_interleave(self.up, 1).repeat_interleave(self.up, 2)
+                frames = frames.repeat_interleave(self.up, -2).repeat_interleave(self.up, -1)   # [frame, polarity, H, W]
             peaks = detect(self.detector, frames, self.device)
             with np.errstate(over="ignore"):
                 probs = 1 / (1 + np.exp(-np.concatenate([q[0] for q in peaks])))
@@ -429,7 +404,7 @@ def main():
     chunks, fired, known = deque(), deque(maxlen=4), set()
     t0 = next_win = next_step = None
     offset = np.inf                                                     # min(arrival - event time): real time, for the lag
-    calib, calibrating = [], not fred
+    calib, calibrating = [], not fred and args.finder == "phase1"       # only Phase 1's grid uses the hot-pixel mask
     ms, steps_ms, lags, skipped, last_draw, last_draw_t, img = [], [], [], 0, 0.0, 0, None
     candidate, on_top = None, False
     recorder = VideoRecorder(args.video) if args.video else None

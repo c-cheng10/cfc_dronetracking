@@ -7,6 +7,7 @@ Max, with Claude Code. Chris: this answers section 1 of `docs/HANDOFF_to_max_202
 ## Setup
 
 - Camera: SilkyEvCam Gen3.1, USB `VID_31F7&PID_0002`, firmware v03.09.00C, serial 00001102, 640×480. I haven't checked the 15 µm pixel pitch against the datasheet yet, so the bearings still assume it.
+- Lens: Computar M0814-MP2, 8 mm, f/1.4–f/16, made for 2/3" sensors (about 11 mm diagonal; ours is 12 mm, so the extreme corners may be a little dark). Field of view 62° × 48°. One pixel covers 1.9 mm per metre of distance, so a 120 mm prop is 13 px across at 5 m and 6 px at 10 m. Focused at 3 m at f/1.4, everything from 1.5 m to infinity is sharp to within a pixel; each stop down halves the light. `python -m src.focus_check --target` sets the focus (below).
 - SDK: OpenEB 5.2.0 built from source in `C:\dev_area\git\openeb`, with the CenturyArks plugin in `C:\Program Files\CenturyArks\plugins`.
 - Python: the venv OpenEB was built against, `C:\dev_area\venv\openeb-env` (Python 3.12.10, torch 2.9.1+cu128, numpy 1.26.4, OpenCV 4.5.5). The system Python has no numpy.
 - GPU: RTX 5060 laptop. The CNN runs on CUDA.
@@ -106,10 +107,38 @@ On the camera, the first live run of the reader thread (20261201-112033, still r
 
 With motion, display and MP4 (20261201-112630, 30 s, Max waving a hand at the lens): 0.5–4.1 M events/s for 28 s, and no window during the motion was more than 98 ms behind or was skipped. Windows took 59 ms at p95. The only lag over 250 ms and all 4 skipped windows came in the first second, with the room still: the first CUDA and GRU calls and opening the window cost about 0.6 s at startup. No alarms. The peak rate was a quarter of 210827's 16 M/s bursts, which only the replay above covers.
 
+## December 1 afternoon: drone in front of the camera
+
+| Stamp | `--denoise` | Length | GRU fired | Voted windows / tracks |
+|---|---|---|---|---|
+| 20261201-143621 | display (default) | 173 s | 44 | 33 / 12 |
+| 20261201-144042 | off | 116 s | 52 | 42 / 4 |
+| 20261201-144948 | off | 142 s | 1 | 0 / 0 |
+| 20261201-151823 | display (default), drone at about 10 m | 140 s | 9 | 2 / 1 |
+| 20261201-153055 | off, no calibration | 231 s | 44 | 31 / 10 |
+
+These are the first confirmed tracks on our camera. The drone was easiest to detect close up and dropped out when it hovered. The filter isn't the cause: in the default mode the CNN and GRU see every event, as the replay comparison above shows. It does thin a far drone on screen, though: inside CNN boxes under 400 px² it kept a median 46% of the events, against 89% in larger boxes.
+
+The camera sees the props. In 144042, 32×32 px patches showed a sharp peak at 280–320 Hz (two blades at about 150 revolutions/s) in 42 of 115 s, some with only 350 events in 0.5 s. The CNN boxed that patch in 36 of those seconds and the GRU fired in 15. 144948 had no such peak anywhere, so in that run the camera got no blade signal at all. The iris and focus settings for these runs weren't noted; `src/focus_check.py` is for fixing that. It shows the events with a sharpness score for the edges of a blinking target (Sobel gradient energy of the event counts, normalised by their mean count). `--check` confirms on a synthetic blinking checkerboard that the score falls steadily with blur (about 780 at σ = 0.5 px, 30 at 3 px) and barely changes with the blink's strength.
+
+At about 10 m (151823), Max had the drone in frame for about 90% of the run, and it was confirmed once. Replaying every window: the CNN boxed something in 175 of 563, the GRU fired on 9, and the median GRU score was −8.2. The 280–330 Hz prop peak appeared in 31 of 140 s, some patches with only 250–650 events in 0.5 s. The CNN's box was on it in 16 of those seconds, and the GRU fired in 2, scoring the drone between −7 and −11 most of the time. So at this range the camera still sees the props, but the CNN often misses the drone and the GRU rejects it. Calibration wasn't the cause: the hot-pixel mask is only used by Phase 1's grid. Since December 1, `--finder cnn` skips calibration, so windows start at the first event instead of after 10 s of a still scene.
+
+153055, the first run without calibration, shows the same pattern. All 31 confirmed windows came between 194 and 210 s of 231, with alarm boxes 26–41+ px across (median 41), so the drone was close. For the rest of the run the CNN boxed almost nothing: 108 boxes in 921 windows. The prop peak appeared in 29 seconds, the CNN boxed it in 28 and the GRU fired in 14. At range the first thing that fails is the CNN not proposing the drone at all.
+
+The slowest window, 1.65 s at 182 s of 143621 (a 185×49 px box holding 145,859 events), takes 43 ms when replayed offline, with the same box and score. So something else held up the main loop live; I haven't found what. A typical alarm window takes 24.5 ms: the GRU 16.8 ms on the CPU, the CNN 5.3 ms on the GPU, building packets 2.1 ms. The detector runs at 4 Hz by design (one window every 0.25 s), not because of its speed.
+
+## Converting training data to our camera
+
+FRED was recorded through an 8 mm lens like ours, on 4.86 µm pixels against our 15 µm, and the CNN trained on it halved (1.22 mrad per pixel; ours is 1.875). So its drones look 1.54× bigger than ours at the same distance. `docs/HANDOFF_silkyev_dataset_2026-12-01.md` converts FRED (and other datasets) to our camera's scale with 3× integrate-and-fire downsampling, tests the current models on it, and sets up retraining. Our camera's specs, statistics measured on these recordings, and short raw clips are in `experiments/silkyev/`.
+
 ## Not done yet
 
+- Set the focus and iris with `python -m src.focus_check --target`, with the target at flying distance, and write the settings here.
+- Find what stalled the main loop for 1.65 s in 143621.
+- Test a 300 Hz blade-frequency detector. In 151823 the prop peak marked the drone in 31 seconds, while the CNN and GRU confirmed it in 2 windows; in 144042 the CNN didn't box the prop signal in 6 of the 42 seconds that had one. The same peaks could label our own recordings for fine-tuning the CNN and GRU on this camera.
+
 - A flight test: the Mini 4K outdoors at 5–10 m against sky, with the view empty for the first 10 s.
-- `--cnn-upscale` and `--cell-px` are still unchosen. They need those flight recordings.
+- `--cnn-upscale` and `--cell-px` are still unchosen. `--cnn-upscale` above 1 crashed on camera frames until December 1: it enlarged the polarity and height axes instead of height and width. Fixed, it doesn't help on these flights. Replaying 144042 at 2×, the CNN boxes something in 366 of 462 windows instead of 172, but the median box shrinks from 569 to 65 px² (specks about 8 px across, which look drone-sized once enlarged), and confirmed windows drop from 42 to 39. With the recording shrunk to half size and half its events dropped, a rough stand-in for twice the distance, 1× confirmed 56 windows and 2× 41. A 2× window takes 25 ms against 12 ms. On the 10 m flight (20261201-151823, below) 2× confirmed no track against 1 at 1×.
 - `--denoise all`: check on FRED training recordings that the filter keeps drone events, and count how many alarms it changes on our recordings. It may help: in 212357 a 40×30 box collects about 1,500 noise events in 0.5 s, about as many as a typical training drone produces.
 - Indoors, turn off flickering lights or test by daylight. Bias tuning (higher contrast thresholds) would cut noise but also sensitivity to a small drone, so it belongs on the flight test.
 - `gru_score` costs up to 72 ms when the CNN boxes a large moving object; it's still on the CPU.
