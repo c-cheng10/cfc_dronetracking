@@ -161,6 +161,63 @@ The models do better on converted FRED, not worse: confirmed drone windows on va
 
 So by the handoff's own rule this is the "little drop" case: scale and density, as converted here, don't explain our misses. One limit on that conclusion: converted FRED's drones are mostly 23–64 px across (median 37–38), while our drone at 10 m is about 16 px. These results say nothing about drones under 20 px, and that is where our misses are. The next measurement is the same comparison binned by drone side, and the event statistics (polarity, gaps between events inside boxes, blade-pass peaks) of converted FRED against `experiments/silkyev/clips/`.
 
+### By drone size
+
+`python -m src.eval_silky_sizes --converted data/FRED_silky/t1` (and `--sequences phase3-val`): the same scoring, with drone windows binned by the drone's side in our camera's pixels (FRED sides divided by 3 for the as-trained condition). Results in `runs/eval-silky/t1_sizes_train.json` and `t1_sizes_val.json`. Validation, converted:
+
+| Drone side on our camera | Drone windows | Boxed on drone | GRU fired | Confirmed | Median GRU score |
+|---|---|---|---|---|---|
+| under 10 px | 47 | 0.872 | 0.745 | 0.723 | 11.49 |
+| 10–20 px | 910 | 0.912 | 0.841 | 0.794 | 7.76 |
+| 20–32 px | 1,271 | 0.948 | 0.866 | 0.795 | 6.15 |
+| 32–64 px | 1,947 | 0.952 | 0.850 | 0.761 | 4.86 |
+| 64 px and up | 1,222 | 0.826 | 0.511 | 0.356 | 1.44 |
+
+Drones 10–20 px across, the size of ours at 10 m, are boxed in 91% of windows and scored +7.8 by the GRU. On our camera, at that size, the CNN boxed something in 12–31% of windows and the GRU scored the drone −7 to −11. So drone size doesn't explain our misses either. Under 10 px there are too few windows to say (47 in validation; on training recordings converted confirmation falls to 0.270 over 89 windows). The weak bin is the largest drones: converting raises their validation confirmation from 0.070 to 0.356, because the CNN, trained on halved frames, rarely saw drones that big.
+
+The gap between FRED and our camera is somewhere the conversion doesn't model: background (ours is at least 69× quieter), sensor timing and noise (Gen3 against IMX636), the drone, or our scenes. Retraining on converted FRED alone is unlikely to close it. The next step is the handoff's "little drop" branch: compare event statistics inside 10–20 px converted FRED drone boxes with `experiments/silkyev/clips/far_boxed_151823.npz` (GRU score −9.3), starting with the GRU's own inputs: packet gaps, ON share and event count.
+
+### What the GRU sees: our far drone gives a sixth of the events
+
+`python -m src.compare_gru_inputs --converted data/FRED_silky/t1` (results in `runs/eval-silky/gru_inputs_t1.json`) measures the GRU's inputs inside the CNN box: converted FRED validation windows with a 10–20 px drone and the box on it (830 windows), against every boxed window of our clips. Recomputed scores match the live CSVs to within 0.004, except one `far_boxed` window off by 0.65.
+
+| | Windows | Events in box | Per box pixel | ON share | Events per packet | Packet ON share spread | Gap CV | Longest gap | GRU score |
+|---|---|---|---|---|---|---|---|---|---|
+| Converted FRED, 10–20 px | 830 | 9,870 | 29 | 0.477 | 20 | 0.18 | 0.38 | 2.5 ms | +7.76 |
+| `far_boxed_151823` (10 m) | 5 | 1,600 | 4.4 | 0.462 | 4 | 0.43 | 3.87 | 90 ms | −5.99 |
+| `far_weak_151823` | 1 | 1,080 | 3.7 | 0.478 | 3 | 0.44 | 2.29 | 45 ms | −8.36 |
+| `mid_alarm_144042` | 6 | 11,400 | 11.1 | 0.580 | 23 | 0.27 | 0.89 | 7.5 ms | +0.57 |
+| `close_confirmed_153055` | 6 | 87,900 | 43.5 | 0.620 | 176 | 0.14 | 0.22 | 1.6 ms | +2.00 |
+
+At the same size on our camera, our far drone gives 4.4 events per box pixel in 0.5 s, against 29 for a converted FRED drone: 15%. ON share is the same. With a sixth of the events, the GRU's packets hold 4 events instead of 20, so each packet's ON share swings between 0 and 1, and the gaps run up to 90 ms instead of 2.5. (The calibration's density comparison pointed the other way because ours came from CNN alarm boxes, mostly close drones, and FRED's from labelled boxes swept over 0.5 s.)
+
+Changing one input at a time on our far clip, to converted FRED's level:
+
+| Change to `far_boxed_151823` | Median GRU score |
+|---|---|
+| none | −5.99 |
+| add uniform background at converted FRED's rate (3.77 events/px/s) | −6.02 |
+| redraw polarities at FRED's ON share | −2.25 |
+| repeat every event to FRED's density (jittered ±1 ms) | −8.14 |
+
+Adding background makes the gaps regular (CV 0.90, longest 7.5 ms) and changes nothing, so background isn't the cause. Duplicated events don't help either, because copies share their polarity and keep the packets' swings. Redrawing polarities helps most because it flattens those swings.
+
+The reverse test is the clearest. Thinning converted FRED's 10–20 px drone-box events at random:
+
+| Events kept | Median GRU score | GRU fires |
+|---|---|---|
+| 100% | +7.76 | 92% |
+| 50% | +3.24 | 81% |
+| 25% | +0.79 | 61% |
+| 15% (our far drone's yield) | −0.50 | 45% |
+| 10% | −1.39 | 33% |
+
+At our yield the GRU fires on half the drones it caught at full density. Event yield explains much of the miss, not all: thinned FRED scores −0.5, our far drone −6 to −8. The rest probably sits in timing, since random thinning keeps FRED's events evenly spread while ours arrive in bursts with silences up to 90 ms. These are 6 windows from one flight, so the size of the remaining gap is uncertain. The CNN's box rate under thinning isn't tested yet.
+
+What this means:
+- **Retraining:** train both models with event thinning (keep a random 10–100% of each window's events), on top of the converted data, so they learn sparse drones. Converted data alone at threshold 1 won't do it. The existing `--drop-augment` drops whole packets after they're built, which doesn't make packets smaller.
+- **On the camera:** raise the yield. Iris and focus on December 1 weren't recorded, and a soft focus or small aperture cuts events from a small target. The biases are defaults; a lower contrast threshold (`bias_diff_on`/`bias_diff_off` closer to `bias_diff`) gives more events per drone and more noise, and our background is quiet enough to afford some.
+
 ### Training data on converted FRED
 
 `src/data/silky_training.py` points the shared loaders at a converted root without changing them: 426×240 sensor, Phase 1's pixel settings divided by 3, CSVs in `experiments/csv_silky/t1/`, caches in `runs/silky-cache/t1/`, CNN frames at native resolution padded to 428 wide for the model's stride of 4. `python -m src.data.silky_training build --converted data/FRED_silky/t1` builds the GRU windows and CNN frames for Phase 3 training and validation; `detector` and `packets` run `src/train/event_detector.py` and `src/train/packets.py` on them unchanged. Built December 1 at threshold 1: training 40,314 GRU windows (10,629 drone) and 10,537 CNN frames with 13,052 boxes; validation 21,114 windows (5,370 drone) and 6,860 frames with 6,925 boxes. The window counts equal the FRED CSVs' exactly, as they should, since the same drones are annotated at the same times. Fine-tuning from the current weights isn't written yet: the existing fine-tune (`src/finder_fusion.py train --arm finetune`) trains on out-of-fold CNN boxes, not on these windows.
