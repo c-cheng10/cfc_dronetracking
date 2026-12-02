@@ -1,0 +1,155 @@
+{
+  "converted": "data/FRED_silky/t1",
+  "sequences": [
+    "train/91",
+    "train/67",
+    "train/96",
+    "train/225",
+    "train/218",
+    "train/40",
+    "train/54",
+    "train/52",
+    "train/211",
+    "train/206",
+    "test/202",
+    "train/213",
+    "train/215",
+    "train/208",
+    "train/32",
+    "train/106",
+    "train/145",
+    "test/162",
+    "train/182",
+    "train/44",
+    "train/49",
+    "train/66"
+  ],
+  "silky": {
+    "all": {
+      "windows": 9958,
+      "drone_windows": 8760,
+      "boxed_on_drone": 0.9027,
+      "gru_fired_on_drone": 0.8009,
+      "confirmed_on_drone": 0.7296,
+      "false_alarms_per_min": 10.68,
+      "median_score_on_drone": 5.038,
+      "median_drone_side_px": 38.3
+    },
+    "by_class": {
+      "Betafpv air75": {
+        "windows": 1802,
+        "drone_windows": 1802,
+        "boxed_on_drone": 0.8701,
+        "gru_fired_on_drone": 0.7137,
+        "confirmed_on_drone": 0.6043,
+        "false_alarms_per_min": 6.93,
+        "median_score_on_drone": 3.762,
+        "median_drone_side_px": 47.3
+      },
+      "DJI Mini 2": {
+        "windows": 2886,
+        "drone_windows": 2886,
+        "boxed_on_drone": 0.9356,
+        "gru_fired_on_drone": 0.8974,
+        "confirmed_on_drone": 0.8597,
+        "false_alarms_per_min": 3.91,
+        "median_score_on_drone": 7.368,
+        "median_drone_side_px": 37.3
+      },
+      "DJI Mini 3": {
+        "windows": 906,
+        "drone_windows": 906,
+        "boxed_on_drone": 0.9238,
+        "gru_fired_on_drone": 0.8455,
+        "confirmed_on_drone": 0.7969,
+        "false_alarms_per_min": 4.77,
+        "median_score_on_drone": 4.834,
+        "median_drone_side_px": 42.1
+      },
+      "DJI Tello EDU": {
+        "windows": 3343,
+        "drone_windows": 3343,
+        "boxed_on_drone": 0.9189,
+        "gru_fired_on_drone": 0.8459,
+        "confirmed_on_drone": 0.7954,
+        "false_alarms_per_min": 5.1,
+        "median_score_on_drone": 6.167,
+        "median_drone_side_px": 37.3
+      },
+      "DarwinFPV cineape20": {
+        "windows": 1808,
+        "drone_windows": 1808,
+        "boxed_on_drone": 0.9038,
+        "gru_fired_on_drone": 0.7428,
+        "confirmed_on_drone": 0.646,
+        "false_alarms_per_min": 5.18,
+        "median_score_on_drone": 3.532,
+        "median_drone_side_px": 46.6
+      }
+    }
+  },
+  "as_trained": {
+    "all": {
+      "windows": 9958,
+      "drone_windows": 8760,
+      "boxed_on_drone": 0.8753,
+      "gru_fired_on_drone": 0.7121,
+      "confirmed_on_drone": 0.6192,
+      "false_alarms_per_min": 7.59,
+      "median_score_on_drone": 4.369,
+      "median_drone_side_px": 114.7
+    },
+    "by_class": {
+      "Betafpv air75": {
+        "windows": 1802,
+        "drone_windows": 1802,
+        "boxed_on_drone": 0.7192,
+        "gru_fired_on_drone": 0.4872,
+        "confirmed_on_drone": 0.3535,
+        "false_alarms_per_min": 9.86,
+        "median_score_on_drone": 2.137,
+        "median_drone_side_px": 142.0
+      },
+      "DJI Mini 2": {
+        "windows": 2886,
+        "drone_windows": 2886,
+        "boxed_on_drone": 0.9782,
+        "gru_fired_on_drone": 0.9168,
+        "confirmed_on_drone": 0.8749,
+        "false_alarms_per_min": 0.08,
+        "median_score_on_drone": 7.782,
+        "median_drone_side_px": 112.0
+      },
+      "DJI Mini 3": {
+        "windows": 906,
+        "drone_windows": 906,
+        "boxed_on_drone": 0.8841,
+        "gru_fired_on_drone": 0.7417,
+        "confirmed_on_drone": 0.638,
+        "false_alarms_per_min": 5.83,
+        "median_score_on_drone": 3.808,
+        "median_drone_side_px": 126.4
+      },
+      "DJI Tello EDU": {
+        "windows": 3343,
+        "drone_windows": 3343,
+        "boxed_on_drone": 0.9623,
+        "gru_fired_on_drone": 0.8459,
+        "confirmed_on_drone": 0.7837,
+        "false_alarms_per_min": 1.87,
+        "median_score_on_drone": 6.249,
+        "median_drone_side_px": 112.0
+      },
+      "DarwinFPV cineape20": {
+        "windows": 1808,
+        "drone_windows": 1808,
+        "boxed_on_drone": 0.7937,
+        "gru_fired_on_drone": 0.5254,
+        "confirmed_on_drone": 0.3783,
+        "false_alarms_per_min": 6.77,
+        "median_score_on_drone": 1.922,
+        "median_drone_side_px": 139.5
+      }
+    }
+  }
+}
