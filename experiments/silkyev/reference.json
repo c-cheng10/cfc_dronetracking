@@ -1,0 +1,426 @@
+{
+  "flights": {
+    "20261201-143621": {
+      "note": "drone flights, --denoise display, 173 s",
+      "events": 48842305,
+      "seconds": 186.8,
+      "events_per_s": {
+        "p10": 122.0,
+        "p50": 156.0,
+        "p90": 988194.4,
+        "p99": 3297857.98
+      },
+      "on_share": 0.5662,
+      "background_events_per_px_per_s": 0.0068,
+      "busiest_0.1pct_pixels_share": 0.0924,
+      "alarm_boxes": {
+        "windows": 44,
+        "side_px": {
+          "p10": 27.56,
+          "p50": 53.3,
+          "p90": 112.76
+        },
+        "by_side": {
+          "16-32 px": {
+            "windows": 6,
+            "events_in_box": {
+              "p10": 872.5,
+              "p50": 2003.0,
+              "p90": 14841.0
+            },
+            "events_per_box_px": {
+              "p10": 2.2752,
+              "p50": 4.6548,
+              "p90": 21.6416
+            }
+          },
+          "32-64 px": {
+            "windows": 20,
+            "events_in_box": {
+              "p10": 7694.0,
+              "p50": 14368.5,
+              "p90": 30847.9
+            },
+            "events_per_box_px": {
+              "p10": 4.68,
+              "p50": 14.2552,
+              "p90": 28.8662
+            }
+          },
+          "64-up px": {
+            "windows": 18,
+            "events_in_box": {
+              "p10": 22954.8,
+              "p50": 57696.5,
+              "p90": 162927.3
+            },
+            "events_per_box_px": {
+              "p10": 7.4349,
+              "p50": 15.3955,
+              "p90": 23.9182
+            }
+          }
+        }
+      },
+      "prop_cells": {
+        "cell_windows": 534,
+        "seconds": 54,
+        "hz": {
+          "p10": 288.0,
+          "p50": 302.0,
+          "p90": 316.0
+        },
+        "ratio": {
+          "p10": 9.0374,
+          "p50": 14.8286,
+          "p90": 43.7106
+        },
+        "events_per_cell": {
+          "p10": 514.2,
+          "p50": 3704.0,
+          "p90": 28153.3
+        }
+      }
+    },
+    "20261201-144042": {
+      "note": "drone flights, --denoise off, 116 s",
+      "events": 10911513,
+      "seconds": 125.9,
+      "events_per_s": {
+        "p10": 133.5,
+        "p50": 311.0,
+        "p90": 89625.5,
+        "p99": 1603317.75
+      },
+      "on_share": 0.582,
+      "background_events_per_px_per_s": 0.0136,
+      "busiest_0.1pct_pixels_share": 0.0552,
+      "alarm_boxes": {
+        "windows": 52,
+        "side_px": {
+          "p10": 22.31,
+          "p50": 24.9,
+          "p90": 75.88
+        },
+        "by_side": {
+          "16-32 px": {
+            "windows": 31,
+            "events_in_box": {
+              "p10": 6293.0,
+              "p50": 11618.0,
+              "p90": 14281.0
+            },
+            "events_per_box_px": {
+              "p10": 15.5252,
+              "p50": 24.8999,
+              "p90": 32.7138
+            }
+          },
+          "32-64 px": {
+            "windows": 11,
+            "events_in_box": {
+              "p10": 11541.0,
+              "p50": 31722.0,
+              "p90": 48724.0
+            },
+            "events_per_box_px": {
+              "p10": 8.788,
+              "p50": 14.5312,
+              "p90": 26.0389
+            }
+          },
+          "64-up px": {
+            "windows": 10,
+            "events_in_box": {
+              "p10": 22519.6,
+              "p50": 34841.5,
+              "p90": 59127.9
+            },
+            "events_per_box_px": {
+              "p10": 7.1854,
+              "p50": 7.8535,
+              "p90": 19.3002
+            }
+          }
+        }
+      },
+      "prop_cells": {
+        "cell_windows": 291,
+        "seconds": 42,
+        "hz": {
+          "p10": 278.0,
+          "p50": 300.0,
+          "p90": 322.0
+        },
+        "ratio": {
+          "p10": 8.4611,
+          "p50": 11.9701,
+          "p90": 27.5202
+        },
+        "events_per_cell": {
+          "p10": 397.0,
+          "p50": 2575.0,
+          "p90": 11974.0
+        }
+      }
+    },
+    "20261201-144948": {
+      "note": "--denoise off, 142 s; no prop signal found and 1 alarm (what the drone did is not recorded)",
+      "events": 12052836,
+      "seconds": 151.8,
+      "events_per_s": {
+        "p10": 149.0,
+        "p50": 169.5,
+        "p90": 90668.4,
+        "p99": 2135073.35
+      },
+      "on_share": 0.5695,
+      "background_events_per_px_per_s": 0.0203,
+      "busiest_0.1pct_pixels_share": 0.0416,
+      "alarm_boxes": {
+        "windows": 1,
+        "side_px": {
+          "p10": 68.6,
+          "p50": 68.6,
+          "p90": 68.6
+        },
+        "by_side": {
+          "64-up px": {
+            "windows": 1,
+            "events_in_box": {
+              "p10": 23389.0,
+              "p50": 23389.0,
+              "p90": 23389.0
+            },
+            "events_per_box_px": {
+              "p10": 7.3322,
+              "p50": 7.3322,
+              "p90": 7.3322
+            }
+          }
+        }
+      },
+      "prop_cells": {
+        "cell_windows": 0,
+        "seconds": 0,
+        "hz": null,
+        "ratio": null,
+        "events_per_cell": null
+      }
+    },
+    "20261201-151823": {
+      "note": "drone at about 10 m, in frame about 90% of the run (Max), 140 s",
+      "events": 38090775,
+      "seconds": 151.1,
+      "events_per_s": {
+        "p10": 169.1,
+        "p50": 368.5,
+        "p90": 269701.6,
+        "p99": 6156223.84
+      },
+      "on_share": 0.5544,
+      "background_events_per_px_per_s": 0.0308,
+      "busiest_0.1pct_pixels_share": 0.0289,
+      "alarm_boxes": {
+        "windows": 9,
+        "side_px": {
+          "p10": 16.64,
+          "p50": 47.3,
+          "p90": 54.88
+        },
+        "by_side": {
+          "0-16 px": {
+            "windows": 1,
+            "events_in_box": {
+              "p10": 2560.0,
+              "p50": 2560.0,
+              "p90": 2560.0
+            },
+            "events_per_box_px": {
+              "p10": 17.9523,
+              "p50": 17.9523,
+              "p90": 17.9523
+            }
+          },
+          "16-32 px": {
+            "windows": 2,
+            "events_in_box": {
+              "p10": 69.9,
+              "p50": 85.5,
+              "p90": 101.1
+            },
+            "events_per_box_px": {
+              "p10": 0.2581,
+              "p50": 0.3029,
+              "p90": 0.3477
+            }
+          },
+          "32-64 px": {
+            "windows": 6,
+            "events_in_box": {
+              "p10": 11734.0,
+              "p50": 32803.5,
+              "p90": 82971.0
+            },
+            "events_per_box_px": {
+              "p10": 8.3067,
+              "p50": 14.3032,
+              "p90": 39.6127
+            }
+          }
+        }
+      },
+      "prop_cells": {
+        "cell_windows": 363,
+        "seconds": 30,
+        "hz": {
+          "p10": 280.4,
+          "p50": 312.0,
+          "p90": 335.6
+        },
+        "ratio": {
+          "p10": 9.119,
+          "p50": 14.5962,
+          "p90": 29.4447
+        },
+        "events_per_cell": {
+          "p10": 1450.0,
+          "p50": 13677.0,
+          "p90": 118469.0
+        }
+      }
+    },
+    "20261201-153055": {
+      "note": "--denoise off, no calibration, 231 s; all confirmations at 194-210 s (drone close)",
+      "events": 70126770,
+      "seconds": 231.4,
+      "events_per_s": {
+        "p10": 179.0,
+        "p50": 198.0,
+        "p90": 89887.7,
+        "p99": 8597054.91
+      },
+      "on_share": 0.5889,
+      "background_events_per_px_per_s": 0.001,
+      "busiest_0.1pct_pixels_share": 0.6179,
+      "alarm_boxes": {
+        "windows": 44,
+        "side_px": {
+          "p10": 38.62,
+          "p50": 48.95,
+          "p90": 82.91
+        },
+        "by_side": {
+          "16-32 px": {
+            "windows": 1,
+            "events_in_box": {
+              "p10": 23680.0,
+              "p50": 23680.0,
+              "p90": 23680.0
+            },
+            "events_per_box_px": {
+              "p10": 34.7663,
+              "p50": 34.7663,
+              "p90": 34.7663
+            }
+          },
+          "32-64 px": {
+            "windows": 28,
+            "events_in_box": {
+              "p10": 28368.0,
+              "p50": 71945.0,
+              "p90": 107154.8
+            },
+            "events_per_box_px": {
+              "p10": 20.7879,
+              "p50": 50.8501,
+              "p90": 75.5803
+            }
+          },
+          "64-up px": {
+            "windows": 15,
+            "events_in_box": {
+              "p10": 80707.4,
+              "p50": 198508.0,
+              "p90": 1280744.6
+            },
+            "events_per_box_px": {
+              "p10": 19.7973,
+              "p50": 44.1898,
+              "p90": 175.1962
+            }
+          }
+        }
+      },
+      "prop_cells": {
+        "cell_windows": 773,
+        "seconds": 29,
+        "hz": {
+          "p10": 292.0,
+          "p50": 306.0,
+          "p90": 326.0
+        },
+        "ratio": {
+          "p10": 10.7598,
+          "p50": 27.9379,
+          "p90": 86.2912
+        },
+        "events_per_cell": {
+          "p10": 1848.2,
+          "p50": 26818.0,
+          "p90": 217284.0
+        }
+      }
+    }
+  },
+  "still_room_noise": {
+    "recording": "20261201-112254",
+    "note": "indoors, still scene, no drone, room lights not flickering",
+    "events_per_px_per_s": 0.0132,
+    "on_share": 0.3572
+  },
+  "clips": {
+    "mid_alarm": {
+      "file": "clips/mid_alarm_144042.npz",
+      "events": 174119,
+      "seconds": 2.0,
+      "source_t0_us": 95004193,
+      "why": "median alarm window by events in box (12891), --denoise off run"
+    },
+    "far_weak": {
+      "file": "clips/far_weak_151823.npz",
+      "events": 5955,
+      "seconds": 2.0,
+      "source_t0_us": 48011195,
+      "why": "10 m flight: weakest prop peak (346 events in a 32 px cell, 296 Hz) at cell (224, 288), no CNN box"
+    },
+    "far_boxed": {
+      "file": "clips/far_boxed_151823.npz",
+      "events": 16207,
+      "seconds": 2.0,
+      "source_t0_us": 75511195,
+      "why": "10 m flight: prop peak inside the CNN's smallest box on one (212.2,93.3)-(232.1,110.1), GRU score -9.3139"
+    },
+    "background": {
+      "file": "clips/background_151823.npz",
+      "events": 834,
+      "seconds": 2.0,
+      "source_t0_us": 0,
+      "why": "first 2 s of the 10 m run, before the drone was boxed (outdoor background)"
+    },
+    "close_confirmed": {
+      "file": "clips/close_confirmed_153055.npz",
+      "events": 1235235,
+      "seconds": 2.0,
+      "source_t0_us": 194000000,
+      "why": "first confirmed window of the raw-view run (drone a few metres away)"
+    },
+    "still_room": {
+      "file": "clips/still_room_112254.npz",
+      "events": 55410,
+      "seconds": 10.0,
+      "source_t0_us": 0,
+      "why": "10 s of a still room, no drone (sensor noise only)"
+    }
+  }
+}
