@@ -1,15 +1,21 @@
 """Live demo: frozen finder -> time_gru (seed 0) -> 3-of-4 vote -> display tracker. Spec: docs/HANDOFF_from_chris_2026-11-28.md.
 
-python -m src.live_demo --source live --finder cnn             # the SilkyEvCam (Metavision SDK / OpenEB), recorded to runs/live/
-python -m src.live_demo --source runs/live/X.raw --finder cnn  # a camera recording
-python -m src.live_demo --source train/92 --finder cnn         # a FRED *training* recording at real-time speed (labelled REPLAY)
+python -m src.live_demo --source live --finder cnn                       # the SilkyEvCam (Metavision SDK / OpenEB), recorded to runs/live/
+python -m src.live_demo --source runs/live/X.raw --finder cnn            # a camera recording, as fast as possible, every event
+python -m src.live_demo --source runs/live/X.raw --finder cnn --speed 1  # the same at real speed, behaving like the camera
+python -m src.live_demo --source train/92 --finder cnn                   # a FRED *training* recording at real-time speed (labelled REPLAY)
 
 The alarm decision is the scored pipeline, unchanged: every 0.25 s on the last 0.5 s of events, 1 box, the GRU's
 seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws (default: the best measured per finder in plan E15b); it never alarms.
 Camera frames for the CNN are built at the sensor's own resolution (FRED's event_frame would halve them and drop
 rows past 360); --cnn-upscale enlarges them when the drone is smaller than the CNN's training drones.
+Real-time sources (the camera, replays with --speed > 0) are read and noise-filtered on their own thread. When the loop
+falls behind it skips the stale windows and restarts the vote, so the view and the alarms stay within about one window of
+real time at any event rate; the CSV counts the skipped windows. --speed 0 replays every window in order, as validated.
+--denoise (src/event_kernels.py) drops spatially isolated events, mostly sensor noise and light flicker: by default only
+from the view and the display tracker, so alarms are as validated; "all" also feeds the CNN and GRU filtered events (not validated).
 Outputs, one <stamp> per run: runs/live/<stamp>.csv per window (line-buffered); live runs also <stamp>.raw (events) and
-<stamp>.mp4 (the annotated view; --no-video to skip). At exit: processing time per window and the lag behind the data.
+<stamp>.mp4 (the annotated view; --no-video to skip). At exit: processing time per window and how far results trailed real time.
 Stop with q, Esc, Ctrl-C or the window's close button so the .mp4 is finalised. Tested live on a SilkyEvCam Gen3.1
 (640x480) with OpenEB 5.2: see docs/LIVE_DEMO_RESULTS_2026-11-30.md.
 """
@@ -31,8 +37,10 @@ import torch
 from src import finder_cnn
 from src import phase1_find as finder
 from src.bench_latency import GRU, gru_score
+from src.camera import device_events, open_camera
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
+from src.event_kernels import NoiseFilter, count_frame, event_image, warm_up
 from src.models.packet_models import PACKET_ARMS
 from src.tracker import FAST_STEP_US, STEP_US, Tracker, bearing
 from src.train.event_detector import predict as detect
@@ -40,31 +48,32 @@ from src.train.event_detector import predict as detect
 OUT = Path("runs/live")
 STATS = Path("runs/live_demo_count_stats.json")
 CHUNK_US = 5_000                      # replay granularity
-CALIB_S = 10                          # hot-pixel calibration at startup (the scene should be empty)
+CALIB_S = 10                          # --finder phase1: hot-pixel calibration at startup (the scene should be empty)
 SHOW_W = 960
+DENOISE_US = 5_000                    # noise filter: keep an event if a neighbouring pixel fired this recently
 
 
 # ---------------------------------------------------------------- sources: (x, y, t, p) chunks in time order
-def fred_source(name, speed):
+def fred_source(name):
     if name not in load_splits("phase3")[0]:
         raise SystemExit(f"{name} is not a Phase 3 training recording; validation and test stay closed")
     x, y, t, p = finder_cnn.load_events(name)
-    start, t0 = time.perf_counter(), int(t[0])
-    edges = np.searchsorted(t, np.arange(t0, int(t[-1]) + CHUNK_US, CHUNK_US))
+    edges = np.searchsorted(t, np.arange(int(t[0]), int(t[-1]) + CHUNK_US, CHUNK_US))
     for a, b in zip(edges[:-1], edges[1:]):
-        if speed > 0:
-            wait = (int(t[b - 1]) - t0) / 1e6 / speed - (time.perf_counter() - start) if b > a else 0
-            if wait > 0:
-                time.sleep(wait)
         yield x[a:b], y[a:b], t[a:b], p[a:b]
 
 
-def open_camera():
-    """First camera found -> (device, width, height). Tested with a SilkyEvCam Gen3.1 (640x480) on OpenEB 5.2."""
-    from metavision_core.event_io.raw_reader import initiate_device
-    device = initiate_device("")
-    geometry = device.get_i_geometry()
-    return device, geometry.get_width(), geometry.get_height()
+def pace(source, speed):
+    """Hand out a recording's chunks at real time x speed, so a replay loads the pipeline the way the camera does."""
+    start = t0 = None
+    for x, y, t, p in source:
+        if len(t):
+            if start is None:
+                start, t0 = time.perf_counter(), int(t[0])
+            wait = (int(t[-1]) - t0) / 1e6 / speed - (time.perf_counter() - start)
+            if wait > 0:
+                time.sleep(wait)
+        yield x, y, t, p
 
 
 def metavision_source(path, device=None, raw=None):
@@ -78,7 +87,7 @@ def metavision_source(path, device=None, raw=None):
             print(f"recording raw events to {raw}")
         except Exception as e:                                          # API differs across SDK versions
             print(f"WARNING: not recording raw events ({e}); use metavision_simple_recorder alongside")
-        it = EventsIterator.from_device(device, delta_t=CHUNK_US)
+        it = device_events(device, CHUNK_US)
     last_t = -1
     for ev in it:
         if len(ev):
@@ -110,6 +119,73 @@ def count_stats():
     return float(log_count.mean()), float(log_count.std())
 
 
+class EventStream:
+    """The main loop's input: chunks (x, y, t, p, kept, arrived), where kept marks the events the noise filter passes
+    and arrived is the wall time the chunk was read.
+
+    threaded (the camera, paced replays): a thread reads and filters the source while the main loop works, and each
+    pass of the loop gets everything that arrived since the last one as one chunk, so it always starts from the newest
+    data. Otherwise chunks come one by one in the main thread, every event in order."""
+
+    def __init__(self, source, width, height, denoise, threaded):
+        self.source, self.denoise, self.threaded = source, denoise, threaded
+        self.filter = NoiseFilter(width, height, DENOISE_US) if denoise != "off" else None
+        self.events = self.kept = 0
+        self.stop, self.error = threading.Event(), None
+        if threaded:
+            self.queue = queue.Queue()                                  # unbounded: the camera never waits for the loop
+            self.thread = threading.Thread(target=self._read, daemon=True)
+            self.thread.start()
+
+    def _prepare(self, x, y, t, p):
+        kept = self.filter(x, y, t) if self.filter else np.ones(len(t), bool)
+        self.events += len(t)
+        self.kept += int(kept.sum())
+        if self.denoise == "all":
+            x, y, t, p, kept = x[kept], y[kept], t[kept], p[kept], kept[kept]
+        return x, y, t, p, kept, time.perf_counter()
+
+    def _read(self):
+        try:
+            for chunk in self.source:
+                if self.stop.is_set():
+                    break
+                if len(chunk[2]):
+                    self.queue.put(self._prepare(*chunk))
+        except Exception as e:                                          # raised again in the main thread
+            self.error = e
+        finally:
+            self.queue.put(None)
+
+    def __iter__(self):
+        if not self.threaded:
+            for chunk in self.source:
+                if len(chunk[2]):
+                    yield self._prepare(*chunk)
+            return
+        while True:
+            try:
+                items = [self.queue.get(timeout=0.1)]
+            except queue.Empty:
+                yield None                                              # nothing new: the loop can still see Ctrl-C
+                continue
+            while items[-1] is not None and not self.queue.empty():
+                items.append(self.queue.get_nowait())
+            end = items[-1] is None
+            items = [c for c in items if c is not None]
+            if items:
+                yield (*(np.concatenate([c[k] for c in items]) for k in range(5)), items[-1][5])
+            if end:
+                if self.error:
+                    raise self.error
+                return
+
+    def close(self):
+        self.stop.set()
+        if self.threaded:
+            self.thread.join(timeout=2)
+
+
 # ---------------------------------------------------------------- one 0.5 s window -> (box, n events, score)
 class Pipeline:
     def __init__(self, finder_name, width, height, fred, cnn_upscale, cell_px):
@@ -132,9 +208,7 @@ class Pipeline:
     def frame(self, x, y, p):
         if self.fred:
             return event_frame(x, y, p)                                 # exactly as validated: 640x360 from 1280x720
-        valid = (x < self.width) & (y < self.height) & (p < 2)
-        idx = (p[valid].astype(np.int64) * self.height + y[valid]) * self.width + x[valid]
-        return np.bincount(idx, minlength=2 * self.height * self.width).reshape(2, self.height, self.width).clip(max=255).astype(np.uint8)
+        return count_frame(x, y, p, self.width, self.height)            # = bincount per polarity, clipped to 255
 
     def window(self, x, y, t, p, w0):
         """As validated: hot pixels are masked only in Phase 1's grid; the CNN and the GRU's packets see every event."""
@@ -149,7 +223,7 @@ class Pipeline:
             a, b = np.searchsorted(t, ends - FRAME_US), np.searchsorted(t, ends)
             frames = torch.from_numpy(np.stack([self.frame(x[u:v], y[u:v], p[u:v]) for u, v in zip(a, b)]))
             if self.up > 1:
-                frames = frames.repeat_interleave(self.up, 1).repeat_interleave(self.up, 2)
+                frames = frames.repeat_interleave(self.up, -2).repeat_interleave(self.up, -1)   # [frame, polarity, H, W]
             peaks = detect(self.detector, frames, self.device)
             with np.errstate(over="ignore"):
                 probs = 1 / (1 + np.exp(-np.concatenate([q[0] for q in peaks])))
@@ -216,14 +290,12 @@ class VideoRecorder:
         self.thread.join()
 
 
-def draw(img_events, tracks, banner, width, height, bearing_fn, candidate=None, threshold=None):
+def draw(base, tracks, banner, bearing_fn, candidate=None, threshold=None):
+    """base: event_image() of the last 33 ms at sensor resolution."""
     import cv2
-    on, off = img_events
-    img = np.full((height, width, 3), 18, np.uint8)
-    img[off > 0] = (200, 120, 40)
-    img[on > 0] = (235, 235, 235)
+    height, width = base.shape[:2]
     k = SHOW_W / width
-    img = cv2.resize(img, (SHOW_W, int(height * k)), interpolation=cv2.INTER_NEAREST)
+    img = cv2.resize(base, (SHOW_W, int(height * k)), interpolation=cv2.INTER_NEAREST)
     if candidate is not None and candidate[0] is not None:             # --show-candidates: the finder's box, every window
         box, score = candidate
         x1, y1, x2, y2 = (box * k).astype(int)
@@ -275,7 +347,12 @@ def main():
     ap.add_argument("--pitch-mm", type=float, default=0.015, help="SilkyEvCam VGA pixel pitch (check the datasheet)")
     ap.add_argument("--cnn-upscale", type=int, default=1, help="pick on our own recording, never on FRED validation")
     ap.add_argument("--cell-px", type=int, help="Phase 1 cell size override (frozen 48 was tuned at 1280 wide)")
-    ap.add_argument("--speed", type=float, default=1.0, help="FRED replay speed; 0 = as fast as possible")
+    ap.add_argument("--speed", type=float,
+                    help="replay speed; 0 = as fast as possible, every window in order (default for .raw; FRED: 1). "
+                         "Above 0 a replay behaves like the camera: read on its own thread, stale windows skipped")
+    ap.add_argument("--denoise", choices=("display", "all", "off"), default="display",
+                    help="noise filter. display: the view and the display tracker only (alarms as validated); "
+                         "all: the CNN and GRU see filtered events too (not validated); off")
     ap.add_argument("--seconds", type=float, help="stop after this much data")
     ap.add_argument("--no-display", action="store_true")
     ap.add_argument("--video", type=Path, help="write the annotated view to this .mp4 (live: runs/live/<stamp>.mp4 by default)")
@@ -286,17 +363,24 @@ def main():
     args = ap.parse_args()
 
     fred = args.source.startswith(("train/", "val/", "test/"))
+    live = args.source == "live"
+    speed = args.speed if args.speed is not None else (1.0 if fred else 0.0)
+    threaded = live or speed > 0                                        # real time: read on a thread, skip stale windows
+    rate = speed if speed > 0 else 1.0                                  # event seconds per wall second
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = f"{datetime.now():%Y%m%d-%H%M%S}"                           # one name for the run's .raw, .csv and .mp4
-    if args.source == "live" and not args.video and not args.no_video:
+    if live and not args.video and not args.no_video:
         args.video = OUT / f"{stamp}.mp4"
-    if args.source == "live":
+    if live:
         camera, width, height = open_camera()
         source = metavision_source("", camera, OUT / f"{stamp}.raw")
     else:
         width, height = sensor_size(args, fred)
-        source = fred_source(args.source, args.speed) if fred else metavision_source(args.source)
-    mode = f"REPLAY: {args.source} (FRED)" if fred else ("LIVE" if args.source == "live" else f"REPLAY: {Path(args.source).name}")
+        source = fred_source(args.source) if fred else metavision_source(args.source)
+        if speed > 0:
+            source = pace(source, speed)
+    warm_up()                                                           # compile the kernels before the camera starts
+    mode = f"REPLAY: {args.source} (FRED)" if fred else ("LIVE" if live else f"REPLAY: {Path(args.source).name}")
     pipe = Pipeline(args.finder, width, height, fred, args.cnn_upscale, args.cell_px)
     if fred:                                                            # as validated: mask from the whole recording
         hx, hy, ht, _ = finder_cnn.load_events(args.source)
@@ -312,30 +396,35 @@ def main():
     log_path = OUT / f"{stamp}.csv"
     log_file = open(log_path, "w", newline="", buffering=1)             # line-buffered: readable while running
     log = csv.writer(log_file)
-    log.writerow(["wall_s", "window_start_us", "x1", "y1", "x2", "y2", "n_events", "score", "alarm", "voted", "track_id", "coasting", "ms", "lag_ms"])
-    print(f"{mode} | finder {args.finder} | tracker {args.tracker} | {width}x{height} | GRU threshold {pipe.threshold:.3f} | {pipe.device}")
+    log.writerow(["wall_s", "window_start_us", "x1", "y1", "x2", "y2", "n_events", "score", "alarm", "voted", "track_id",
+                  "coasting", "ms", "lag_ms", "skipped"])
+    print(f"{mode} | finder {args.finder} | tracker {args.tracker} | {width}x{height} | GRU threshold {pipe.threshold:.3f} | "
+          f"{pipe.device} | denoise {args.denoise}" + (" | real time, stale windows skipped" if threaded else " | every window"))
 
     chunks, fired, known = deque(), deque(maxlen=4), set()
     t0 = next_win = next_step = None
-    calib, calibrating = [], not fred
-    ms, steps_ms, lags, last_draw, last_draw_t, img = [], [], [], 0.0, 0, None
+    offset = np.inf                                                     # min(arrival - event time): real time, for the lag
+    calib, calibrating = [], not fred and args.finder == "phase1"       # only Phase 1's grid uses the hot-pixel mask
+    ms, steps_ms, lags, skipped, last_draw, last_draw_t, img = [], [], [], 0, 0.0, 0, None
     candidate, on_top = None, False
     recorder = VideoRecorder(args.video) if args.video else None
     if recorder:
         print(f"recording the annotated view to {args.video}")
     stop = []                                                           # Ctrl-C ends the loop cleanly, so the .mp4 is finalised
     signal.signal(signal.SIGINT, lambda *_: stop.append(1))
+    stream = EventStream(source, width, height, args.denoise, threaded)  # starts reading (the camera starts streaming)
     wall0 = time.perf_counter()
-    for x, y, t, p in source:
+    for chunk in stream:
         if stop:
             break
-        arrived = time.perf_counter()
-        if not len(t):
+        if chunk is None:
             continue
+        x, y, t, p, kept, arrived = chunk
         if t0 is None:
             t0 = int(t[0])
             next_win, next_step = t0 + finder.WIN_US, t0 + step_us
         now = int(t[-1])
+        offset = min(offset, arrived - now / 1e6 / rate)
         if calibrating:                                                 # live: hot pixels from the first CALIB_S
             calib.append((x, y, t))
             if now - t0 < CALIB_S * 1e6:
@@ -346,22 +435,31 @@ def main():
             calibrating, calib = False, []
             t0, next_win, next_step = now, now + finder.WIN_US, now + step_us
             continue
-        chunks.append((x, y, t, p))
-        while chunks and int(chunks[0][2][-1]) < now - finder.WIN_US - STEP_US:
-            chunks.popleft()
+        chunks.append((x, y, t, p, kept))
+        while chunks and int(chunks[0][2][-1]) < now - finder.WIN_US - finder.HOP_US - STEP_US:
+            chunks.popleft()                                            # a batch can end up to one hop past the window
         if args.seconds and now - t0 > args.seconds * 1e6:
             break
         recent = lambda since: [np.concatenate(v) for v in zip(*(c for c in chunks if int(c[2][-1]) >= since))]
+        if threaded and next_step + step_us <= now:                     # behind: one step on the newest events; the
+            next_step += (now - next_step) // step_us * step_us         # filter predicts across the gap
         while next_step <= now:
-            ex, ey, et, ep = recent(next_step - STEP_US)
+            ex, ey, et, ep, ek = recent(next_step - STEP_US)
             i0, i1 = np.searchsorted(et, [next_step - STEP_US, next_step])
             s0 = time.perf_counter()
-            tracker.step(next_step, ex[i0:i1], ey[i0:i1])
+            keep = ek[i0:i1]                                            # the display tracker sees filtered events
+            tracker.step(next_step, ex[i0:i1][keep], ey[i0:i1][keep])
             steps_ms.append((time.perf_counter() - s0) * 1e3)
             next_step += step_us
+        skip = 0
+        if threaded and next_win + finder.HOP_US <= now:                # behind: drop the stale windows and run the
+            skip = (now - next_win) // finder.HOP_US                    # newest; the vote needs consecutive windows
+            next_win += skip * finder.HOP_US
+            skipped += skip
+            fired.clear()
         while next_win <= now:
             w0 = next_win - finder.WIN_US
-            ex, ey, et, ep = recent(w0)
+            ex, ey, et, ep, _ = recent(w0)
             i0, i1 = np.searchsorted(et, [w0, next_win])
             s0 = time.perf_counter()
             box, n, score = pipe.window(ex[i0:i1], ey[i0:i1], et[i0:i1], ep[i0:i1], w0)
@@ -371,25 +469,28 @@ def main():
             voted = alarm and sum(fired) >= 3
             track = tracker.alarm(next_win, box, score) if voted else None
             done = time.perf_counter()
-            ms.append((done - s0) * 1e3)
-            lags.append((done - arrived) * 1e3)
+            ms.append((done - s0) * 1e3)                                # real time: how long after the window ended
+            lags.append((done - offset - next_win / 1e6 / rate if threaded else done - arrived) * 1e3)
             if track is not None and track.id not in known:
                 known.add(track.id)
                 beep()
             log.writerow([f"{done - wall0:.3f}", w0, *(np.round(box, 1) if box is not None else [""] * 4), n,
                           "" if score is None else f"{score:.4f}", int(alarm), int(voted),
-                          track.id if track else "", int(track.coasting) if track else "", f"{ms[-1]:.1f}", f"{lags[-1]:.1f}"])
+                          track.id if track else "", int(track.coasting) if track else "", f"{ms[-1]:.1f}", f"{lags[-1]:.1f}", skip])
+            skip = 0
             next_win += finder.HOP_US
-        due = (time.perf_counter() - last_draw >= 1 / 30) if args.source == "live" else (now - last_draw_t >= 33_333)
-        if draw_frames and due:                                         # 30 fps of wall time live, of event time in replays
+        due = (time.perf_counter() - last_draw >= 1 / 30) if threaded else (now - last_draw_t >= 33_333)
+        if draw_frames and due:                                         # 30 fps of wall time in real time, else of event time
             last_draw, last_draw_t = time.perf_counter(), now
-            ex, ey, et, ep = recent(now - STEP_US)
+            ex, ey, et, ep, ek = recent(now - STEP_US)
             i0 = np.searchsorted(et, now - STEP_US)
-            frame = pipe.frame(ex[i0:], ey[i0:], ep[i0:]) if not fred else event_frame(ex[i0:], ey[i0:], ep[i0:]).repeat(2, 1).repeat(2, 2)
+            keep = ek[i0:]
+            base = event_image(ex[i0:][keep], ey[i0:][keep], ep[i0:][keep], width, height)
             p95 = np.percentile(ms[-40:], 95) if ms else 0
-            banner = (f"{mode} | {args.finder} finder | {(now - t0) / 1e6:6.1f} s | window p95 {p95:5.1f} ms"
-                      f" | lag {lags[-1] if lags else 0:5.0f} ms | tracks {len(tracker.tracks)}")
-            img = draw((frame[1], frame[0]), tracker.tracks, banner, width, height, bearing_fn, candidate, pipe.threshold)
+            banner = (f"{mode} | {args.finder} | {(now - t0) / 1e6:6.1f} s | window p95 {p95:4.0f} ms"
+                      f" | lag {lags[-1] if lags else 0:5.0f} ms" + (f" | skipped {skipped}" if threaded else "")
+                      + f" | tracks {len(tracker.tracks)}")
+            img = draw(base, tracker.tracks, banner, bearing_fn, candidate, pipe.threshold)
             if recorder:
                 recorder.add(now, img)
             if not args.no_display:
@@ -399,6 +500,7 @@ def main():
                     on_top = True
                 if cv2.waitKey(1) & 0xFF in (27, ord("q")) or cv2.getWindowProperty("cfc drone tracker", cv2.WND_PROP_VISIBLE) < 1:
                     break                                               # q, Esc, or the window's close button
+    stream.close()
     if recorder:
         recorder.close()
         print(f"video {args.video}")
@@ -407,8 +509,10 @@ def main():
         cv2.imwrite(str(args.snapshot), img)
     if ms:
         print(f"windows {len(ms)}: mean {np.mean(ms):.1f} ms, p95 {np.percentile(ms, 95):.1f} ms (budget 250); "
-              f"lag p95 {np.percentile(lags, 95):.0f} ms; tracker step p95 {np.percentile(steps_ms, 95):.2f} ms; "
-              f"tracks confirmed {len(known)}; log {log_path}")
+              f"lag p95 {np.percentile(lags, 95):.0f} ms, max {np.max(lags):.0f} ms; skipped {skipped}; "
+              f"tracker step p95 {np.percentile(steps_ms, 95):.2f} ms; tracks confirmed {len(known)}; log {log_path}")
+    if stream.events and args.denoise != "off":
+        print(f"noise filter kept {stream.kept / stream.events:.1%} of {stream.events / 1e6:.1f} M events")
 
 
 if __name__ == "__main__":
