@@ -37,7 +37,7 @@ import torch
 from src import finder_cnn
 from src import phase1_find as finder
 from src.bench_latency import GRU, gru_score
-from src.camera import device_events, open_camera
+from src.camera import device_events, open_camera, parse_biases, read_biases
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
 from src.event_kernels import NoiseFilter, count_frame, event_image, warm_up
@@ -47,6 +47,7 @@ from src.train.event_detector import predict as detect
 
 OUT = Path("runs/live")
 STATS = Path("runs/live_demo_count_stats.json")
+DETECTOR = Path("runs/fred-detector-phase3")
 CHUNK_US = 5_000                      # replay granularity
 CALIB_S = 10                          # --finder phase1: hot-pixel calibration at startup (the scene should be empty)
 SHOW_W = 960
@@ -188,8 +189,9 @@ class EventStream:
 
 # ---------------------------------------------------------------- one 0.5 s window -> (box, n events, score)
 class Pipeline:
-    def __init__(self, finder_name, width, height, fred, cnn_upscale, cell_px):
+    def __init__(self, finder_name, width, height, fred, cnn_upscale, cell_px, gru_dir=GRU, detector_dir=DETECTOR):
         self.finder_name, self.width, self.height, self.fred, self.up = finder_name, width, height, fred, cnn_upscale
+        gru_dir = Path(gru_dir)
         self.prm = json.loads((finder.OUT / "phase1_find_params.json").read_text()) | {"max_cands": 1}
         if cell_px:
             self.prm["cell_px"] = cell_px
@@ -197,12 +199,14 @@ class Pipeline:
             STATS.write_text(json.dumps(count_stats()))
         self.stats = tuple(json.loads(STATS.read_text()))
         self.gru = PACKET_ARMS["time_gru"][2](2)
-        self.gru.load_state_dict(torch.load(GRU / "seed_0.pt", map_location="cpu"))
+        self.gru.load_state_dict(torch.load(gru_dir / "seed_0.pt", map_location="cpu"))
         self.gru.eval()
-        meta = {r["seed"]: r for r in json.loads((GRU / "results.json").read_text())["runs"]}
+        meta = {r["seed"]: r for r in json.loads((gru_dir / "results.json").read_text())["runs"]}
         self.threshold = meta[0]["threshold"]
+        if "count_mean" in meta[0]:                                     # a run that saved its count scaling uses it
+            self.stats = (meta[0]["count_mean"], meta[0]["count_std"])
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.detector = finder_cnn.load_detector("runs/fred-detector-phase3", 0).to(self.device) if finder_name == "cnn" else None
+        self.detector = finder_cnn.load_detector(detector_dir, 0).to(self.device) if finder_name == "cnn" else None
         self.hot = None
 
     def frame(self, x, y, p):
@@ -357,6 +361,13 @@ def main():
     ap.add_argument("--no-display", action="store_true")
     ap.add_argument("--video", type=Path, help="write the annotated view to this .mp4 (live: runs/live/<stamp>.mp4 by default)")
     ap.add_argument("--no-video", action="store_true", help="live: don't record the annotated view")
+    ap.add_argument("--gru", type=Path, default=GRU, help="GRU run directory (seed 0 is used), e.g. runs/silky-t1/thin-gru")
+    ap.add_argument("--detector", type=Path, default=DETECTOR,
+                    help="CNN run directory (seed 0 is used), e.g. runs/silky-t1/thin-detector")
+    ap.add_argument("--bias", action="append", metavar="NAME=VALUE",
+                    help="live: set a camera bias before streaming, repeatable (e.g. --bias bias_diff_on=360)")
+    ap.add_argument("--iris", help="live: the lens's f-number as set on the ring, e.g. 2.8 (recorded in <stamp>.json)")
+    ap.add_argument("--focus", help="live: the focus ring position, e.g. inf or 10m (recorded in <stamp>.json)")
     ap.add_argument("--snapshot", type=Path, help="save the last drawn view to this .png at exit")
     ap.add_argument("--show-candidates", action="store_true",
                     help="debug: draw the finder's box and GRU probability every window (thin red; thicker with FIRE when the GRU fires)")
@@ -371,8 +382,17 @@ def main():
     stamp = f"{datetime.now():%Y%m%d-%H%M%S}"                           # one name for the run's .raw, .csv and .mp4
     if live and not args.video and not args.no_video:
         args.video = OUT / f"{stamp}.mp4"
+    biases = parse_biases(args.bias)
+    if biases and not live:
+        ap.error("--bias needs --source live")
     if live:
-        camera, width, height = open_camera()
+        camera, width, height = open_camera(biases)
+        settings = {"stamp": stamp, "biases": read_biases(camera), "biases_set": biases, "iris": args.iris,
+                    "focus": args.focus, "finder": args.finder, "gru": str(args.gru), "detector": str(args.detector),
+                    "denoise": args.denoise, "cnn_upscale": args.cnn_upscale}
+        (OUT / f"{stamp}.json").write_text(json.dumps(settings, indent=2) + "\n")   # the camera's settings for this run
+        print(f"camera settings in {OUT / f'{stamp}.json'}: biases {settings['biases']}, iris {args.iris}, focus {args.focus}"
+              + ("" if args.iris and args.focus else "  (pass --iris and --focus so they are recorded)"))
         source = metavision_source("", camera, OUT / f"{stamp}.raw")
     else:
         width, height = sensor_size(args, fred)
@@ -381,7 +401,7 @@ def main():
             source = pace(source, speed)
     warm_up()                                                           # compile the kernels before the camera starts
     mode = f"REPLAY: {args.source} (FRED)" if fred else ("LIVE" if live else f"REPLAY: {Path(args.source).name}")
-    pipe = Pipeline(args.finder, width, height, fred, args.cnn_upscale, args.cell_px)
+    pipe = Pipeline(args.finder, width, height, fred, args.cnn_upscale, args.cell_px, args.gru, args.detector)
     if fred:                                                            # as validated: mask from the whole recording
         hx, hy, ht, _ = finder_cnn.load_events(args.source)
         pipe.hot = finder.hot_pixel_mask(hx, hy, ht, pipe.prm["hot_frac"])

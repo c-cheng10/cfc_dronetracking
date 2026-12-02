@@ -95,10 +95,12 @@ def evaluate(names, converted, pipes):
             for c, v in out.items()}
 
 
-def pipelines():
-    from src.live_demo import Pipeline
-    return {"as_trained": Pipeline("cnn", silky.FRED_W, silky.FRED_H, True, 1, None),
-            "silky": Pipeline("cnn", silky.OUT_W, silky.OUT_H, False, 1, None)}
+def pipelines(gru=None, detector=None):
+    """The live pipelines; gru and detector are run directories (default: the live demo's)."""
+    from src.live_demo import DETECTOR, GRU, Pipeline
+    gru, detector = gru or GRU, detector or DETECTOR
+    return {"as_trained": Pipeline("cnn", silky.FRED_W, silky.FRED_H, True, 1, None, gru, detector),
+            "silky": Pipeline("cnn", silky.OUT_W, silky.OUT_H, False, 1, None, gru, detector)}
 
 
 def _check():
@@ -158,6 +160,8 @@ def main():
     ap.add_argument("--converted", type=Path, help="output root of silky_convert, e.g. data/FRED_silky/t4")
     ap.add_argument("--sequences", nargs="+", default=["phase3-train"], help="names, phase3-train or phase3-val")
     ap.add_argument("--out", type=Path, help="JSON summary")
+    ap.add_argument("--gru", type=Path, help="GRU run directory (default: the live demo's)")
+    ap.add_argument("--detector", type=Path, help="CNN run directory (default: the live demo's)")
     args = ap.parse_args()
     if args.check:
         return _check()
@@ -166,7 +170,8 @@ def main():
     names = silky.sequences(args.sequences)
     result = {"converted": str(args.converted), "sequences": names,
               "silky": json.loads((silky.sequence_root(args.converted, names[0]) / "silky.json").read_text()),
-              **evaluate(names, args.converted, pipelines())}
+              "gru": str(args.gru), "detector": str(args.detector),
+              **evaluate(names, args.converted, pipelines(args.gru, args.detector))}
     print(json.dumps({c: result[c]["all"] for c in CONDITIONS}, indent=1))
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

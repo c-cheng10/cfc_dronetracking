@@ -218,6 +218,37 @@ What this means:
 - **Retraining:** train both models with event thinning (keep a random 10–100% of each window's events), on top of the converted data, so they learn sparse drones. Converted data alone at threshold 1 won't do it. The existing `--drop-augment` drops whole packets after they're built, which doesn't make packets smaller.
 - **On the camera:** raise the yield. Iris and focus on December 1 weren't recorded, and a soft focus or small aperture cuts events from a small target. The biases are defaults; a lower contrast threshold (`bias_diff_on`/`bias_diff_off` closer to `bias_diff`) gives more events per drone and more noise, and our background is quiet enough to afford some.
 
+### Fine-tuning with thinned events, December 2
+
+Four fine-tunes on converted FRED (threshold 1), Phase 3 training recordings, seeds 0–4, all settings fixed before any result (module docstrings):
+- `src/train/thin_gru.py`: `time_gru` from its Phase 3 weights, 10 epochs at 0.001. Each window is packetised 4 times, once as recorded and 3 times with events kept at a rate drawn from U(0.1, 1); each epoch shows one version at random. → `runs/silky-t1/thin-gru`
+- `src/train/thin_detector.py`: the CNN from `runs/fred-detector-phase3`, 4 epochs at 0.0001, frames thinned the same way (for count frames, a binomial draw per pixel). → `runs/silky-t1/thin-detector`
+- Control arms, `--versions 1`: the same fine-tunes, never thinned. They separate thinning from adapting to converted data. → `runs/silky-t1/control-gru`, `control-detector`
+
+Validation (15 recordings), as recorded and with events thinned to 15%, mean of 5 seeds; the last column is thinned minus control, paired by seed:
+
+| | Start | Control | Thinned | Thinned − control |
+|---|---|---|---|---|
+| CNN AP50, as recorded | 0.193 | 0.785 | 0.754 | −0.031 ± 0.003 (0/5 higher) |
+| CNN AP50, thinned to 15% | 0.452 | 0.630 | 0.731 | +0.101 ± 0.019 (5/5) |
+| GRU AUC, as recorded | 0.979 | 0.985 | 0.982 | −0.003 ± 0.001 (0/5) |
+| GRU AUC, thinned to 15% | 0.883 | 0.880 | 0.930 | +0.050 ± 0.010 (5/5) |
+| GRU recall, thinned to 15% | 0.386 | 0.471 | 0.507 | +0.036 ± 0.021 (5/5) |
+| GRU false alarms/min, as recorded | 11.0 | 13.3 | 10.0 | −3.3 ± 1.2 (5/5 fewer) |
+| GRU false alarms/min, thinned to 15% | 2.4 | 3.5 | 1.9 | −1.6 ± 0.5 (5/5 fewer) |
+
+Most of the CNN's gain is the move to converted frames: the control alone takes AP50 from 0.193 to 0.785. The starting CNN never saw 428×240 frames in which each pixel sums 9 FRED pixels. Thinning then adds 0.101 AP50 on sparse frames for 0.031 on full ones. The GRU gains only from thinning: AUC on sparse windows rises by 0.050 over the control, with fewer false alarms in every seed. GRU recall on sparse windows stays at about half, because the threshold is set on training negatives as recorded.
+
+On our clips (`python -m src.score_clips`, seed 0 of each, `runs/eval-silky/clips_thin.json`), with thinned CNN and GRU together:
+- `far_boxed_151823`: boxed in 4 of 6 windows (live: 5), on the drone, scores −6.0 to −11.7 (live −3.7 to −9.7). Still no alarm.
+- `far_weak_151823`: boxed in 3 windows instead of 1; scores −3.8 to −10.2. No alarm.
+- `close_confirmed_153055`: all 6 windows alarm, as live. `mid_alarm_144042`: 3 of 6, as live.
+- `still_room_112254`: no alarms. Noise boxes score −1.8 to −5.0 against a threshold of +0.86 (live: −3.3 to −9.2 against −0.14).
+
+So thinning fixes what it targets on FRED and doesn't yet catch our far drone. That fits the earlier finding: thinned FRED drones scored −0.5 and our far drone −6 to −8, and random thinning leaves FRED's events evenly spread, while ours arrive in bursts with silences up to 90 ms. What's left is on the camera (more events per drone) and in our own data: labelled far-drone windows from our camera to fine-tune on, which the flight plan in the handoff calls for.
+
+The live demo can run these weights: `--gru runs/silky-t1/thin-gru --detector runs/silky-t1/thin-detector`, which also uses the GRU's own threshold (+0.86). Live runs now also take `--bias NAME=VALUE` (set before streaming and read back, refused if the camera reports a different value), `--iris` and `--focus`, and write them all to `runs/live/<stamp>.json`. The bias code is tested against a stand-in camera only: OpenEB isn't installed on this machine.
+
 ### Training data on converted FRED
 
 `src/data/silky_training.py` points the shared loaders at a converted root without changing them: 426×240 sensor, Phase 1's pixel settings divided by 3, CSVs in `experiments/csv_silky/t1/`, caches in `runs/silky-cache/t1/`, CNN frames at native resolution padded to 428 wide for the model's stride of 4. `python -m src.data.silky_training build --converted data/FRED_silky/t1` builds the GRU windows and CNN frames for Phase 3 training and validation; `detector` and `packets` run `src/train/event_detector.py` and `src/train/packets.py` on them unchanged. Built December 1 at threshold 1: training 40,314 GRU windows (10,629 drone) and 10,537 CNN frames with 13,052 boxes; validation 21,114 windows (5,370 drone) and 6,860 frames with 6,925 boxes. The window counts equal the FRED CSVs' exactly, as they should, since the same drones are annotated at the same times. Fine-tuning from the current weights isn't written yet: the existing fine-tune (`src/finder_fusion.py train --arm finetune`) trains on out-of-fold CNN boxes, not on these windows.

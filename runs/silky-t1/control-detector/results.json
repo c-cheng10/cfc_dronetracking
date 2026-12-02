@@ -1,0 +1,193 @@
+{
+  "split": "phase3",
+  "device": "mps",
+  "converted": "data/FRED_silky/t1",
+  "start": "runs/fred-detector-phase3",
+  "epochs": 4,
+  "learning_rate": 0.0001,
+  "batch_size": 16,
+  "versions": 1,
+  "keep_min": 0.1,
+  "validation_keep": 0.15,
+  "frame_height": 240,
+  "frame_width": 428,
+  "training_grid_collisions": 0,
+  "training": {
+    "sequences": [
+      "train/91",
+      "train/67",
+      "train/96",
+      "train/225",
+      "train/218",
+      "train/40",
+      "train/54",
+      "train/52",
+      "train/211",
+      "train/206",
+      "test/202",
+      "train/213",
+      "train/215",
+      "train/208",
+      "train/32",
+      "train/106",
+      "train/145",
+      "test/162",
+      "train/182",
+      "train/44",
+      "train/49",
+      "train/66"
+    ],
+    "frames": 10537,
+    "boxes": 13052,
+    "empty_frames": 0
+  },
+  "validation": {
+    "sequences": [
+      "train/92",
+      "train/58",
+      "train/95",
+      "train/224",
+      "train/199",
+      "train/13",
+      "train/37",
+      "train/207",
+      "train/203",
+      "train/31",
+      "test/93",
+      "train/175",
+      "train/164",
+      "train/18",
+      "train/75"
+    ],
+    "frames": 6860,
+    "boxes": 6925,
+    "empty_frames": 0
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "start recorded": {
+        "ap50": 0.21344072931748737,
+        "ap75": 0.005652069830489571
+      },
+      "start thinned": {
+        "ap50": 0.4208239906365496,
+        "ap75": 0.014449184109687749
+      },
+      "thin recorded": {
+        "ap50": 0.7812979056908429,
+        "ap75": 0.13397420332163293
+      },
+      "thin thinned": {
+        "ap50": 0.623281619617583,
+        "ap75": 0.05274494536483386
+      }
+    },
+    {
+      "seed": 1,
+      "start recorded": {
+        "ap50": 0.23674039069604083,
+        "ap75": 0.005098399596596141
+      },
+      "start thinned": {
+        "ap50": 0.5029982436750775,
+        "ap75": 0.033686565639767185
+      },
+      "thin recorded": {
+        "ap50": 0.7901148545792833,
+        "ap75": 0.16078080709789172
+      },
+      "thin thinned": {
+        "ap50": 0.6480157086859913,
+        "ap75": 0.06824787083050003
+      }
+    },
+    {
+      "seed": 2,
+      "start recorded": {
+        "ap50": 0.16325481824237228,
+        "ap75": 0.0021747015444586503
+      },
+      "start thinned": {
+        "ap50": 0.45296678271192775,
+        "ap75": 0.013847923911450835
+      },
+      "thin recorded": {
+        "ap50": 0.7817940175335453,
+        "ap75": 0.14743393057757676
+      },
+      "thin thinned": {
+        "ap50": 0.6512279372380765,
+        "ap75": 0.055632456725494425
+      }
+    },
+    {
+      "seed": 3,
+      "start recorded": {
+        "ap50": 0.22525641183356443,
+        "ap75": 0.0033649402169287604
+      },
+      "start thinned": {
+        "ap50": 0.4602591091078368,
+        "ap75": 0.016856902129058948
+      },
+      "thin recorded": {
+        "ap50": 0.7780381924530196,
+        "ap75": 0.14493395558323255
+      },
+      "thin thinned": {
+        "ap50": 0.615113592064181,
+        "ap75": 0.047568963672346934
+      }
+    },
+    {
+      "seed": 4,
+      "start recorded": {
+        "ap50": 0.12792368309184085,
+        "ap75": 0.0012208482765795694
+      },
+      "start thinned": {
+        "ap50": 0.4228979065505067,
+        "ap75": 0.014305973406894688
+      },
+      "thin recorded": {
+        "ap50": 0.7929986434000917,
+        "ap75": 0.15048928735951006
+      },
+      "thin thinned": {
+        "ap50": 0.6139284836557127,
+        "ap75": 0.047775056363707484
+      }
+    }
+  ],
+  "validation_summary": {
+    "recorded ap50": {
+      "thin_mean": 0.7848487227313565,
+      "start_mean": 0.19332320663626118,
+      "paired_diff_mean": 0.5915255160950954,
+      "paired_diff_std": 0.049132550189624036,
+      "thin_higher": 5
+    },
+    "recorded ap75": {
+      "thin_mean": 0.1475224367879688,
+      "start_mean": 0.003502191893010538,
+      "paired_diff_mean": 0.1440202448949583,
+      "paired_diff_std": 0.010216700646914604,
+      "thin_higher": 5
+    },
+    "thinned ap50": {
+      "thin_mean": 0.6303134682523089,
+      "start_mean": 0.45198920653637964,
+      "paired_diff_mean": 0.17832426171592924,
+      "paired_diff_std": 0.026464706606268307,
+      "thin_higher": 5
+    },
+    "thinned ap75": {
+      "thin_mean": 0.05439385859137654,
+      "start_mean": 0.01862930983937188,
+      "paired_diff_mean": 0.03576454875200467,
+      "paired_diff_std": 0.004327003296802125,
+      "thin_higher": 5
+    }
+  }
+}
