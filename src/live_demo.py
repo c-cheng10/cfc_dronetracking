@@ -37,6 +37,7 @@ import torch
 from src import finder_cnn
 from src import phase1_find as finder
 from src.bench_latency import GRU, gru_score
+from src.blade_detector import BladeDetector
 from src.camera import device_events, open_camera, parse_biases, read_biases
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
@@ -48,6 +49,10 @@ from src.train.event_detector import predict as detect
 OUT = Path("runs/live")
 STATS = Path("runs/live_demo_count_stats.json")
 DETECTOR = Path("runs/fred-detector-phase3")
+BLADE_FIT = Path("runs/blade/t1.json")                                  # src/blade_detector.py fit: whole-frame threshold
+BLADE_BOX_FITS = {DETECTOR: Path("runs/blade/box_t1_live.json"),        # src/blade_box.py fit: box threshold, per CNN
+                  Path("runs/silky-t1/thin-detector"): Path("runs/blade/box_t1_thin.json")}
+BLADE = (255, 200, 0)                                                   # BGR: the blade detector's cell, light blue
 CHUNK_US = 5_000                      # replay granularity
 CALIB_S = 10                          # --finder phase1: hot-pixel calibration at startup (the scene should be empty)
 SHOW_W = 960
@@ -294,12 +299,18 @@ class VideoRecorder:
         self.thread.join()
 
 
-def draw(base, tracks, banner, bearing_fn, candidate=None, threshold=None):
-    """base: event_image() of the last 33 ms at sensor resolution."""
+def draw(base, tracks, banner, bearing_fn, candidate=None, threshold=None, blade=None):
+    """base: event_image() of the last 33 ms at sensor resolution. blade: (cell box, score, Hz, over threshold) of the
+    last window, drawn in light blue when over threshold."""
     import cv2
     height, width = base.shape[:2]
     k = SHOW_W / width
     img = cv2.resize(base, (SHOW_W, int(height * k)), interpolation=cv2.INTER_NEAREST)
+    if blade is not None and blade[0] is not None and blade[3]:
+        x1, y1, x2, y2 = (np.asarray(blade[0]) * k).astype(int)
+        cv2.rectangle(img, (x1, y1), (x2, y2), BLADE, 2)
+        cv2.putText(img, f"blade {blade[2]:.0f} Hz x{blade[1]:.0f}", (x1, max(y1 - 6, 34)), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                    BLADE, 1, cv2.LINE_AA)
     if candidate is not None and candidate[0] is not None:             # --show-candidates: the finder's box, every window
         box, score = candidate
         x1, y1, x2, y2 = (box * k).astype(int)
@@ -321,7 +332,8 @@ def draw(base, tracks, banner, bearing_fn, candidate=None, threshold=None):
         trail = np.array([(px * k, py * k) for _, px, py in tr.trail], np.int32)
         if len(trail) > 1:
             cv2.polylines(img, [trail], False, RED, 2)
-        label = f"DRONE #{tr.id} p={1 / (1 + np.exp(-tr.score)):.2f}" + (" COASTING" if tr.coasting else "")   # score is a logit
+        label = (f"DRONE #{tr.id} " + ("blade" if tr.score is None else f"p={1 / (1 + np.exp(-tr.score)):.2f}")   # score is a logit
+                 + (" COASTING" if tr.coasting else ""))
         b = bearing_fn(*tr.centre)
         if b:
             label += f"  az {b[0]:+.1f}  el {b[1]:+.1f}"
@@ -364,6 +376,14 @@ def main():
     ap.add_argument("--gru", type=Path, default=GRU, help="GRU run directory (seed 0 is used), e.g. runs/silky-t1/thin-gru")
     ap.add_argument("--detector", type=Path, default=DETECTOR,
                     help="CNN run directory (seed 0 is used), e.g. runs/silky-t1/thin-detector")
+    ap.add_argument("--blade", choices=("log", "alarm", "off"), default="log",
+                    help="blade-frequency FFT (src/blade_detector.py, src/blade_box.py): log = record, per window, the "
+                         "FFT score inside the CNN's box and the best whole-frame cell; alarm = also alarm when the box "
+                         "score clears its threshold (GRU alarm OR box FFT alarm feeds the 3-of-4 vote and the tracker); "
+                         "off = don't run it")
+    ap.add_argument("--blade-fit", type=Path, default=BLADE_FIT, help="whole-frame threshold (src.blade_detector fit)")
+    ap.add_argument("--blade-box-fit", type=Path,
+                    help="box threshold (src.blade_box fit) for this --detector; default: the one fitted for it")
     ap.add_argument("--bias", action="append", metavar="NAME=VALUE",
                     help="live: set a camera bias before streaming, repeatable (e.g. --bias bias_diff_on=360)")
     ap.add_argument("--iris", help="live: the lens's f-number as set on the ring, e.g. 2.8 (recorded in <stamp>.json)")
@@ -389,7 +409,7 @@ def main():
         camera, width, height = open_camera(biases)
         settings = {"stamp": stamp, "biases": read_biases(camera), "biases_set": biases, "iris": args.iris,
                     "focus": args.focus, "finder": args.finder, "gru": str(args.gru), "detector": str(args.detector),
-                    "denoise": args.denoise, "cnn_upscale": args.cnn_upscale}
+                    "denoise": args.denoise, "cnn_upscale": args.cnn_upscale, "blade": args.blade}
         (OUT / f"{stamp}.json").write_text(json.dumps(settings, indent=2) + "\n")   # the camera's settings for this run
         print(f"camera settings in {OUT / f'{stamp}.json'}: biases {settings['biases']}, iris {args.iris}, focus {args.focus}"
               + ("" if args.iris and args.focus else "  (pass --iris and --focus so they are recorded)"))
@@ -405,6 +425,17 @@ def main():
     if fred:                                                            # as validated: mask from the whole recording
         hx, hy, ht, _ = finder_cnn.load_events(args.source)
         pipe.hot = finder.hot_pixel_mask(hx, hy, ht, pipe.prm["hot_frac"])
+    blade_det, blade_last, box_threshold = None, None, None
+    if args.blade != "off":
+        fit = json.loads(args.blade_fit.read_text()) if args.blade_fit.is_file() else {}
+        blade_det = BladeDetector(width, height, fit.get("mains_hz", 60), fit.get("threshold"))
+        box_fit_path = args.blade_box_fit or BLADE_BOX_FITS.get(Path(args.detector))
+        box_fit = json.loads(box_fit_path.read_text()) if box_fit_path and box_fit_path.is_file() else {}
+        if box_fit and Path(box_fit["detector"] if box_fit["detector"] != "None" else DETECTOR) != Path(args.detector):
+            ap.error(f"{box_fit_path} was fitted on boxes from {box_fit['detector']}, not {args.detector}")
+        box_threshold = box_fit.get("threshold")
+        if args.blade == "alarm" and box_threshold is None:
+            ap.error(f"--blade alarm needs a box threshold for {args.detector}: run python -m src.blade_box fit")
     if args.tracker == "auto":
         args.tracker = "fast" if args.finder == "phase1" else "handoff"
     tracker = Tracker(args.tracker)
@@ -417,7 +448,8 @@ def main():
     log_file = open(log_path, "w", newline="", buffering=1)             # line-buffered: readable while running
     log = csv.writer(log_file)
     log.writerow(["wall_s", "window_start_us", "x1", "y1", "x2", "y2", "n_events", "score", "alarm", "voted", "track_id",
-                  "coasting", "ms", "lag_ms", "skipped"])
+                  "coasting", "ms", "lag_ms", "skipped", "blade_score", "blade_hz", "blade_x1", "blade_y1", "blade_alarm",
+                  "gru_alarm", "box_fft", "box_fft_hz", "box_fft_alarm"])
     print(f"{mode} | finder {args.finder} | tracker {args.tracker} | {width}x{height} | GRU threshold {pipe.threshold:.3f} | "
           f"{pipe.device} | denoise {args.denoise}" + (" | real time, stale windows skipped" if threaded else " | every window"))
 
@@ -484,10 +516,20 @@ def main():
             s0 = time.perf_counter()
             box, n, score = pipe.window(ex[i0:i1], ey[i0:i1], et[i0:i1], ep[i0:i1], w0)
             candidate = (box, score) if args.show_candidates and score is not None else None
-            alarm = score is not None and score > pipe.threshold
+            gru_alarm = score is not None and score > pipe.threshold
+            b_box, b_score, b_hz, b_alarm = None, None, None, False
+            f_score, f_hz, f_alarm = None, None, False
+            if blade_det is not None:                                   # every event, as validated
+                b_box, b_score, b_hz, _ = blade_det.window(ex[i0:i1], ey[i0:i1], et[i0:i1], w0)
+                b_alarm = b_box is not None and blade_det.alarm(b_score)
+                blade_last = (b_box, b_score, b_hz, b_alarm)
+                if box is not None:                                     # the FFT inside the CNN's box
+                    f_score, f_hz, _ = blade_det.box_score(ex[i0:i1], ey[i0:i1], et[i0:i1], w0, box)
+                    f_alarm = box_threshold is not None and f_score > box_threshold
+            alarm = gru_alarm or (args.blade == "alarm" and f_alarm)
             fired.append(alarm)
             voted = alarm and sum(fired) >= 3
-            track = tracker.alarm(next_win, box, score) if voted else None
+            track = tracker.alarm(next_win, box, score if gru_alarm else None) if voted else None
             done = time.perf_counter()
             ms.append((done - s0) * 1e3)                                # real time: how long after the window ended
             lags.append((done - offset - next_win / 1e6 / rate if threaded else done - arrived) * 1e3)
@@ -496,7 +538,10 @@ def main():
                 beep()
             log.writerow([f"{done - wall0:.3f}", w0, *(np.round(box, 1) if box is not None else [""] * 4), n,
                           "" if score is None else f"{score:.4f}", int(alarm), int(voted),
-                          track.id if track else "", int(track.coasting) if track else "", f"{ms[-1]:.1f}", f"{lags[-1]:.1f}", skip])
+                          track.id if track else "", int(track.coasting) if track else "", f"{ms[-1]:.1f}", f"{lags[-1]:.1f}", skip,
+                          "" if b_score is None else f"{b_score:.2f}", "" if b_hz is None else f"{b_hz:.0f}",
+                          *(b_box[:2] if b_box is not None else ["", ""]), int(b_alarm), int(gru_alarm),
+                          "" if f_score is None else f"{f_score:.2f}", "" if f_hz is None else f"{f_hz:.0f}", int(f_alarm)])
             skip = 0
             next_win += finder.HOP_US
         due = (time.perf_counter() - last_draw >= 1 / 30) if threaded else (now - last_draw_t >= 33_333)
@@ -510,7 +555,7 @@ def main():
             banner = (f"{mode} | {args.finder} | {(now - t0) / 1e6:6.1f} s | window p95 {p95:4.0f} ms"
                       f" | lag {lags[-1] if lags else 0:5.0f} ms" + (f" | skipped {skipped}" if threaded else "")
                       + f" | tracks {len(tracker.tracks)}")
-            img = draw(base, tracker.tracks, banner, bearing_fn, candidate, pipe.threshold)
+            img = draw(base, tracker.tracks, banner, bearing_fn, candidate, pipe.threshold, blade_last)
             if recorder:
                 recorder.add(now, img)
             if not args.no_display:

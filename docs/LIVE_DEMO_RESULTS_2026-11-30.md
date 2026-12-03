@@ -249,6 +249,51 @@ So thinning fixes what it targets on FRED and doesn't yet catch our far drone. T
 
 The live demo can run these weights: `--gru runs/silky-t1/thin-gru --detector runs/silky-t1/thin-detector`, which also uses the GRU's own threshold (+0.86). Live runs now also take `--bias NAME=VALUE` (set before streaming and read back, refused if the camera reports a different value), `--iris` and `--focus`, and write them all to `runs/live/<stamp>.json`. The bias code is tested against a stand-in camera only: OpenEB isn't installed on this machine.
 
+### Blade-frequency detector, December 2
+
+`src/blade_detector.py`: per 0.5 s window, 32 px cells at 16 px steps over the whole frame, the FFT of each cell's event count in 0.5 ms bins; score = highest peak in 150–1000 Hz over the band's median. Peaks within 4 Hz of a multiple of 120 Hz (mains flicker) are skipped, and so is a cell whose peak held within 2 Hz over the previous 0.5–2 s (a steady lamp, fan or motor; a drone's blade rate drifts). The threshold is fitted on converted FRED training at 1 false alarm per minute.
+
+Fitting needed two corrections, both found on training recordings. In the two-drone recordings (train/211, 213, 215) the high "background" cells sit 50–90 px from the labelled drone at 300–346 Hz: a second drone, or a drone's shadow, that isn't labelled in those windows. Those recordings are left out of the fit, and every recording's first second is skipped (a 366 Hz burst at the start of several). The fit on all recordings gave a threshold of 58; on single-drone recordings it gives 21.4 (`runs/blade/t1.json`).
+
+| | Converted FRED validation | Our clips |
+|---|---|---|
+| Drone windows detected (cell on the drone, score > 21.4) | 6.1% (10–20 px: 6.3%) | close drone 29–72: all; mid-range 22–52: most; far drone 7–12: none |
+| False alarms | 1.9 per minute | still room: best cell 4 at most; outdoor background: no cell reaches 100 events |
+| Drone cells, median score | about 13 | far drone 7–12 |
+
+Searching the whole frame is what makes it weak. Each window compares about 360 cells, so the best background cell is the maximum of 360 draws: on FRED its 99th percentile is 16, above the median drone cell. Phase 1 scored the FFT inside a given box and reached AUC 0.93 on FRED. The detector runs in the live demo as `--blade log` (default: score, frequency and cell written to the CSV, cell drawn in light blue when over threshold) or `--blade alarm` (GRU alarm OR blade alarm feeds the 3-of-4 vote and the tracker), at about 39 ms per window in total.
+
+The next version should score the FFT inside the CNN's box, which removes the 360-way search: on `far_boxed_151823` the CNN boxes the drone, the GRU scores it −6 to −12, and the blade score there is 7–12 against noise at about 4. A box-level threshold has to be fitted on the CNN's background boxes, and checked on our own drone-free outdoor recordings, which we don't have yet.
+
+### Blade FFT inside the CNN's box
+
+`src/blade_box.py`: the same FFT on every event inside the CNN's box (one signal, no search over cells). The box threshold is fitted on converted FRED single-drone training recordings, from the CNN's boxes that sit on no labelled drone, at 1 false alarm per minute: 15.9 with the live CNN (`runs/blade/box_t1_live.json`), 15.6 with the thinned one (`box_t1_thin.json`). Background boxes score 3.1 at the median, 5.2 at the 90th percentile and 20.5 at the 99th.
+
+Validation, live models (CNN boxes the drone in 91.5% of drone windows), share of drone windows where the box is on the drone and the alarm fires:
+
+| Drone side on our camera | Windows | GRU | Box FFT | Either |
+|---|---|---|---|---|
+| under 10 px | 47 | 0.745 | 0.426 | 0.851 |
+| 10–20 px | 910 | 0.841 | 0.171 | 0.855 |
+| 20–32 px | 1,271 | 0.866 | 0.077 | 0.869 |
+| 32–64 px | 1,947 | 0.850 | 0.078 | 0.853 |
+| 64 px and up | 1,222 | 0.512 | 0.038 | 0.512 |
+| all, false alarms/min | | 9.5 | 0.9 | 10.1 |
+
+The box FFT is strongest on the smallest drones (43% under 10 px) and weak on large ones, whose box takes in the body's motion as well as the blades. By class it fires on DJI Mini 2 and Mini 3 (20%), Tello (7%), and almost never on the two FPV quads, whose blade rate runs up to 980 Hz at the top of the band. On FRED it adds little to the GRU: confirmed drone windows go from 0.682 to 0.690. The thinned models give the same picture.
+
+On our clips (box FFT on the CNN's boxes):
+
+| Clip | Box FFT scores |
+|---|---|
+| `still_room_112254` (38 noise boxes) | median 3.1, max 4.4 |
+| `far_weak_151823` | 3.4–4.9 |
+| `far_boxed_151823` (10 m) | 5.0–10.8, median 6.0 |
+| `mid_alarm_144042` | 6.5–42.6 |
+| `close_confirmed_153055` | 13.4–56.0 |
+
+At FRED's threshold (15.9) the box FFT doesn't fire on our far drone. On our own data the far drone (5–11) sits just above indoor noise (at most 4.4), but FRED's background boxes pass 5.2 in 10% of windows, so a threshold near 5 is only usable if our outdoor background boxes score like the still room. That needs drone-free outdoor recordings from our camera, which we don't have. The live demo logs `box_fft`, `box_fft_hz` and `box_fft_alarm` every window; `--blade alarm` uses the box threshold fitted for the `--detector` in use and refuses one fitted on another CNN's boxes.
+
 ### Training data on converted FRED
 
 `src/data/silky_training.py` points the shared loaders at a converted root without changing them: 426×240 sensor, Phase 1's pixel settings divided by 3, CSVs in `experiments/csv_silky/t1/`, caches in `runs/silky-cache/t1/`, CNN frames at native resolution padded to 428 wide for the model's stride of 4. `python -m src.data.silky_training build --converted data/FRED_silky/t1` builds the GRU windows and CNN frames for Phase 3 training and validation; `detector` and `packets` run `src/train/event_detector.py` and `src/train/packets.py` on them unchanged. Built December 1 at threshold 1: training 40,314 GRU windows (10,629 drone) and 10,537 CNN frames with 13,052 boxes; validation 21,114 windows (5,370 drone) and 6,860 frames with 6,925 boxes. The window counts equal the FRED CSVs' exactly, as they should, since the same drones are annotated at the same times. Fine-tuning from the current weights isn't written yet: the existing fine-tune (`src/finder_fusion.py train --arm finetune`) trains on out-of-fold CNN boxes, not on these windows.

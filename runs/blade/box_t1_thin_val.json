@@ -1,0 +1,115 @@
+{
+  "fit": "runs/blade/box_t1_thin.json",
+  "threshold": 15.54743766784668,
+  "gru": "runs/silky-t1/thin-gru",
+  "detector": "runs/silky-t1/thin-detector",
+  "all": {
+    "windows": 6616,
+    "drone_windows": 5397,
+    "boxed_on_drone": 0.8783,
+    "gru": {
+      "fired_on_drone": 0.7619,
+      "confirmed_on_drone": 0.6739,
+      "false_alarms_per_min": 10.67
+    },
+    "fft": {
+      "fired_on_drone": 0.0891,
+      "confirmed_on_drone": 0.0472,
+      "false_alarms_per_min": 0.87
+    },
+    "either": {
+      "fired_on_drone": 0.7652,
+      "confirmed_on_drone": 0.6802,
+      "false_alarms_per_min": 11.32
+    }
+  },
+  "single_drone_recordings": {
+    "windows": 6163,
+    "drone_windows": 5049,
+    "boxed_on_drone": 0.8796,
+    "gru": {
+      "fired_on_drone": 0.7663,
+      "confirmed_on_drone": 0.6789,
+      "false_alarms_per_min": 10.36
+    },
+    "fft": {
+      "fired_on_drone": 0.0927,
+      "confirmed_on_drone": 0.0501,
+      "false_alarms_per_min": 0.78
+    },
+    "either": {
+      "fired_on_drone": 0.7699,
+      "confirmed_on_drone": 0.6855,
+      "false_alarms_per_min": 10.94
+    }
+  },
+  "by_side": {
+    "0-10": {
+      "drone_windows": 47,
+      "boxed_on_drone": 0.8936,
+      "gru": 0.7872,
+      "fft": 0.4255,
+      "either": 0.8723
+    },
+    "10-20": {
+      "drone_windows": 910,
+      "boxed_on_drone": 0.9165,
+      "gru": 0.833,
+      "fft": 0.1824,
+      "either": 0.8473
+    },
+    "20-32": {
+      "drone_windows": 1271,
+      "boxed_on_drone": 0.9292,
+      "gru": 0.8482,
+      "fft": 0.0795,
+      "either": 0.8482
+    },
+    "32-64": {
+      "drone_windows": 1947,
+      "boxed_on_drone": 0.9363,
+      "gru": 0.8495,
+      "fft": 0.077,
+      "either": 0.85
+    },
+    "64-10000": {
+      "drone_windows": 1222,
+      "boxed_on_drone": 0.7038,
+      "gru": 0.4787,
+      "fft": 0.036,
+      "either": 0.4787
+    }
+  },
+  "by_class": {
+    "Betafpv air75": {
+      "drone_windows": 1030,
+      "gru": 0.5942,
+      "fft": 0.0029,
+      "either": 0.5942
+    },
+    "DJI Mini 2": {
+      "drone_windows": 1145,
+      "gru": 0.9109,
+      "fft": 0.2148,
+      "either": 0.917
+    },
+    "DJI Mini 3": {
+      "drone_windows": 923,
+      "gru": 0.8754,
+      "fft": 0.1874,
+      "either": 0.8754
+    },
+    "DJI Tello EDU": {
+      "drone_windows": 865,
+      "gru": 0.8671,
+      "fft": 0.0682,
+      "either": 0.8798
+    },
+    "DarwinFPV cineape20": {
+      "drone_windows": 1482,
+      "gru": 0.6329,
+      "fft": 0.0034,
+      "either": 0.6329
+    }
+  }
+}

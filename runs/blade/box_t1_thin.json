@@ -1,0 +1,31 @@
+{
+  "threshold": 15.54743766784668,
+  "fa_per_min_target": 1.0,
+  "minutes": 28.15,
+  "background_boxes": 1395,
+  "gru_fa_per_min_same_windows": 14.92,
+  "recordings": [
+    "test/162",
+    "test/202",
+    "train/145",
+    "train/182",
+    "train/206",
+    "train/208",
+    "train/218",
+    "train/225",
+    "train/40",
+    "train/52",
+    "train/54",
+    "train/66",
+    "train/67",
+    "train/91",
+    "train/96"
+  ],
+  "gru": "runs/silky-t1/thin-gru",
+  "detector": "runs/silky-t1/thin-detector",
+  "background_box_percentiles": {
+    "50": 3.1319005489349365,
+    "90": 5.268904876708986,
+    "99": 21.640019569396955
+  }
+}

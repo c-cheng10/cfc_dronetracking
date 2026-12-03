@@ -1,0 +1,39 @@
+{
+  "threshold": 21.40499496459961,
+  "fa_per_min_target": 1.0,
+  "mains_hz": 60,
+  "windows": 6696,
+  "minutes": 27.9,
+  "training": [
+    "train/91",
+    "train/67",
+    "train/96",
+    "train/225",
+    "train/218",
+    "train/40",
+    "train/54",
+    "train/52",
+    "train/206",
+    "test/202",
+    "train/208",
+    "train/145",
+    "test/162",
+    "train/182",
+    "train/66"
+  ],
+  "skipped_multi_drone": [
+    "train/211",
+    "train/213",
+    "train/215",
+    "train/32",
+    "train/106",
+    "train/44",
+    "train/49"
+  ],
+  "background_score_percentiles": {
+    "50": 4.2987964153289795,
+    "90": 6.206352710723877,
+    "99": 16.42133903503419,
+    "99.9": 28.075745000839518
+  }
+}
