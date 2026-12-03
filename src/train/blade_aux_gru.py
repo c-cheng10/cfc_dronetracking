@@ -67,24 +67,27 @@ def aux_labels(rows, cut=None):
 
 
 def to_device(store, device):
-    return tuple(a.to(device) for a in store)
+    return store                                      # stays in CPU memory; gpu_batch moves each batch (8 GB GPU)
+
+
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def gpu_batch(store, index):
     gap, data, length, count = store
+    index = index.cpu()
     longest = int(length[index].max())
-    mask = torch.arange(longest, device=length.device)[None] < length[index][:, None]
-    return data[index, :longest], mask, count[index]
+    mask = torch.arange(longest)[None] < length[index][:, None]
+    return data[index, :longest].to(DEVICE), mask.to(DEVICE), count[index].to(DEVICE)
 
 
 @torch.no_grad()
 def predict(model, store):
     model.eval()
-    order = torch.argsort(store[2].cpu())
+    order = torch.argsort(store[2])
     logit, aux = torch.empty(len(order)), torch.empty(len(order))
-    for index in order.split(512):
-        i = index.to(store[2].device)
-        a, b = model(*gpu_batch(store, i))
+    for index in order.split(256):
+        a, b = model(*gpu_batch(store, index))
         logit[index], aux[index] = a.float().cpu(), b.float().cpu()
     return logit.numpy(), aux.numpy()
 
@@ -129,13 +132,13 @@ def train_one(arm, seed, data, device):
         model.train()
         total = 0.0
         for index in torch.randperm(len(y)).split(BATCH):
-            index = index.to(device)
             opt.zero_grad(set_to_none=True)
             logit, aux = model(*gpu_batch(train_store, index))
-            loss = bce(logit, y[index])
-            sel = m[index]
+            i = index.to(device)
+            loss = bce(logit, y[i])
+            sel = m[i]
             if weight and sel.any():
-                loss = loss + weight * ((aux[sel] - z[index][sel]) ** 2).mean()
+                loss = loss + weight * ((aux[sel] - z[i][sel]) ** 2).mean()
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), CLIP)
             opt.step()
