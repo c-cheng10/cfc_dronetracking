@@ -57,7 +57,8 @@ def rows(args):
             out.append({"sequence": name, "multi_drone": len(tracks) > 1, "w0": int(w0),
                         "classes": sorted({g[1] for g in drones}),
                         "side": float(max(max(g[2][2] - g[2][0], g[2][3] - g[2][1]) for g in drones)) if drones else None,
-                        "boxed": box is not None, "on_any": on_any, "on_drone": on_drone,
+                        "boxed": box is not None, "box": None if box is None else [round(float(v), 1) for v in box],
+                        "on_any": on_any, "on_drone": on_drone,
                         "gru": None if score is None else float(score), "gru_threshold": pipe.threshold,
                         "fft": fft, "fft_hz": hz})
         print(f"{name}: {len(out)} windows so far", flush=True)

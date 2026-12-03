@@ -294,6 +294,44 @@ On our clips (box FFT on the CNN's boxes):
 
 At FRED's threshold (15.9) the box FFT doesn't fire on our far drone. On our own data the far drone (5–11) sits just above indoor noise (at most 4.4), but FRED's background boxes pass 5.2 in 10% of windows, so a threshold near 5 is only usable if our outdoor background boxes score like the still room. That needs drone-free outdoor recordings from our camera, which we don't have. The live demo logs `box_fft`, `box_fft_hz` and `box_fft_alarm` every window; `--blade alarm` uses the box threshold fitted for the `--detector` in use and refuses one fitted on another CNN's boxes.
 
+### Sequential test in place of the 3-of-4 vote
+
+`src/sequential.py`: each window adds evidence, log P(window | drone) / P(window | background), learned as 20-bin histograms of the GRU score and the box FFT score (plus one term for "no box"), each clipped to ±4. The evidence goes into a running total per track, floored at 0. A box joins the track whose last box it overlaps or whose centre is within one box side; the window alarms when its track's total passes h. Fitted on converted FRED single-drone training rows, with h set to match the vote's training false-alarm rate, so validation compares recall at an equal false-alarm rate.
+
+A first version kept one total for the whole view and was worse than the vote at any h: once a drone had raised the total, every window whose box strayed off the drone alarmed too.
+
+Validation, single-drone recordings, share of drone windows confirmed with the box on the drone:
+
+| | Live models: vote | Live: sequential | Thinned models: vote | Thinned: sequential |
+|---|---|---|---|---|
+| False alarms/min | 4.3 | 4.1 | 5.4 | 5.1 |
+| All sizes | 0.693 | 0.541 | 0.679 | 0.619 |
+| under 10 px (47 windows) | 0.723 | 0.872 | 0.745 | 0.872 |
+| 10–20 px | 0.795 | 0.801 | 0.789 | 0.834 |
+| 20–32 px | 0.795 | 0.645 | 0.781 | 0.705 |
+| 32–64 px | 0.761 | 0.493 | 0.754 | 0.658 |
+| 64 px and up | 0.356 | 0.163 | 0.347 | 0.245 |
+
+At equal false alarms the sequential test confirms more of the drones under 20 px and fewer of the large ones; overall the vote wins on FRED. It doesn't help our far clips: every far-drone window gives negative evidence (−1.0 to −2.7 with the live models, −1.3 to −2.7 thinned), because by FRED's histograms a GRU score near −6 with a box FFT near 6 is what background looks like. Evidence can't add up from negative terms. The histograms have to come from our camera's own drone and drone-free windows. The live demo takes `--confirm sequential` (default `vote`); it needs `--blade` on and refuses a fit made for another CNN or GRU.
+
+### Blade frequency as a second GRU output
+
+`src/train/freq_gru.py`: the thinned GRU fine-tune (same data, thinning, schedule and seeds as `thin-gru`, its control) with a second output, the blade-pass frequency. The labels come free from Phase 1's FFT of each window's box: drone windows with peak prominence 8 or more and a peak in 150–1000 Hz, 9.0% of training windows (34% of drone windows), median 324 Hz. Loss = BCE + 1 × smooth L1 on standardised log Hz. → `runs/silky-t1/freq-gru` (`seed_N.pt` loads in the live demo unchanged).
+
+Validation, against `thin-gru`, paired by seed:
+
+| | thin-gru | freq-gru | Difference |
+|---|---|---|---|
+| AUC, as recorded | 0.982 | 0.982 | +0.000 ± 0.003 (2/5 higher) |
+| AUC, thinned to 15% | 0.930 | 0.929 | −0.002 ± 0.006 (2/5) |
+| Recall, thinned to 15% | 0.507 | 0.479 | −0.028 ± 0.009 (0/5) |
+| False alarms/min, as recorded | 10.0 | 8.9 | −1.1 ± 0.6 (5/5 fewer) |
+| False alarms/min, thinned | 1.9 | 1.5 | −0.3 ± 0.3 (4/5 fewer) |
+
+Frequency error on labelled validation windows: median 6.8% as recorded (65% within 10%), 12.1% thinned to 15% (43% within 10%).
+
+The second output doesn't make the GRU a better detector: AUC is unchanged, and it trades 2.8 points of thinned recall for fewer false alarms. It does learn the rotor rhythm. On our far clip, seed 0 predicts 308–336 Hz for the drone (the FFT of the same box: 280–368 Hz; our drone's blade-pass range: 278–336), while its drone output still scores −6 to −11. So the GRU's hidden state carries the right frequency for our far drone, and its drone/background readout ignores it. On the close clip it predicts 432–478 Hz against the FFT's 292–322, about 50% high, at a density it didn't train on. A frequency that agrees between the GRU and the FFT could be its own piece of evidence for the sequential test; that isn't built.
+
 ### Training data on converted FRED
 
 `src/data/silky_training.py` points the shared loaders at a converted root without changing them: 426×240 sensor, Phase 1's pixel settings divided by 3, CSVs in `experiments/csv_silky/t1/`, caches in `runs/silky-cache/t1/`, CNN frames at native resolution padded to 428 wide for the model's stride of 4. `python -m src.data.silky_training build --converted data/FRED_silky/t1` builds the GRU windows and CNN frames for Phase 3 training and validation; `detector` and `packets` run `src/train/event_detector.py` and `src/train/packets.py` on them unchanged. Built December 1 at threshold 1: training 40,314 GRU windows (10,629 drone) and 10,537 CNN frames with 13,052 boxes; validation 21,114 windows (5,370 drone) and 6,860 frames with 6,925 boxes. The window counts equal the FRED CSVs' exactly, as they should, since the same drones are annotated at the same times. Fine-tuning from the current weights isn't written yet: the existing fine-tune (`src/finder_fusion.py train --arm finetune`) trains on out-of-fold CNN boxes, not on these windows.

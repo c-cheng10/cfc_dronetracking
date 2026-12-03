@@ -38,6 +38,7 @@ from src import finder_cnn
 from src import phase1_find as finder
 from src.bench_latency import GRU, gru_score
 from src.blade_detector import BladeDetector
+from src.sequential import Sequential
 from src.camera import device_events, open_camera, parse_biases, read_biases
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
@@ -52,6 +53,8 @@ DETECTOR = Path("runs/fred-detector-phase3")
 BLADE_FIT = Path("runs/blade/t1.json")                                  # src/blade_detector.py fit: whole-frame threshold
 BLADE_BOX_FITS = {DETECTOR: Path("runs/blade/box_t1_live.json"),        # src/blade_box.py fit: box threshold, per CNN
                   Path("runs/silky-t1/thin-detector"): Path("runs/blade/box_t1_thin.json")}
+SEQUENTIAL_FITS = {DETECTOR: Path("runs/sequential/live.json"),         # src/sequential.py fit, per CNN
+                   Path("runs/silky-t1/thin-detector"): Path("runs/sequential/thin.json")}
 BLADE = (255, 200, 0)                                                   # BGR: the blade detector's cell, light blue
 CHUNK_US = 5_000                      # replay granularity
 CALIB_S = 10                          # --finder phase1: hot-pixel calibration at startup (the scene should be empty)
@@ -384,6 +387,10 @@ def main():
     ap.add_argument("--blade-fit", type=Path, default=BLADE_FIT, help="whole-frame threshold (src.blade_detector fit)")
     ap.add_argument("--blade-box-fit", type=Path,
                     help="box threshold (src.blade_box fit) for this --detector; default: the one fitted for it")
+    ap.add_argument("--confirm", choices=("vote", "sequential"), default="vote",
+                    help="vote = 3 of the last 4 windows alarmed; sequential = per-track evidence total (src/sequential.py), "
+                         "GRU score and box FFT, alarm when it crosses the fitted line")
+    ap.add_argument("--sequential-fit", type=Path, help="src.sequential fit for this --detector; default: the one for it")
     ap.add_argument("--bias", action="append", metavar="NAME=VALUE",
                     help="live: set a camera bias before streaming, repeatable (e.g. --bias bias_diff_on=360)")
     ap.add_argument("--iris", help="live: the lens's f-number as set on the ring, e.g. 2.8 (recorded in <stamp>.json)")
@@ -436,6 +443,18 @@ def main():
         box_threshold = box_fit.get("threshold")
         if args.blade == "alarm" and box_threshold is None:
             ap.error(f"--blade alarm needs a box threshold for {args.detector}: run python -m src.blade_box fit")
+    sequential = None
+    if args.confirm == "sequential":
+        if args.blade == "off":
+            ap.error("--confirm sequential uses the box FFT: drop --blade off")
+        seq_path = args.sequential_fit or SEQUENTIAL_FITS.get(Path(args.detector))
+        if seq_path is None or not seq_path.is_file():
+            ap.error(f"no sequential fit for {args.detector}: run python -m src.sequential fit")
+        seq_fit = json.loads(seq_path.read_text())
+        if Path(seq_fit["detector"] if seq_fit["detector"] != "None" else DETECTOR) != Path(args.detector) or \
+                Path(seq_fit["gru"] if seq_fit["gru"] != "None" else GRU) != Path(args.gru):
+            ap.error(f"{seq_path} was fitted for {seq_fit['detector']} and {seq_fit['gru']}, not {args.detector} and {args.gru}")
+        sequential = Sequential.from_fit(seq_fit)
     if args.tracker == "auto":
         args.tracker = "fast" if args.finder == "phase1" else "handoff"
     tracker = Tracker(args.tracker)
@@ -449,7 +468,7 @@ def main():
     log = csv.writer(log_file)
     log.writerow(["wall_s", "window_start_us", "x1", "y1", "x2", "y2", "n_events", "score", "alarm", "voted", "track_id",
                   "coasting", "ms", "lag_ms", "skipped", "blade_score", "blade_hz", "blade_x1", "blade_y1", "blade_alarm",
-                  "gru_alarm", "box_fft", "box_fft_hz", "box_fft_alarm"])
+                  "gru_alarm", "box_fft", "box_fft_hz", "box_fft_alarm", "evidence", "track_total"])
     print(f"{mode} | finder {args.finder} | tracker {args.tracker} | {width}x{height} | GRU threshold {pipe.threshold:.3f} | "
           f"{pipe.device} | denoise {args.denoise}" + (" | real time, stale windows skipped" if threaded else " | every window"))
 
@@ -528,7 +547,12 @@ def main():
                     f_alarm = box_threshold is not None and f_score > box_threshold
             alarm = gru_alarm or (args.blade == "alarm" and f_alarm)
             fired.append(alarm)
-            voted = alarm and sum(fired) >= 3
+            ev_e = ev_s = None
+            if sequential is not None:                                  # per-track evidence total replaces the vote
+                ev_e, ev_s, voted = sequential.update(box, score, f_score)    # 0.0 under 100 events, as fitted
+                alarm = voted
+            else:
+                voted = alarm and sum(fired) >= 3
             track = tracker.alarm(next_win, box, score if gru_alarm else None) if voted else None
             done = time.perf_counter()
             ms.append((done - s0) * 1e3)                                # real time: how long after the window ended
@@ -541,7 +565,8 @@ def main():
                           track.id if track else "", int(track.coasting) if track else "", f"{ms[-1]:.1f}", f"{lags[-1]:.1f}", skip,
                           "" if b_score is None else f"{b_score:.2f}", "" if b_hz is None else f"{b_hz:.0f}",
                           *(b_box[:2] if b_box is not None else ["", ""]), int(b_alarm), int(gru_alarm),
-                          "" if f_score is None else f"{f_score:.2f}", "" if f_hz is None else f"{f_hz:.0f}", int(f_alarm)])
+                          "" if f_score is None else f"{f_score:.2f}", "" if f_hz is None else f"{f_hz:.0f}", int(f_alarm),
+                          "" if ev_e is None else f"{ev_e:.2f}", "" if ev_s is None else f"{ev_s:.2f}"])
             skip = 0
             next_win += finder.HOP_US
         due = (time.perf_counter() - last_draw >= 1 / 30) if threaded else (now - last_draw_t >= 33_333)
