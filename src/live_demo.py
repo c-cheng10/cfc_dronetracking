@@ -110,6 +110,47 @@ def metavision_source(path, device=None, raw=None):
             yield (ev["x"].astype(np.int32), ev["y"].astype(np.int32), t, ev["p"].astype(np.float32))
 
 
+def record_only(source, width, height, seconds, display, stamp):
+    """Read the camera and keep its .raw recording going (the HAL writes it as events are read), with an event view for
+    aiming and no models: for battery power in the field. Replay the .raw later for every model output."""
+    import signal as _signal
+    if display:
+        import cv2
+    stop = []
+    _signal.signal(_signal.SIGINT, lambda *_: stop.append(1))
+    events, t_first, t_last, last_draw = 0, None, None, 0.0
+    recent = deque()
+    print(f"RECORD ONLY {stamp}: no models; Ctrl-C (or q / Esc in the view) stops")
+    for x, y, t, p in source:
+        if stop:
+            break
+        if not len(t):
+            continue
+        events += len(t)
+        t_first = t[0] if t_first is None else t_first
+        t_last = int(t[-1])
+        if seconds is not None and (t_last - t_first) / 1e6 >= seconds:
+            break
+        if display:
+            recent.append((x, y, t, p))
+            while recent and recent[0][2][-1] < t_last - 33_333:
+                recent.popleft()
+            if time.perf_counter() - last_draw >= 1 / 30:
+                last_draw = time.perf_counter()
+                xs, ys, ps = (np.concatenate([c[k] for c in recent]) for k in (0, 1, 3))
+                img = event_image(xs, ys, ps, width, height)
+                k = SHOW_W / width
+                img = cv2.resize(img, (SHOW_W, int(height * k)), interpolation=cv2.INTER_NEAREST)
+                cv2.putText(img, f"RECORD ONLY {stamp} | {(t_last - t_first) / 1e6:6.1f} s | {events / 1e6:.1f} M events",
+                            (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+                cv2.imshow("cfc recorder", img)
+                if cv2.waitKey(1) & 0xFF in (27, ord("q")):
+                    break
+    secs = 0 if t_first is None else (t_last - t_first) / 1e6
+    print(f"recorded {secs:.1f} s, {events / 1e6:.1f} M events to {OUT / f'{stamp}.raw'}")
+    print(f"replay with every model: python -m src.live_demo --source {OUT / f'{stamp}.raw'} --finder cnn --blade log")
+
+
 def sensor_size(args, fred):
     if fred:
         return finder.WIDTH, finder.HEIGHT
@@ -396,6 +437,9 @@ def main():
     ap.add_argument("--blade-fit", type=Path, default=BLADE_FIT, help="whole-frame threshold (src.blade_detector fit)")
     ap.add_argument("--blade-box-fit", type=Path,
                     help="box threshold (src.blade_box fit) for this --detector; default: the one fitted for it")
+    ap.add_argument("--record-only", action="store_true",
+                    help="live: record the .raw and the settings .json with an event view, no models, no .csv or .mp4 "
+                         "(battery); replay the .raw afterwards for the models")
     ap.add_argument("--confirm", choices=("vote", "sequential"), default="vote",
                     help="vote = 3 of the last 4 windows alarmed; sequential = per-track running total of clip(GRU score - "
                          "threshold, +-4) (E18, src/sequential.py), alarm when it crosses the fitted line")
@@ -425,7 +469,8 @@ def main():
         camera, width, height = open_camera(biases)
         settings = {"stamp": stamp, "biases": read_biases(camera), "biases_set": biases, "iris": args.iris,
                     "focus": args.focus, "finder": args.finder, "gru": str(args.gru), "detector": str(args.detector),
-                    "denoise": args.denoise, "cnn_upscale": args.cnn_upscale, "blade": args.blade}
+                    "denoise": args.denoise, "cnn_upscale": args.cnn_upscale, "blade": args.blade,
+                    "record_only": args.record_only}
         (OUT / f"{stamp}.json").write_text(json.dumps(settings, indent=2) + "\n")   # the camera's settings for this run
         print(f"camera settings in {OUT / f'{stamp}.json'}: biases {settings['biases']}, iris {args.iris}, focus {args.focus}"
               + ("" if args.iris and args.focus else "  (pass --iris and --focus so they are recorded)"))
@@ -435,6 +480,11 @@ def main():
         source = fred_source(args.source) if fred else metavision_source(args.source)
         if speed > 0:
             source = pace(source, speed)
+    if args.record_only:
+        if not live:
+            ap.error("--record-only needs --source live")
+        warm_up()                                                       # event_image is compiled
+        return record_only(source, width, height, args.seconds, not args.no_display, stamp)
     warm_up()                                                           # compile the kernels before the camera starts
     mode = f"REPLAY: {args.source} (FRED)" if fred else ("LIVE" if live else f"REPLAY: {Path(args.source).name}")
     pipe = Pipeline(args.finder, width, height, fred, args.cnn_upscale, args.cell_px, args.gru, args.detector,

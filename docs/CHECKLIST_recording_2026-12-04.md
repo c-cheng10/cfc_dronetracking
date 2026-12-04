@@ -4,11 +4,16 @@ Downtown, after school: 2:35 to 4:00 PM ET (sunset 4:40). Goal: our camera's fir
 
 ## Tonight
 
-- [ ] Camera laptop: `git pull` on branch `max`, then check the live demo starts with the camera plugged in, indoors, for 10 s:
+- [ ] Camera laptop: `git pull` on branch `optimisation`, then check the live demo starts with the camera plugged in, indoors, for 10 s:
   ```
-  python -m src.live_demo --source live --finder cnn --blade log --iris 2 --focus inf --seconds 10
+  python -m src.live_demo --source live --record-only --iris 2 --focus inf --seconds 10
   ```
-  It should print `camera settings in runs/live/<stamp>.json` and write `<stamp>.raw`, `.csv`, `.mp4` and `.json`.
+  It should print `camera settings in runs/live/<stamp>.json`, show the event view, and write `<stamp>.raw` and `.json`. Then replay that `.raw` once to check the models read it:
+  ```
+  python -m src.live_demo --source runs/live/<stamp>.raw --finder cnn --blade log --no-display --no-video
+  ```
+  `--record-only` hasn't run on the real camera yet. If it fails, record with the full command (drop `--record-only`, add `--finder cnn --blade log`) and plug the laptop in if you can.
+- [ ] A phone on its own small tripod or clamp right beside the event camera, filming each run as a reference for checking by eye. Start each run with a phone-flashlight blink that both cameras see, to sync them.
 - [ ] Free disk: at least 20 GB. Busy outdoor runs reach about 1 GB per 15 minutes of `.raw`.
 - [ ] Charge: laptop, every drone battery, phone, controller.
 - [ ] Check NAV Drone for the site: controlled airspace or a heliport nearby means no flight. The Mini 4K is under 250 g, which removes registration but not the airspace rules.
@@ -25,10 +30,10 @@ Downtown, after school: 2:35 to 4:00 PM ET (sunset 4:40). Goal: our camera's fir
 
 ## Runs
 
-One command per run, stopped with Ctrl-C, so each run has its own stamp. Change `--iris` and `--focus` if you changed them:
+One command per run, stopped with Ctrl-C (or q / Esc in the view), so each run has its own stamp. Record only: on battery the laptop shouldn't run the models; every model output comes from replaying the `.raw` at home. Change `--iris` and `--focus` if you changed them:
 
 ```
-python -m src.live_demo --source live --finder cnn --blade log --iris 2 --focus inf
+python -m src.live_demo --source live --record-only --iris 2 --focus inf
 ```
 
 | # | Start | Length | What | Why |
@@ -43,7 +48,7 @@ If the battery runs low, land and swap; start a new run for what's left. If time
 
 Optional, only if everything else is done: a 2-minute hover at 10 m with more sensitive biases, then the same hover again with defaults, to compare events per drone:
 ```
-python -m src.live_demo --source live --finder cnn --blade log --iris 2 --focus inf --bias bias_diff_on=360 --bias bias_diff_off=240
+python -m src.live_demo --source live --record-only --iris 2 --focus inf --bias bias_diff_on=360 --bias bias_diff_off=240
 ```
 The `--bias` flag hasn't been run on the real camera yet. If it errors, skip it.
 
@@ -57,6 +62,7 @@ Write the clock time of each change within a run (for example "3:17:30 at 10 m")
 
 ## After
 
-- [ ] Copy `runs/live/<stamp>.{raw,mp4,csv,json}` for every run to an external drive.
-- [ ] Commit the `.csv` and `.json` files and this log; the `.raw` and `.mp4` files stay out of git.
+- [ ] Copy `runs/live/<stamp>.{raw,json}` for every run to an external drive.
+- [ ] Plugged in, replay each run for the model outputs (`.csv`, `.mp4`): `python -m src.live_demo --source runs/live/<stamp>.raw --finder cnn --blade log`.
+- [ ] Commit the `.csv` and `.json` files and the log; the `.raw` and `.mp4` files stay out of git.
 - [ ] Hand the stamps and the log over for labelling (blade-frequency peaks plus a check by eye on the `.mp4`).
