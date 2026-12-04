@@ -127,6 +127,8 @@ At about 10 m (151823), Max had the drone in frame for about 90% of the run, and
 
 The slowest window, 1.65 s at 182 s of 143621 (a 185×49 px box holding 145,859 events), takes 43 ms when replayed offline, with the same box and score. So something else held up the main loop live; I haven't found what. A typical alarm window takes 24.5 ms: the GRU 16.8 ms on the CPU, the CNN 5.3 ms on the GPU, building packets 2.1 ms. The detector runs at 4 Hz by design (one window every 0.25 s), not because of its speed.
 
+Since December 3 the GRU runs on the GPU beside the CNN (`--gru-device cpu` puts it back). Replaying 144042 and 151823 every window both ways: the boxes are identical, GRU scores differ by at most 0.013 (mean 0.002) on a scale of about −11 to +15, and no alarm or vote changes in 1,105 windows; the closest score to the threshold was 0.034 away. A window the GRU scores takes 6.3 ms instead of 14.4 ms (144042) and 13.7 instead of 20.7 (151823).
+
 ## Converting training data to our camera
 
 FRED was recorded through an 8 mm lens like ours, on 4.86 µm pixels against our 15 µm, and the CNN trained on it halved (1.22 mrad per pixel; ours is 1.875). So its drones look 1.54× bigger than ours at the same distance. `docs/HANDOFF_silkyev_dataset_2026-12-01.md` converts FRED (and other datasets) to our camera's scale with 3× integrate-and-fire downsampling, tests the current models on it, and sets up retraining. Our camera's specs, statistics measured on these recordings, and short raw clips are in `experiments/silkyev/`.

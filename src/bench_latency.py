@@ -26,18 +26,23 @@ from src.finder_fusion import fred_stats
 from src.models.packet_models import PACKET_ARMS
 from src.tracker import STEP_US, Tracker
 from src.train.event_detector import predict as detect
-from src.train.packets import predict, tensors
+from src.train.packets import batch, predict, tensors
 
 GRU = Path("runs/phase3-2026-11-24/lr0.01/time_gru")
 WARMUP = 20
 
 
-def gru_score(model, stats, t, p, x, y, box, w0):
+def gru_score(model, stats, t, p, x, y, box, w0, device="cpu"):
+    """The GRU's score for the events in box. device: where model lives; "cpu" is the validated path (predict)."""
     inside = (x >= box[0]) & (x < box[2]) & (y >= box[1]) & (y < box[3])
     tt = (t[inside] - w0) / 1000.0
     pk = packets_from_events(tt, p[inside], ((x[inside] - box[0]) / max(box[2] - box[0], 1)).astype(np.float32),
                              ((y[inside] - box[1]) / max(box[3] - box[1], 1)).astype(np.float32))
-    return predict(model, tensors([pk], np.log1p(np.array([inside.sum()], np.float32)), "time", False, stats))[0]
+    store = tensors([pk], np.log1p(np.array([inside.sum()], np.float32)), "time", False, stats)
+    if device == "cpu":
+        return predict(model, store)[0]
+    with torch.no_grad():                                           # one window: predict's batching without its CPU output
+        return float(model(*(v.to(device) for v in batch(store, torch.zeros(1, dtype=torch.long))))[0])
 
 
 def main():
