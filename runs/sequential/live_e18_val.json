@@ -1,0 +1,224 @@
+{
+  "fit": "runs/sequential/live_e18.json",
+  "method": "e18",
+  "h": 2.65,
+  "all": {
+    "vote": {
+      "confirmed_on_drone": 0.6824,
+      "false_alarms_per_min": 4.208
+    },
+    "sequential": {
+      "confirmed_on_drone": 0.7454,
+      "false_alarms_per_min": 4.861
+    },
+    "sequential_curve": {
+      "0.0": {
+        "confirmed_on_drone": 0.9151,
+        "false_alarms_per_min": 52.817
+      },
+      "0.5": {
+        "confirmed_on_drone": 0.8088,
+        "false_alarms_per_min": 9.178
+      },
+      "1.0": {
+        "confirmed_on_drone": 0.7925,
+        "false_alarms_per_min": 7.727
+      },
+      "1.5": {
+        "confirmed_on_drone": 0.7784,
+        "false_alarms_per_min": 6.638
+      },
+      "2.0": {
+        "confirmed_on_drone": 0.7619,
+        "false_alarms_per_min": 5.804
+      },
+      "2.5": {
+        "confirmed_on_drone": 0.7489,
+        "false_alarms_per_min": 5.079
+      },
+      "3.0": {
+        "confirmed_on_drone": 0.7332,
+        "false_alarms_per_min": 4.571
+      },
+      "3.5": {
+        "confirmed_on_drone": 0.7195,
+        "false_alarms_per_min": 4.099
+      },
+      "4.0": {
+        "confirmed_on_drone": 0.7067,
+        "false_alarms_per_min": 3.664
+      },
+      "4.5": {
+        "confirmed_on_drone": 0.6155,
+        "false_alarms_per_min": 2.83
+      },
+      "5.0": {
+        "confirmed_on_drone": 0.6096,
+        "false_alarms_per_min": 2.721
+      },
+      "5.5": {
+        "confirmed_on_drone": 0.6046,
+        "false_alarms_per_min": 2.539
+      },
+      "6.0": {
+        "confirmed_on_drone": 0.5981,
+        "false_alarms_per_min": 2.467
+      },
+      "6.5": {
+        "confirmed_on_drone": 0.5913,
+        "false_alarms_per_min": 2.285
+      },
+      "7.0": {
+        "confirmed_on_drone": 0.5837,
+        "false_alarms_per_min": 2.177
+      },
+      "7.5": {
+        "confirmed_on_drone": 0.5764,
+        "false_alarms_per_min": 2.177
+      },
+      "8.0": {
+        "confirmed_on_drone": 0.5705,
+        "false_alarms_per_min": 2.177
+      },
+      "8.5": {
+        "confirmed_on_drone": 0.5375,
+        "false_alarms_per_min": 1.995
+      },
+      "9.0": {
+        "confirmed_on_drone": 0.5323,
+        "false_alarms_per_min": 1.995
+      },
+      "9.5": {
+        "confirmed_on_drone": 0.5281,
+        "false_alarms_per_min": 1.995
+      },
+      "10.0": {
+        "confirmed_on_drone": 0.5255,
+        "false_alarms_per_min": 1.995
+      }
+    }
+  },
+  "single_drone_recordings": {
+    "vote": {
+      "confirmed_on_drone": 0.6932,
+      "false_alarms_per_min": 4.323
+    },
+    "sequential": {
+      "confirmed_on_drone": 0.7556,
+      "false_alarms_per_min": 5.024
+    },
+    "sequential_curve": {
+      "0.0": {
+        "confirmed_on_drone": 0.9152,
+        "false_alarms_per_min": 52.922
+      },
+      "0.5": {
+        "confirmed_on_drone": 0.816,
+        "false_alarms_per_min": 9.424
+      },
+      "1.0": {
+        "confirmed_on_drone": 0.7996,
+        "false_alarms_per_min": 7.944
+      },
+      "1.5": {
+        "confirmed_on_drone": 0.7859,
+        "false_alarms_per_min": 6.854
+      },
+      "2.0": {
+        "confirmed_on_drone": 0.7706,
+        "false_alarms_per_min": 5.997
+      },
+      "2.5": {
+        "confirmed_on_drone": 0.759,
+        "false_alarms_per_min": 5.257
+      },
+      "3.0": {
+        "confirmed_on_drone": 0.7451,
+        "false_alarms_per_min": 4.712
+      },
+      "3.5": {
+        "confirmed_on_drone": 0.7324,
+        "false_alarms_per_min": 4.206
+      },
+      "4.0": {
+        "confirmed_on_drone": 0.7209,
+        "false_alarms_per_min": 3.738
+      },
+      "4.5": {
+        "confirmed_on_drone": 0.6304,
+        "false_alarms_per_min": 2.921
+      },
+      "5.0": {
+        "confirmed_on_drone": 0.6251,
+        "false_alarms_per_min": 2.804
+      },
+      "5.5": {
+        "confirmed_on_drone": 0.6203,
+        "false_alarms_per_min": 2.609
+      },
+      "6.0": {
+        "confirmed_on_drone": 0.6144,
+        "false_alarms_per_min": 2.531
+      },
+      "6.5": {
+        "confirmed_on_drone": 0.6082,
+        "false_alarms_per_min": 2.414
+      },
+      "7.0": {
+        "confirmed_on_drone": 0.6015,
+        "false_alarms_per_min": 2.298
+      },
+      "7.5": {
+        "confirmed_on_drone": 0.595,
+        "false_alarms_per_min": 2.298
+      },
+      "8.0": {
+        "confirmed_on_drone": 0.5902,
+        "false_alarms_per_min": 2.298
+      },
+      "8.5": {
+        "confirmed_on_drone": 0.5583,
+        "false_alarms_per_min": 2.103
+      },
+      "9.0": {
+        "confirmed_on_drone": 0.5536,
+        "false_alarms_per_min": 2.103
+      },
+      "9.5": {
+        "confirmed_on_drone": 0.5498,
+        "false_alarms_per_min": 2.103
+      },
+      "10.0": {
+        "confirmed_on_drone": 0.5474,
+        "false_alarms_per_min": 2.103
+      }
+    }
+  },
+  "by_side": {
+    "0-10": {
+      "drone_windows": 47,
+      "vote": 0.7234,
+      "sequential": 0.8511
+    },
+    "10-20": {
+      "drone_windows": 910,
+      "vote": 0.7945,
+      "sequential": 0.8934
+    },
+    "20-32": {
+      "drone_windows": 1271,
+      "vote": 0.7946,
+      "sequential": 0.8914
+    },
+    "32-64": {
+      "drone_windows": 1947,
+      "vote": 0.7607,
+      "sequential": 0.8084
+    },
+    "64-10000": {
+      "drone_windows": 1222,
+      "vote": 0.356,
+      "sequential": 0.3789
+    }
+  }
+}

@@ -314,6 +314,40 @@ Validation, single-drone recordings, share of drone windows confirmed with the b
 
 At equal false alarms the sequential test confirms more of the drones under 20 px and fewer of the large ones; overall the vote wins on FRED. It doesn't help our far clips: every far-drone window gives negative evidence (−1.0 to −2.7 with the live models, −1.3 to −2.7 thinned), because by FRED's histograms a GRU score near −6 with a box FFT near 6 is what background looks like. Evidence can't add up from negative terms. The histograms have to come from our camera's own drone and drone-free windows. The live demo takes `--confirm sequential` (default `vote`); it needs `--blade` on and refuses a fit made for another CNN or GRU.
 
+#### Rebuilt along E18's lines, December 3
+
+Chris tested the same idea overnight as E18 (`docs/RESULTS_overnight_2026-12-03.md`, on unconverted FRED) and found two flaws in the histogram version (`docs/NOTE_to_max_sequential_2026-12-03.md`): the tables compress the GRU, so h has to be 24.5 and a drone needs about 14 windows; and a track that didn't get the window's box took the "no box" term, so one stray box set the drone's track back. `src/sequential.py --method e18` now follows E18:
+- evidence = clip(GRU score − θ, ±4);
+- a box joins the nearest track within 21.3 px × lag (Chris's 64 full-resolution FRED pixels at our angular scale), and only that track changes;
+- a track ends after 2 windows without a box, with no penalty.
+
+`e18+fft` adds the box FFT's histogram term. h is matched on training to the vote's false-alarm rate, as before (`runs/sequential/{live,thin}_e18*.json`).
+
+Validation, single-drone recordings:
+
+| | Live: vote | Live: e18 | Live: e18+fft | Thinned: vote | Thinned: e18 | Thinned: e18+fft |
+|---|---|---|---|---|---|---|
+| h | | 2.65 | 2.20 | | 3.75 | 3.30 |
+| Confirmed on drone | 0.693 | **0.756** | 0.756 | 0.679 | **0.730** | 0.712 |
+| False alarms/min | 4.3 | 5.0 | 5.2 | 5.4 | 5.9 | 5.7 |
+| under 10 px | 0.723 | 0.851 | 0.851 | 0.745 | 0.872 | 0.872 |
+| 10–20 px | 0.795 | 0.893 | 0.889 | 0.789 | 0.893 | 0.878 |
+| 20–32 px | 0.795 | 0.891 | 0.880 | 0.781 | 0.870 | 0.843 |
+| 32–64 px | 0.761 | 0.808 | 0.810 | 0.754 | 0.792 | 0.767 |
+| 64 px and up | 0.356 | 0.379 | 0.386 | 0.347 | 0.330 | 0.322 |
+
+- **E18 beats the vote at every size but the largest:** +6.3 points with the live models and +5.1 with the thinned ones. That is about Chris's +4.9 on unconverted FRED.
+- **False alarms rise a little on validation:** h was matched on training. At the lowest h whose validation rate is at or under the vote's (live models, h = 3.5), E18 still confirms 0.732 against 0.693, at 4.2 false alarms per minute. For the thinned models the h grid (0.5 steps) jumps from above the vote's rate to 3.7 per minute, so that check is inconclusive there.
+- **The box FFT adds nothing on top:** equal or lower recall, about as many false alarms.
+
+On our clips (live models, E18):
+- still room: no alarm in 38 windows.
+- mid-range: alarms in 3 of 6 windows (the vote: 3).
+- close drone: 4 of 6. The vote alarms in all 6; E18 restarts the track twice when the box centre jumps more than 21 px between windows.
+- far drone: no alarm. Every boxed window adds −3.5 to −4, because the GRU scores it far below θ.
+
+E18 is a better alarm rule on FRED, and it doesn't fix our far drone: that still needs the GRU to score it positively. `src.live_demo --confirm sequential` now uses the E18 fit for the CNN in use; the default stays `vote`.
+
 ### Blade frequency as a second GRU output
 
 `src/train/freq_gru.py`: the thinned GRU fine-tune (same data, thinning, schedule and seeds as `thin-gru`, its control) with a second output, the blade-pass frequency. The labels come free from Phase 1's FFT of each window's box: drone windows with peak prominence 8 or more and a peak in 150–1000 Hz, 9.0% of training windows (34% of drone windows), median 324 Hz. Loss = BCE + 1 × smooth L1 on standardised log Hz. → `runs/silky-t1/freq-gru` (`seed_N.pt` loads in the live demo unchanged).

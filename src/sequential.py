@@ -23,6 +23,18 @@ a track. That track's total becomes S = max(0, S + e) (the floor keeps a long qu
 appears later); every other track takes the "no box" term and is dropped at 0. The window alarms when its box's track
 has S > h.
 
+That "histogram" version lost to the vote (docs/NOTE_to_max_sequential_2026-12-03.md, Chris): the tables compress the
+GRU (a confident window adds about +2.4), so h has to be about 24.5 and a drone needs about 14 windows to alarm; and a
+track that didn't get the window's box took the "no box" term, so one stray box set the drone's track back.
+The E18 versions (Chris, src/alarm_sequential.py) fix both:
+- e18: evidence e = clip(GRU score - theta, -4, 4), theta the GRU's own threshold, so a confident window adds the full
+  +4. A box joins the nearest track whose last box centre is within RADIUS_PX x lag, lag = windows since that track's
+  last box (1 or 2); otherwise it starts a track. Only that track changes: S = max(0, S + e). A track with no box for
+  2 windows ends. Nothing else is penalised. RADIUS_PX = 64 / 3 = 21.3 px: Chris's 64 full-resolution FRED pixels at
+  our camera's angular scale (1.875 mrad), which is also the converted data's.
+- e18+fft: the same, plus the box FFT's histogram term (clipped to +-4) from the histogram tables.
+For each method h is the smallest value on training whose false-alarm rate is at most the vote's there.
+
 Fitted on converted FRED single-drone training rows from src/blade_box.py (drone = the CNN's box is on a labelled
 drone; background = the box is on none, or no drone is labelled), and h is the smallest value whose false-alarm rate on
 those rows is at most the 3-of-4 vote's on the same rows, so validation compares recall at an equal false-alarm rate.
@@ -97,15 +109,60 @@ def same_track(a, b):
     return np.hypot((a[0] + a[2] - b[0] - b[2]) / 2, (a[1] + a[3] - b[1] - b[3]) / 2) <= side
 
 
+CUSUM_CLIP, RADIUS_PX, MAX_LAG = 4.0, 64.0 / 3, 2
+METHODS = ("histogram", "e18", "e18+fft")
+
+
+class E18:
+    """Chris's E18 alarm on one stream of windows. update() once per window, in order -> (e, S of the box's track, alarm)."""
+
+    def __init__(self, theta, h, fft_table=None):
+        self.theta, self.h, self.fft_table = theta, h, fft_table
+        self.tracks, self.win = [], 0                               # tracks: [last window, cx, cy, S]
+
+    def reset(self):
+        self.tracks, self.win = [], 0
+
+    def update(self, box, gru, fft):
+        self.win += 1
+        self.tracks = [t for t in self.tracks if self.win - t[0] <= MAX_LAG]
+        if box is None:
+            return 0.0, 0.0, False
+        e = float(np.clip(gru - self.theta, -CUSUM_CLIP, CUSUM_CLIP))
+        if self.fft_table is not None:
+            e += Evidence._look(self.fft_table, fft if fft is not None else 0.0)
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        best, best_d = None, None
+        for t in self.tracks:
+            lag = self.win - t[0]
+            d = float(np.hypot(cx - t[1], cy - t[2]))
+            if 1 <= lag and d <= RADIUS_PX * lag and (best_d is None or d < best_d):
+                best, best_d = t, d
+        if best is None:
+            best = [self.win, cx, cy, 0.0]
+            self.tracks.append(best)
+        best[3] = max(0.0, best[3] + e)
+        best[0], best[1], best[2] = self.win, cx, cy
+        return e, best[3], best[3] >= self.h
+
+
+def make_alarm(method, tables, h, theta):
+    if method == "histogram":
+        return Sequential(Evidence(tables), h)
+    return E18(theta, h, tables["fft"] if method == "e18+fft" else None)
+
+
+def alarm_from_fit(fit, theta):
+    """The live demo's alarm from a fit file (theta: the running GRU's threshold)."""
+    return make_alarm(fit.get("method", "histogram"), fit["tables"], fit["h"], theta)
+
+
 class Sequential:
     """Per-track totals. update() once per window, in order -> (evidence, the box's track total, alarm)."""
 
     def __init__(self, evidence, h):
         self.evidence, self.h, self.tracks = evidence, h, []        # tracks: [box, S]
 
-    @classmethod
-    def from_fit(cls, fit):
-        return cls(Evidence(fit["tables"]), fit["h"])
 
     def reset(self):
         self.tracks = []
@@ -129,9 +186,10 @@ class Sequential:
         return e, s, s > self.h
 
 
-def run(rows, evidence, h):
+def run(rows, method, tables, h):
     """Per row: (S of its box's track, alarmed), restarting at each recording."""
-    out, seq, last = [], Sequential(evidence, h), None
+    out, last = [], None
+    seq = make_alarm(method, tables, h, rows[0]["gru_threshold"] if rows else 0.0)
     for r in rows:
         if r["sequence"] != last:
             seq.reset()
@@ -169,10 +227,14 @@ def fit(args):
     rows = single(data["rows"])
     ev = Evidence.fit(rows)
     target = rates(rows, vote(rows))["false_alarms_per_min"]
-    hs = np.arange(0.0, 60.0, 0.25)
-    curve = [(h, rates(rows, [a for _, a in run(rows, ev, h)])) for h in hs]
-    h = next((h for h, r in curve if r["false_alarms_per_min"] <= target), hs[-1])
-    result = {"h": float(h), "vote_fa_per_min_train": target, "tables": ev.t, "gru": data["gru"],
+    hs = np.arange(0.0, 60.0, 0.25) if args.method == "histogram" else np.round(np.arange(0.0, 40.0001, 0.05), 2)
+    h = hs[-1]
+    for cand in hs:                                         # rates fall as h rises: stop at the first that matches
+        if rates(rows, [a for _, a in run(rows, args.method, ev.t, cand)])["false_alarms_per_min"] <= target:
+            h = cand
+            break
+    curve = [(h, rates(rows, [a for _, a in run(rows, args.method, ev.t, h)]))]
+    result = {"method": args.method, "h": float(h), "vote_fa_per_min_train": target, "tables": ev.t, "gru": data["gru"],
               "detector": data["detector"], "train_at_h": dict(curve)[h],
               "train_vote": rates(rows, vote(rows)), "recordings": sorted({r["sequence"] for r in rows})}
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -183,18 +245,16 @@ def fit(args):
 def score(args):
     data = json.loads(args.rows.read_text())
     f = json.loads(args.fit.read_text())
-    ev = Evidence(f["tables"])
+    method, tables = f.get("method", "histogram"), f["tables"]
     rows = data["rows"]
-    out = {"fit": str(args.fit), "h": f["h"]}
+    out = {"fit": str(args.fit), "method": method, "h": f["h"]}
     for name, rs in (("all", rows), ("single_drone_recordings", single(rows))):
-        seq = [a for _, a in run(rs, ev, f["h"])]
+        seq = [a for _, a in run(rs, method, tables, f["h"])]
         out[name] = {"vote": rates(rs, vote(rs)), "sequential": rates(rs, seq)}
-        curve = {}
-        for h in np.arange(0.0, 40.0, 1.0):                 # the whole trade-off, for the write-up only
-            curve[float(h)] = rates(rs, [a for _, a in run(rs, ev, h)])
-        out[name]["sequential_curve"] = curve
+        grid = np.arange(0.0, 40.0, 1.0) if method == "histogram" else np.arange(0.0, 10.01, 0.5)
+        out[name]["sequential_curve"] = {float(h): rates(rs, [a for _, a in run(rs, method, tables, h)]) for h in grid}
     sides = ((0, 10), (10, 20), (20, 32), (32, 64), (64, 10_000))
-    seq_all, vote_all = [a for _, a in run(rows, ev, f["h"])], vote(rows)
+    seq_all, vote_all = [a for _, a in run(rows, method, tables, f["h"])], vote(rows)
     out["by_side"] = {}
     for lo, hi in sides:
         idx = [i for i, r in enumerate(rows) if r["classes"] and lo <= r["side"] < hi]
@@ -216,7 +276,7 @@ def clips(args):
     gru = Path(f["gru"]) if f["gru"] != "None" else GRU
     det_dir = Path(f["detector"]) if f["detector"] != "None" else DETECTOR
     pipe, blade = Pipeline("cnn", 640, 480, False, 1, None, gru, det_dir), BladeDetector(640, 480)
-    seq = Sequential.from_fit(f)
+    seq = alarm_from_fit(f, pipe.threshold)
     for clip in sorted(Path("experiments/silkyev/clips").glob("*.npz")):
         d = np.load(clip)
         x, y, t, p = (d["x"].astype(np.int32), d["y"].astype(np.int32), d["t"].astype(np.int64), d["p"].astype(np.float32))
@@ -237,6 +297,7 @@ def main():
     ap.add_argument("--rows", type=Path)
     ap.add_argument("--fit", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--method", choices=METHODS, default="e18", help="fit: which alarm")
     args = ap.parse_args()
     if args.command == "fit" and (args.rows is None or args.out is None):
         ap.error("fit needs --rows and --out")

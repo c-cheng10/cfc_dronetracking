@@ -38,7 +38,7 @@ from src import finder_cnn
 from src import phase1_find as finder
 from src.bench_latency import GRU, gru_score
 from src.blade_detector import BladeDetector
-from src.sequential import Sequential
+from src.sequential import alarm_from_fit
 from src.camera import device_events, open_camera, parse_biases, read_biases
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
@@ -53,8 +53,8 @@ DETECTOR = Path("runs/fred-detector-phase3")
 BLADE_FIT = Path("runs/blade/t1.json")                                  # src/blade_detector.py fit: whole-frame threshold
 BLADE_BOX_FITS = {DETECTOR: Path("runs/blade/box_t1_live.json"),        # src/blade_box.py fit: box threshold, per CNN
                   Path("runs/silky-t1/thin-detector"): Path("runs/blade/box_t1_thin.json")}
-SEQUENTIAL_FITS = {DETECTOR: Path("runs/sequential/live.json"),         # src/sequential.py fit, per CNN
-                   Path("runs/silky-t1/thin-detector"): Path("runs/sequential/thin.json")}
+SEQUENTIAL_FITS = {DETECTOR: Path("runs/sequential/live_e18.json"),     # src/sequential.py fit (E18), per CNN
+                   Path("runs/silky-t1/thin-detector"): Path("runs/sequential/thin_e18.json")}
 BLADE = (255, 200, 0)                                                   # BGR: the blade detector's cell, light blue
 CHUNK_US = 5_000                      # replay granularity
 CALIB_S = 10                          # --finder phase1: hot-pixel calibration at startup (the scene should be empty)
@@ -388,8 +388,8 @@ def main():
     ap.add_argument("--blade-box-fit", type=Path,
                     help="box threshold (src.blade_box fit) for this --detector; default: the one fitted for it")
     ap.add_argument("--confirm", choices=("vote", "sequential"), default="vote",
-                    help="vote = 3 of the last 4 windows alarmed; sequential = per-track evidence total (src/sequential.py), "
-                         "GRU score and box FFT, alarm when it crosses the fitted line")
+                    help="vote = 3 of the last 4 windows alarmed; sequential = per-track running total of clip(GRU score - "
+                         "threshold, +-4) (E18, src/sequential.py), alarm when it crosses the fitted line")
     ap.add_argument("--sequential-fit", type=Path, help="src.sequential fit for this --detector; default: the one for it")
     ap.add_argument("--bias", action="append", metavar="NAME=VALUE",
                     help="live: set a camera bias before streaming, repeatable (e.g. --bias bias_diff_on=360)")
@@ -454,7 +454,7 @@ def main():
         if Path(seq_fit["detector"] if seq_fit["detector"] != "None" else DETECTOR) != Path(args.detector) or \
                 Path(seq_fit["gru"] if seq_fit["gru"] != "None" else GRU) != Path(args.gru):
             ap.error(f"{seq_path} was fitted for {seq_fit['detector']} and {seq_fit['gru']}, not {args.detector} and {args.gru}")
-        sequential = Sequential.from_fit(seq_fit)
+        sequential = alarm_from_fit(seq_fit, pipe.threshold)
     if args.tracker == "auto":
         args.tracker = "fast" if args.finder == "phase1" else "handoff"
     tracker = Tracker(args.tracker)
