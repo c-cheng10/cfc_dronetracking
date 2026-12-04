@@ -43,6 +43,7 @@ from src.sequential import alarm_from_fit
 from src.camera import device_events, open_camera, parse_biases, read_biases
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
+from src.event_buffer import EventBuffer
 from src.event_kernels import NoiseFilter, box_events, count_frame, event_image, warm_up
 from src.models.packet_models import PACKET_ARMS
 from src.tracker import FAST_STEP_US, STEP_US, Tracker, bearing
@@ -481,7 +482,7 @@ def main():
     print(f"{mode} | finder {args.finder} | tracker {args.tracker} | {width}x{height} | GRU threshold {pipe.threshold:.3f} | "
           f"{pipe.device} | denoise {args.denoise}" + (" | real time, stale windows skipped" if threaded else " | every window"))
 
-    chunks, fired, known = deque(), deque(maxlen=4), set()
+    events, fired, known = EventBuffer(), deque(maxlen=4), set()
     t0 = next_win = next_step = None
     offset = np.inf                                                     # min(arrival - event time): real time, for the lag
     calib, calibrating = [], not fred and args.finder == "phase1"       # only Phase 1's grid uses the hot-pixel mask
@@ -515,12 +516,11 @@ def main():
             calibrating, calib = False, []
             t0, next_win, next_step = now, now + finder.WIN_US, now + step_us
             continue
-        chunks.append((x, y, t, p, kept))
-        while chunks and int(chunks[0][2][-1]) < now - finder.WIN_US - finder.HOP_US - STEP_US:
-            chunks.popleft()                                            # a batch can end up to one hop past the window
+        events.append(x, y, t, p, kept)
+        events.trim(now - finder.WIN_US - finder.HOP_US - STEP_US)      # a batch can end up to one hop past the window
         if args.seconds and now - t0 > args.seconds * 1e6:
             break
-        recent = lambda since: [np.concatenate(v) for v in zip(*(c for c in chunks if int(c[2][-1]) >= since))]
+        recent = events.recent                                          # views of the chunks since a time, not copies
         if threaded and next_step + step_us <= now:                     # behind: one step on the newest events; the
             next_step += (now - next_step) // step_us * step_us         # filter predicts across the gap
         while next_step <= now:
