@@ -228,6 +228,41 @@ What this means:
 - **Retraining:** train both models with event thinning (keep a random 10–100% of each window's events), on top of the converted data, so they learn sparse drones. Converted data alone at threshold 1 won't do it. The existing `--drop-augment` drops whole packets after they're built, which doesn't make packets smaller.
 - **On the camera:** raise the yield. Iris and focus on December 1 weren't recorded, and a soft focus or small aperture cuts events from a small target. The biases are defaults; a lower contrast threshold (`bias_diff_on`/`bias_diff_off` closer to `bias_diff`) gives more events per drone and more noise, and our background is quiet enough to afford some.
 
+### Bursty thinning: timing isn't the rest of the gap, December 3
+
+`python -m src.bursty_thin` (training recordings only; results in `runs/eval-silky/bursty_thin.json`): 600 converted FRED training windows from 18 recordings with a 10–20 px drone and the live CNN's box on it, scored by the live GRU. Each keeps 15% of its box events, either at random or in bursts. In the bursty version, time alternates between on stretches (events kept) and silent off stretches. The burst lengths were chosen to match our far clip's gap statistics, before looking at any score: on 160 ms, off 90 ms.
+
+| | Per box pixel | Events per packet | Packet ON share spread | Gap CV | Longest gap | Busy 5 ms bins | GRU score | GRU fires |
+|---|---|---|---|---|---|---|---|---|
+| As recorded | 27.1 | 19 | 0.16 | 0.34 | 2.3 ms | 100% | +4.63 | 89% |
+| Random, 15% | 4.0 | 3 | 0.28 | 0.60 | 4.5 ms | 100% | −0.45 | 44% |
+| Bursty, 15% | 3.5 | 3 | 0.30 | 4.06 | 96 ms | 66% | −1.08 | 37% |
+| `far_boxed_151823` | 4.4 | 4 | 0.43 | 3.87 | 90 ms | 87% | −5.99 | 0% |
+
+With the yield and the gap pattern both matched, FRED drones score −1.1, not −6. Bursts cost 0.6 of score over random thinning, so timing is a small part of the remaining gap. The input that still differs is the packet ON share spread: 0.43 in our boxes against 0.30. A packet of 3–4 events with independent polarities at an ON share of 0.46 has a spread of about 0.25, so our packets are close to all-ON or all-OFF: our events come in runs of one polarity. That fits the earlier test on our clip, where redrawing the polarities at random was the one change that moved the score a lot (−6.0 to −2.25). Polarity runs are the next suspect.
+
+`python -m src.polarity_runs` (same 600 training windows; `runs/eval-silky/polarity_runs.json`): after thinning, each window's polarities in time order are replaced by alternating ON and OFF runs, keeping its ON share. The mean run length was chosen by matching the packet ON share spread to our clip's 0.43, before any score: L = 8 events (spread 0.42).
+
+| 15% of the events, kept | Packet ON share spread | GRU score | GRU fires |
+|---|---|---|---|
+| at random | 0.29 | −0.51 | 43% |
+| at random, polarity runs | 0.43 | −2.14 | 18% |
+| in bursts | 0.30 | −0.74 | 40% |
+| in bursts, polarity runs | 0.44 | −2.80 | 14% |
+| `far_boxed_151823` | 0.43 | −5.99 | 0% |
+
+(The bursty row reads −0.74 here and −1.08 in the table above: different random draws for the same setting, so read about ±0.3 as noise.)
+
+How much of the drop from FRED's +4.6 to our −6.0 each difference accounts for, matched one at a time on the inputs:
+- **events per pixel**, 15% of FRED's: about −5.1 (+4.6 → −0.5);
+- **polarity runs**: about −1.6 to −2.1;
+- **bursty timing**: about −0.2 to −0.6;
+- **left unexplained**: about −3.
+
+So yield is the main cause, polarity runs the second, and timing a minor third, with about −3 still unexplained. Our side rests on 5 windows from one flight, so the size of that remainder is uncertain. Why our sensor gives runs of one polarity isn't known. One guess: a high-contrast edge crossing a pixel fires several events of the same polarity in a row. FRED's IMX636 may do it less, or binning 3×3 pixels may mix it out.
+
+For training: thinning plus polarity runs plus bursts, as augmentation, makes FRED windows look like ours on every input measured here. Whether a GRU trained that way scores our far drone positively is the test, and it should be scored on our own footage, not on validation.
+
 ### Fine-tuning with thinned events, December 2
 
 Four fine-tunes on converted FRED (threshold 1), Phase 3 training recordings, seeds 0–4, all settings fixed before any result (module docstrings):
