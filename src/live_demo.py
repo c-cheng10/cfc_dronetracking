@@ -197,7 +197,8 @@ class EventStream:
 
 # ---------------------------------------------------------------- one 0.5 s window -> (box, n events, score)
 class Pipeline:
-    def __init__(self, finder_name, width, height, fred, cnn_upscale, cell_px, gru_dir=GRU, detector_dir=DETECTOR):
+    def __init__(self, finder_name, width, height, fred, cnn_upscale, cell_px, gru_dir=GRU, detector_dir=DETECTOR,
+                 gru_device="cpu"):
         self.finder_name, self.width, self.height, self.fred, self.up = finder_name, width, height, fred, cnn_upscale
         gru_dir = Path(gru_dir)
         self.prm = json.loads((finder.OUT / "phase1_find_params.json").read_text()) | {"max_cands": 1}
@@ -214,6 +215,8 @@ class Pipeline:
         if "count_mean" in meta[0]:                                     # a run that saved its count scaling uses it
             self.stats = (meta[0]["count_mean"], meta[0]["count_std"])
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.gru_device = gru_device                                    # the live demo passes cuda; other callers keep the CPU
+        self.gru.to(self.gru_device)
         self.detector = finder_cnn.load_detector(detector_dir, 0).to(self.device) if finder_name == "cnn" else None
         self.hot = None
 
@@ -245,7 +248,7 @@ class Pipeline:
             return None, 0, None
         box = np.minimum(boxes[0], [self.width, self.height, self.width, self.height])
         n = int(((x >= box[0]) & (x < box[2]) & (y >= box[1]) & (y < box[3])).sum())
-        return box, n, float(gru_score(self.gru, self.stats, t, p, x, y, box, w0))
+        return box, n, float(gru_score(self.gru, self.stats, t, p, x, y, box, w0, self.gru_device))
 
 
 # ---------------------------------------------------------------- display
@@ -365,6 +368,7 @@ def main():
     ap.add_argument("--focal-mm", type=float, default=8.0, help="Computar M0814-MP2: 8 mm")
     ap.add_argument("--pitch-mm", type=float, default=0.015, help="SilkyEvCam VGA pixel pitch (check the datasheet)")
     ap.add_argument("--cnn-upscale", type=int, default=1, help="pick on our own recording, never on FRED validation")
+    ap.add_argument("--gru-device", choices=("cuda", "cpu"), help="default: the CNN's device (cuda when available)")
     ap.add_argument("--cell-px", type=int, help="Phase 1 cell size override (frozen 48 was tuned at 1280 wide)")
     ap.add_argument("--speed", type=float,
                     help="replay speed; 0 = as fast as possible, every window in order (default for .raw; FRED: 1). "
@@ -428,7 +432,8 @@ def main():
             source = pace(source, speed)
     warm_up()                                                           # compile the kernels before the camera starts
     mode = f"REPLAY: {args.source} (FRED)" if fred else ("LIVE" if live else f"REPLAY: {Path(args.source).name}")
-    pipe = Pipeline(args.finder, width, height, fred, args.cnn_upscale, args.cell_px, args.gru, args.detector)
+    pipe = Pipeline(args.finder, width, height, fred, args.cnn_upscale, args.cell_px, args.gru, args.detector,
+                    args.gru_device or ("cuda" if torch.cuda.is_available() else "cpu"))
     if fred:                                                            # as validated: mask from the whole recording
         hx, hy, ht, _ = finder_cnn.load_events(args.source)
         pipe.hot = finder.hot_pixel_mask(hx, hy, ht, pipe.prm["hot_frac"])
