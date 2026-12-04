@@ -36,13 +36,14 @@ import torch
 
 from src import finder_cnn
 from src import phase1_find as finder
-from src.bench_latency import GRU, gru_score
+from src.bench_latency import GRU, gru_score_packets
+from src.data.event_packets import packets_from_events
 from src.blade_detector import BladeDetector
 from src.sequential import alarm_from_fit
 from src.camera import device_events, open_camera, parse_biases, read_biases
 from src.data.cnn_windows import load_splits
 from src.data.fred_detection import FRAME_US, SCALE, event_frame
-from src.event_kernels import NoiseFilter, count_frame, event_image, warm_up
+from src.event_kernels import NoiseFilter, box_events, count_frame, event_image, warm_up
 from src.models.packet_models import PACKET_ARMS
 from src.tracker import FAST_STEP_US, STEP_US, Tracker, bearing
 from src.train.event_detector import predict as detect
@@ -219,6 +220,7 @@ class Pipeline:
         self.gru.to(self.gru_device)
         self.detector = finder_cnn.load_detector(detector_dir, 0).to(self.device) if finder_name == "cnn" else None
         self.hot = None
+        self.box_t = None                                               # times of the last box's events (box FFT)
 
     def frame(self, x, y, p):
         if self.fred:
@@ -245,10 +247,12 @@ class Pipeline:
             scale = SCALE if self.fred else 1 / self.up
             boxes, _ = finder_cnn.merge(probs, np.concatenate([q[1] for q in peaks]) * scale)
         if not len(boxes):
+            self.box_t = None
             return None, 0, None
         box = np.minimum(boxes[0], [self.width, self.height, self.width, self.height])
-        n = int(((x >= box[0]) & (x < box[2]) & (y >= box[1]) & (y < box[3])).sum())
-        return box, n, float(gru_score(self.gru, self.stats, t, p, x, y, box, w0, self.gru_device))
+        tt, pp, xn, yn, self.box_t = box_events(x, y, t, p, box, w0)     # once, for the count, the GRU and the box FFT
+        pk = packets_from_events(tt, pp, xn, yn)
+        return box, len(tt), float(gru_score_packets(self.gru, self.stats, pk, len(tt), self.gru_device))
 
 
 # ---------------------------------------------------------------- display
@@ -548,7 +552,7 @@ def main():
                 b_alarm = b_box is not None and blade_det.alarm(b_score)
                 blade_last = (b_box, b_score, b_hz, b_alarm)
                 if box is not None:                                     # the FFT inside the CNN's box
-                    f_score, f_hz, _ = blade_det.box_score(ex[i0:i1], ey[i0:i1], et[i0:i1], w0, box)
+                    f_score, f_hz, _ = blade_det.box_score_times(pipe.box_t, w0)   # the box's events, selected once
                     f_alarm = box_threshold is not None and f_score > box_threshold
             alarm = gru_alarm or (args.blade == "alarm" and f_alarm)
             fired.append(alarm)

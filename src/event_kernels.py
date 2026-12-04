@@ -76,12 +76,49 @@ def event_image(x, y, p, width, height):
     return img
 
 
+@njit(nogil=True, cache=True)
+def _box_count(x, y, x1, y1, x2, y2):
+    n = 0
+    for i in range(len(x)):
+        if x[i] >= x1 and x[i] < x2 and y[i] >= y1 and y[i] < y2:
+            n += 1
+    return n
+
+
+@njit(nogil=True, cache=True)
+def _box_fill(x, y, t, p, w0, x1, y1, x2, y2, wdiv, hdiv, tt, pp, xn, yn, ts):
+    k = 0
+    for i in range(len(x)):
+        if x[i] >= x1 and x[i] < x2 and y[i] >= y1 and y[i] < y2:
+            tt[k] = (t[i] - w0) / 1000.0
+            pp[k] = p[i]
+            xn[k] = np.float32((x[i] - x1) / wdiv)
+            yn[k] = np.float32((y[i] - y1) / hdiv)
+            ts[k] = t[i]
+            k += 1
+
+
+def box_events(x, y, t, p, box, w0):
+    """The events inside box [x1, y1, x2, y2) (half-open, as gru_score's mask), ready for packets_from_events:
+    (ms since w0 as float64, polarity, x and y as float32 fractions of the box, and their raw times). Two compiled
+    passes instead of numpy's mask, its sum, the mask again and four gathers (95 ms of 175 on a 10 M-event window);
+    the arithmetic is numpy's (float64, then rounded to float32), so the packets are bit-identical."""
+    x1, y1, x2, y2 = (float(v) for v in box)
+    wdiv, hdiv = float(max(x2 - x1, 1)), float(max(y2 - y1, 1))
+    n = _box_count(x, y, x1, y1, x2, y2)
+    tt, pp, ts = np.empty(n, np.float64), np.empty(n, np.float32), np.empty(n, np.int64)
+    xn, yn = np.empty(n, np.float32), np.empty(n, np.float32)
+    _box_fill(x, y, t, p, int(w0), x1, y1, x2, y2, wdiv, hdiv, tt, pp, xn, yn, ts)
+    return tt, pp, xn, yn, ts
+
+
 def warm_up():
     """Compile (or load from cache) for the dtypes the live demo uses, before the camera starts."""
     x, y, t, p = np.zeros(1, np.int32), np.zeros(1, np.int32), np.zeros(1, np.int64), np.zeros(1, np.float32)
     NoiseFilter(4, 4, 1)(x, y, t)
     count_frame(x, y, p, 4, 4)
     event_image(x, y, p, 4, 4)
+    box_events(x, y, t, p, np.array([0.0, 0.0, 1.0, 1.0]), 0)
 
 
 def _check():
@@ -118,6 +155,15 @@ def _check():
             for _ in range(5):
                 fn(a)
             print(f"{name:15s} {a:>9,} events: {(time.perf_counter() - s) / 5 * 1e3:6.2f} ms")
+    for box in (np.array([100.4, 50.0, 260.7, 199.9]), np.array([0.0, 0.0, 640.0, 480.0]), np.array([300.2, 7.0, 300.9, 9.5]),
+                np.minimum(np.array([600.5, 400.0, 700.0, 520.0], np.float32), [width, height, width, height])):
+        w0 = 123_456                                                        # box_events = gru_score's numpy, bit for bit
+        inside = (x >= box[0]) & (x < box[2]) & (y >= box[1]) & (y < box[3])
+        want = ((t[inside] - w0) / 1000.0, p[inside],
+                ((x[inside] - box[0]) / max(box[2] - box[0], 1)).astype(np.float32),
+                ((y[inside] - box[1]) / max(box[3] - box[1], 1)).astype(np.float32), t[inside])
+        got = box_events(x, y, t, p, box, w0)
+        assert all(g.dtype == w.dtype and np.array_equal(g, w) for g, w in zip(got, want)), f"box_events differs for {box}"
     print("event_kernels: all checks passed")
 
 

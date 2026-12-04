@@ -100,6 +100,18 @@ def _box_counts(x, y, t, w0, x1, y1, x2, y2, out):
     return n
 
 
+@njit(nogil=True, cache=True)
+def _time_counts(t, w0, out):
+    """out[bin] += 1 for every time in the window; returns how many."""
+    nbins, n = out.shape[0], 0
+    for i in range(len(t)):
+        d = t[i] - w0
+        if d >= 0 and d // BIN_US < nbins:
+            out[d // BIN_US] += 1
+            n += 1
+    return n
+
+
 class BladeDetector:
     def __init__(self, width, height, mains_hz=60, threshold=None):
         self.width, self.height, self.threshold = width, height, threshold
@@ -118,6 +130,7 @@ class BladeDetector:
         e = np.zeros(1, np.int32)                                           # compile (or load) the kernels now
         _tile_counts(e, e, np.array([-1], np.int64), 0, width, height, self.tx, self.hist, self.total)
         _box_counts(e, e, np.array([-1], np.int64), 0, 0.0, 0.0, 1.0, 1.0, np.zeros(NBINS, np.int64))
+        _time_counts(np.array([-1], np.int64), 0, np.zeros(NBINS, np.int64))
 
     def cells(self, x, y, t, w0):
         """Every cell with at least MIN_EVENTS events: (cell x0, cell y0, events, peak Hz, score), as arrays."""
@@ -186,6 +199,15 @@ class BladeDetector:
         background has no 360-way maximum to beat. -> (score, peak Hz, events); (0, None, n) under MIN_EVENTS."""
         counts = np.zeros(NBINS, np.int64)
         n = int(_box_counts(x, y, t, int(w0), float(box[0]), float(box[1]), float(box[2]), float(box[3]), counts))
+        return self._box_fft(counts, n)
+
+    def box_score_times(self, t, w0):
+        """box_score from the box's events already selected (event_kernels.box_events): only their times are needed,
+        so the window's other events aren't read again."""
+        counts = np.zeros(NBINS, np.int64)
+        return self._box_fft(counts, int(_time_counts(t, int(w0), counts)))
+
+    def _box_fft(self, counts, n):
         if n < MIN_EVENTS:
             return 0.0, None, n
         c = counts.astype(np.float32)
@@ -371,6 +393,9 @@ def _check():
         assert same_cells(compiled.cells(*args), plain.cells(*args)), f"cells differ in window {k}"
         for bx in ([197.5, 97.0, 206.0, 106.3], [0, 0, 426, 240], [300, 200, 301, 201]):
             assert compiled.box_score(*args, bx) == plain.box_score(*args, bx), (k, bx)
+            x_, y_, t_, _ = args                                            # the live demo's path: times picked once
+            sel = (x_ >= bx[0]) & (x_ < bx[2]) & (y_ >= bx[1]) & (y_ < bx[3])
+            assert compiled.box_score_times(t_[sel], w0) == plain.box_score(*args, bx), (k, bx, "times")
             compared += 1
     print(f"ok: 300 Hz patch found at {box} ({hz:.0f} Hz, score {s:.0f}); noise alone scores {s_noise:.1f}; "
           f"a wall flickering at 360 Hz scores {s_flicker:.1f}; "

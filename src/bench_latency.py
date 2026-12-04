@@ -35,12 +35,17 @@ WARMUP = 20
 def gru_score(model, stats, t, p, x, y, box, w0, device=None):
     """The GRU's score for the events in box. device: where model lives (default: read from the model); on the CPU
     this is the validated path (predict)."""
-    device = str(device or next(model.parameters()).device)
     inside = (x >= box[0]) & (x < box[2]) & (y >= box[1]) & (y < box[3])
     tt = (t[inside] - w0) / 1000.0
     pk = packets_from_events(tt, p[inside], ((x[inside] - box[0]) / max(box[2] - box[0], 1)).astype(np.float32),
                              ((y[inside] - box[1]) / max(box[3] - box[1], 1)).astype(np.float32))
-    store = tensors([pk], np.log1p(np.array([inside.sum()], np.float32)), "time", False, stats)
+    return gru_score_packets(model, stats, pk, int(inside.sum()), device)
+
+
+def gru_score_packets(model, stats, pk, n, device=None):
+    """gru_score from the box's packets and event count (the live demo selects the events in compiled code)."""
+    device = str(device or next(model.parameters()).device)
+    store = tensors([pk], np.log1p(np.array([n], np.float32)), "time", False, stats)
     if device == "cpu":
         return predict(model, store)[0]
     with torch.no_grad():                                           # one window: predict's batching without its CPU output
