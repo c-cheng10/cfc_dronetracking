@@ -43,6 +43,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from numba import njit
 
 from src import phase1_find as finder
 from src.data import silky_convert as silky
@@ -62,6 +63,43 @@ SKIP_START_US = 1_000_000      # every recording's first second (a 366 Hz burst 
 SIDES = ((0, 10), (10, 20), (20, 32), (32, 64), (64, 10_000))
 
 
+# Counting is one compiled pass over the window's events (December 3): the numpy version made about a dozen passes
+# (time bin, range checks, tile index, bincount, and box_score again for the CNN's box), 130-500 ms on windows of
+# 4-10 M events. The counts are integers either way, so every score is unchanged; _check compares with the numpy code.
+@njit(nogil=True, cache=True)
+def _tile_counts(x, y, t, w0, width, height, tx, hist, total):
+    """hist[tile, bin] += 1 and total[tile] += 1 for every event in [w0, w0 + NBINS bins) on the sensor."""
+    nbins = hist.shape[1]
+    for i in range(len(t)):
+        d = t[i] - w0
+        if d < 0:
+            continue
+        b = d // BIN_US
+        if b >= nbins:
+            continue
+        xi, yi = x[i], y[i]
+        if xi < 0 or xi >= width or yi < 0 or yi >= height:
+            continue
+        k = (yi // STEP) * tx + xi // STEP
+        hist[k, b] += 1
+        total[k] += 1
+
+
+@njit(nogil=True, cache=True)
+def _box_counts(x, y, t, w0, x1, y1, x2, y2, out):
+    """out[bin] += 1 for every event in the window inside [x1, x2) x [y1, y2); returns how many."""
+    nbins, n = out.shape[0], 0
+    for i in range(len(t)):
+        d = t[i] - w0
+        if d < 0:
+            continue
+        b = d // BIN_US
+        if b < nbins and x[i] >= x1 and x[i] < x2 and y[i] >= y1 and y[i] < y2:
+            out[b] += 1
+            n += 1
+    return n
+
+
 class BladeDetector:
     def __init__(self, width, height, mains_hz=60, threshold=None):
         self.width, self.height, self.threshold = width, height, threshold
@@ -75,21 +113,27 @@ class BladeDetector:
         self.hann = np.hanning(NBINS).astype(np.float32)
         self.history = np.full((max(STABLE_LOOKBACK) + 1, self.cx * self.cy), np.nan, np.float32)   # peak Hz per cell
         self.last_w0 = None
+        self.hist = np.zeros((self.tx * self.ty, NBINS), np.int32)        # reused every window
+        self.total = np.zeros(self.tx * self.ty, np.int64)
+        e = np.zeros(1, np.int32)                                           # compile (or load) the kernels now
+        _tile_counts(e, e, np.array([-1], np.int64), 0, width, height, self.tx, self.hist, self.total)
+        _box_counts(e, e, np.array([-1], np.int64), 0, 0.0, 0.0, 1.0, 1.0, np.zeros(NBINS, np.int64))
 
     def cells(self, x, y, t, w0):
         """Every cell with at least MIN_EVENTS events: (cell x0, cell y0, events, peak Hz, score), as arrays."""
-        b = ((t - w0) // BIN_US).astype(np.int64)
-        ok = (b >= 0) & (b < NBINS) & (x >= 0) & (x < self.width) & (y >= 0) & (y < self.height)
-        tile = (y[ok] // STEP).astype(np.int64) * self.tx + (x[ok] // STEP).astype(np.int64)
-        c = np.bincount(tile * NBINS + b[ok], minlength=self.tx * self.ty * NBINS)
-        c = c.reshape(self.ty, self.tx, NBINS).astype(np.float32)
-        cell = c[:-1, :-1] + c[1:, :-1] + c[:-1, 1:] + c[1:, 1:]          # [cy, cx, NBINS]
-        cell = cell.reshape(-1, NBINS)
-        n = cell.sum(1)
+        self.hist.fill(0)
+        self.total.fill(0)
+        _tile_counts(x, y, t, int(w0), self.width, self.height, self.tx, self.hist, self.total)
+        tt = self.total.reshape(self.ty, self.tx)
+        n = (tt[:-1, :-1] + tt[1:, :-1] + tt[:-1, 1:] + tt[1:, 1:]).reshape(-1).astype(np.float32)   # per 32 px cell
         sel = np.flatnonzero(n >= MIN_EVENTS)
         if not len(sel):
             return (np.zeros(0, int),) * 2 + (np.zeros(0),) * 3
-        sig = cell[sel] - cell[sel].mean(1, keepdims=True)
+        cy, cx = sel // self.cx, sel % self.cx                              # a cell is 2x2 tiles; sum only those kept
+        top, bottom = cy * self.tx + cx, (cy + 1) * self.tx + cx
+        h = self.hist
+        cell = (h[top] + h[bottom] + h[top + 1] + h[bottom + 1]).astype(np.float32)   # = the numpy version's cell[sel]
+        sig = cell - cell.mean(1, keepdims=True)
         mag = np.abs(np.fft.rfft(sig * self.hann, axis=1))[:, self.band]
         med = np.median(mag, 1)
         peak = np.where(self.allowed, mag, 0).argmax(1)
@@ -140,6 +184,44 @@ class BladeDetector:
     def box_score(self, x, y, t, w0, box):
         """The FFT score of every event inside box (the CNN's box): one count signal, no search over cells, so the
         background has no 360-way maximum to beat. -> (score, peak Hz, events); (0, None, n) under MIN_EVENTS."""
+        counts = np.zeros(NBINS, np.int64)
+        n = int(_box_counts(x, y, t, int(w0), float(box[0]), float(box[1]), float(box[2]), float(box[3]), counts))
+        if n < MIN_EVENTS:
+            return 0.0, None, n
+        c = counts.astype(np.float32)
+        mag = np.abs(np.fft.rfft((c - c.mean()) * self.hann))[self.band]
+        peak = int(np.where(self.allowed, mag, 0).argmax())
+        return float(mag[peak] / max(float(np.median(mag)), 1e-9)), float(self.freqs[peak]), n
+
+    def alarm(self, score):
+        return self.threshold is not None and score > self.threshold
+
+
+class _NumpyBlade(BladeDetector):
+    """The numpy counting used before December 3, kept only for checking the compiled one against it."""
+
+    def cells(self, x, y, t, w0):
+        b = ((t - w0) // BIN_US).astype(np.int64)
+        ok = (b >= 0) & (b < NBINS) & (x >= 0) & (x < self.width) & (y >= 0) & (y < self.height)
+        tile = (y[ok] // STEP).astype(np.int64) * self.tx + (x[ok] // STEP).astype(np.int64)
+        c = np.bincount(tile * NBINS + b[ok], minlength=self.tx * self.ty * NBINS)
+        c = c.reshape(self.ty, self.tx, NBINS).astype(np.float32)
+        cell = (c[:-1, :-1] + c[1:, :-1] + c[:-1, 1:] + c[1:, 1:]).reshape(-1, NBINS)
+        n = cell.sum(1)
+        sel = np.flatnonzero(n >= MIN_EVENTS)
+        if not len(sel):
+            return (np.zeros(0, int),) * 2 + (np.zeros(0),) * 3
+        sig = cell[sel] - cell[sel].mean(1, keepdims=True)
+        mag = np.abs(np.fft.rfft(sig * self.hann, axis=1))[:, self.band]
+        med = np.median(mag, 1)
+        peak = np.where(self.allowed, mag, 0).argmax(1)
+        score = mag[np.arange(len(sel)), peak] / np.maximum(med, 1e-9)
+        hz = self.freqs[peak]
+        steady = self._steady(w0, sel, hz)
+        return (sel[~steady] % self.cx * STEP, sel[~steady] // self.cx * STEP, n[sel][~steady], hz[~steady],
+                score[~steady])
+
+    def box_score(self, x, y, t, w0, box):
         b = ((t - w0) // BIN_US).astype(np.int64)
         inside = (x >= box[0]) & (x < box[2]) & (y >= box[1]) & (y < box[3]) & (b >= 0) & (b < NBINS)
         n = int(inside.sum())
@@ -150,8 +232,10 @@ class BladeDetector:
         peak = int(np.where(self.allowed, mag, 0).argmax())
         return float(mag[peak] / max(float(np.median(mag)), 1e-9)), float(self.freqs[peak]), n
 
-    def alarm(self, score):
-        return self.threshold is not None and score > self.threshold
+
+def same_cells(a, b):
+    """Two cells() results hold the same cells, events, peaks and scores, bit for bit."""
+    return all(np.array_equal(u, v) for u, v in zip(a, b))
 
 
 def recording_windows(det, root, name):
@@ -277,9 +361,21 @@ def _check():
     assert b3[0] <= 200 < b3[2] and b3[1] <= 100 < b3[3], b3
     away = BladeDetector(426, 240).window(*scene(300), 0, exclude=[[198, 98, 208, 108]])
     assert away[0] is None or not (away[0][0] <= 200 < away[0][2] and away[0][1] <= 100 < away[0][3])
+    compiled, plain, compared = BladeDetector(426, 240), _NumpyBlade(426, 240), 0
+    for k, f in enumerate((280, 320, 290, 306, 312, 304, 330, 296)):     # compiled counting = numpy counting, history too
+        xs, ys, ts = scene(f, with_drone=k % 3 != 2)
+        xs, ys = xs.copy(), ys.copy()
+        xs[:50], ys[:50] = -1, 999                                          # off the sensor: both must skip them
+        w0 = k * finder.HOP_US
+        args = (xs.astype(np.int32), ys.astype(np.int32), ts + w0 - 1000, w0)   # 1 ms before the window: skipped too
+        assert same_cells(compiled.cells(*args), plain.cells(*args)), f"cells differ in window {k}"
+        for bx in ([197.5, 97.0, 206.0, 106.3], [0, 0, 426, 240], [300, 200, 301, 201]):
+            assert compiled.box_score(*args, bx) == plain.box_score(*args, bx), (k, bx)
+            compared += 1
     print(f"ok: 300 Hz patch found at {box} ({hz:.0f} Hz, score {s:.0f}); noise alone scores {s_noise:.1f}; "
           f"a wall flickering at 360 Hz scores {s_flicker:.1f}; "
-          f"excluding the patch leaves only other cells; held at 300 Hz for 3 s it is rejected, drifting it is kept")
+          f"excluding the patch leaves only other cells; held at 300 Hz for 3 s it is rejected, drifting it is kept; "
+          f"compiled counting equals the numpy version in 8 windows and {compared} box scores")
 
 
 def main():
