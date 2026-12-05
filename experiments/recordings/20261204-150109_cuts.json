@@ -1,0 +1,62 @@
+{
+  "source": "20261204-150109",
+  "cut_raw": "20261204-150109_cut.raw",
+  "seconds_from_first_event": true,
+  "first_event_us": 0,
+  "duration_s": 957.628,
+  "cut_s": [
+    [
+      0.0,
+      80.0
+    ],
+    [
+      195.0,
+      205.0
+    ],
+    [
+      720.0,
+      730.0
+    ],
+    [
+      820.0,
+      860.0
+    ],
+    [
+      900.0,
+      920.0
+    ]
+  ],
+  "kept_s": [
+    [
+      80.0,
+      195.0
+    ],
+    [
+      205.0,
+      720.0
+    ],
+    [
+      730.0,
+      820.0
+    ],
+    [
+      860.0,
+      900.0
+    ],
+    [
+      920.0,
+      957.628
+    ]
+  ],
+  "cut_seconds": 160.0,
+  "events_original": 70807908,
+  "events_kept": 5410732,
+  "timestamps": "original; the cuts are gaps",
+  "format": "EVT2, re-encoded with OpenEB's metavision_evt2_raw_file_encoder (the camera writes EVT3)",
+  "video": {
+    "cut_mp4": "20261204-150109_cut.mp4",
+    "frames_original": 28721,
+    "frames_kept": 23921,
+    "fps": 30.0
+  }
+}
