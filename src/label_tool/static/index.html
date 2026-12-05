@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drone labeller</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">Drone labeller<span id="title"></span></div>
+  <div id="mode" class="badge align">ALIGN</div>
+  <div class="tools">
+    <button id="toolSelect" class="on" title="Selection tool (V)">&#9656; Select</button>
+    <button id="toolRazor" title="Razor tool (C): cut the iPhone clip, or end the drone's box">&#9986; Razor</button>
+  </div>
+  <div class="transport">
+    <button id="prevKf" title="Previous keyframe (Up)">&#9198;</button>
+    <button id="prevFrame" title="Back one frame (Left, Shift: 1 s)">&#9664;</button>
+    <button id="play" title="Play / pause (Space)">&#9654;</button>
+    <button id="nextFrame" title="Forward one frame (Right, Shift: 1 s)">&#9654;&#9654;</button>
+    <button id="nextKf" title="Next keyframe (Down)">&#9197;</button>
+    <select id="speed" title="Playback speed">
+      <option value="0.25">0.25&times;</option><option value="0.5">0.5&times;</option>
+      <option value="1" selected>1&times;</option><option value="2">2&times;</option><option value="4">4&times;</option>
+    </select>
+  </div>
+  <div id="clock" class="clock"></div>
+  <div id="saveState" class="save"></div>
+</header>
+
+<main>
+  <section id="stage">
+    <div id="world">
+      <canvas id="events" width="640" height="480"></canvas>
+      <video id="phone" muted playsinline preload="auto"></video>
+      <img id="phoneFrame" alt="">
+    </div>
+    <canvas id="ann"></canvas>
+    <div id="stageMsg"></div>
+    <div id="cursorInfo"></div>
+  </section>
+
+  <aside id="panel">
+    <section id="overlaySec">
+      <h3>iPhone overlay</h3>
+      <button id="lockBtn" title="L">Lock alignment</button>
+      <div class="row"><label>Opacity</label><input id="opacity" class="grow" type="range" min="0" max="100" step="1"><span id="opacityVal" class="val"></span></div>
+      <div class="row"><label>Blend</label>
+        <select id="blend" class="grow">
+          <option value="normal">Normal</option><option value="difference">Difference</option>
+          <option value="screen">Screen</option><option value="lighten">Lighten</option>
+        </select>
+        <label style="min-width:0"><input id="visible" type="checkbox"> Show (O)</label>
+      </div>
+      <div class="btns" id="alignBtns">
+        <button data-scale="0.99">Smaller</button><button data-scale="1.01">Larger</button>
+        <button data-rot="-0.25">&#10226; 0.25&deg;</button><button data-rot="0.25">&#10227; 0.25&deg;</button>
+        <button id="resetAlign">Reset</button>
+      </div>
+      <div id="alignInfo" class="hint mono"></div>
+      <div id="framesInfo" class="hint"></div>
+      <p class="hint">Drag the video to move it, drag a corner to pin it, Shift+wheel to scale, Alt+wheel to rotate, Alt+arrows to nudge 1 px. Then lock it.</p>
+    </section>
+
+    <section id="syncSec">
+      <h3>Time sync</h3>
+      <div class="row"><label>Starts at</label><span id="offsetVal" class="mono grow"></span></div>
+      <div class="btns" id="nudgeBtns">
+        <button data-nudge="-1">&minus;1 s</button><button data-nudge="-0.1">&minus;0.1</button><button data-nudge="-0.01">&minus;0.01</button>
+        <button data-nudge="0.01">+0.01</button><button data-nudge="0.1">+0.1</button><button data-nudge="1">+1 s</button>
+      </div>
+      <div class="btns"><button id="clockSync">Reset to phone clock</button></div>
+      <p class="hint" id="clockInfo"></p>
+    </section>
+
+    <section>
+      <h3>Event view</h3>
+      <div class="row"><label>Window</label><input id="winMs" class="grow" type="range" min="1" max="200" step="1"><span id="winMsVal" class="val"></span></div>
+      <div class="row"><label>Show</label>
+        <select id="colorMode" class="grow"><option value="polarity">Polarity (ON white, OFF blue)</option><option value="count">Event count</option></select></div>
+      <div class="row"><label>Step</label>
+        <select id="fps" class="grow"><option value="30">1/30 s (30 fps)</option><option value="60">1/60 s</option><option value="100">1/100 s</option></select>
+        <button id="fitView" title="F">Fit</button></div>
+    </section>
+
+    <section>
+      <h3>Drone box</h3>
+      <div id="boxInfo" class="mono"></div>
+      <div class="btns">
+        <button id="kfHere" title="K">&#9670; Keyframe here (K)</button>
+        <button id="goneHere" title="X or Ctrl+K">Drone gone here (X)</button>
+        <button id="delKf" title="Delete">Delete keyframe</button>
+      </div>
+      <div id="labelStats" class="hint"></div>
+      <div id="labelWarn" class="warn"></div>
+    </section>
+
+    <section>
+      <h3>Export</h3>
+      <div class="row"><label>Class</label><input id="className" class="grow" type="text"></div>
+      <div class="btns"><button id="exportBtn">Export training labels</button></div>
+      <div id="exportOut" class="mono hint"></div>
+    </section>
+
+    <section>
+      <h3>Keys</h3>
+      <div class="keys">
+        <kbd>Space</kbd><span>play / pause</span>
+        <kbd>&larr; &rarr;</kbd><span>one frame (Shift: 1 s)</span>
+        <kbd>&uarr; &darr;</kbd><span>previous / next keyframe</span>
+        <kbd>drag</kbd><span>draw a box: a keyframe here</span>
+        <kbd>K</kbd><span>keyframe the box shown now</span>
+        <kbd>X</kbd><span>drone gone from here</span>
+        <kbd>Del</kbd><span>delete selection or keyframe</span>
+        <kbd>V / C</kbd><span>select / razor tool</span>
+        <kbd>L</kbd><span>lock / unlock alignment</span>
+        <kbd>O</kbd><span>overlay on / off</span>
+        <kbd>[ ]</kbd><span>overlay opacity</span>
+        <kbd>wheel</kbd><span>zoom (stage, timeline)</span>
+        <kbd>right-drag</kbd><span>pan the stage</span>
+        <kbd>F / \</kbd><span>fit stage / fit timeline</span>
+        <kbd>Ctrl+Z</kbd><span>undo (Ctrl+Shift+Z redo)</span>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer id="timelineWrap"><canvas id="timeline"></canvas></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

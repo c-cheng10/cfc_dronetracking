@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "label-tool",
+      "runtimeExecutable": "C:\\dev_area\\venv\\openeb-env\\Scripts\\python.exe",
+      "runtimeArgs": ["-u", "-m", "src.label_tool", "--raw", "runs/live/20261204-151756.raw",
+                      "--video", "C:/Users/maxsi/Downloads/IMG_2779.MOV", "--no-browser", "--port", "8765"],
+      "port": 8765
+    },
+    {
+      "name": "label-tool-test",
+      "runtimeExecutable": "C:\\dev_area\\venv\\openeb-env\\Scripts\\python.exe",
+      "runtimeArgs": ["-u", "-m", "src.label_tool", "--raw", "runs/live/20261204-150109_cut.raw", "--no-browser", "--port", "8766"],
+      "port": 8766
+    }
+  ]
+}
