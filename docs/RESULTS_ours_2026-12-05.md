@@ -1,0 +1,59 @@
+# The models on our own footage, December 5, 2026
+
+Max with Claude Code, overnight. The first test on our camera's own labelled footage: runs 2 and 3 of December 4, with Max's boxes (`experiments/labels/20261204-151756*`), checked against the events and the synced flight log (`docs/HANDOFF_2026-12-04.md`). Nothing here trains on this footage.
+
+## What counts as drone and background
+
+`src/eval_ours.py`, categories fixed before any model was scored:
+- **Drone:** a run-3 window in flight, labelled in at least 12 frames, whose label box (widened by half its side) holds at least 50 events and is at least 2× denser than the ring around it. In other words, the events show something at Max's box: 195 windows, 49 s, mostly from 700 s on, when the drone was low.
+- **Unseen:** labelled, but the events show nothing at the box: 2,956 windows (12.3 minutes). Once the drone rose above about 1 m it was out of the event camera's view, so these count as neither drone nor background.
+- **Background:** run 2's kept stretches (before the flight) and run 3 before takeoff: 14.7 minutes of downtown under the overpass, in the rain, with people and LED lights.
+
+Each window goes through the live pipeline at 640×480 (`src/evt3.py` reads the `.raw` without OpenEB): the CNN's top box, the GRU's score, the box FFT.
+
+## Results
+
+| Models | CNN boxes the drone | GRU fires on it (FRED threshold) | Median GRU score on the drone | GRU false alarms on background |
+|---|---|---|---|---|
+| Original (live demo) | 12% | 0% | −9.2 | 0.14 per min |
+| Thinned CNN + thinned GRU | 30% | 0% | −5.4 | 0.07 per min |
+| Thinned CNN + frequency GRU | 30% | 0% | −4.6 | 0 per min |
+| Thinned CNN + look GRU (new) | 30% | 0% | −3.7 | 0.20 per min |
+
+With FRED's thresholds nothing confirms the drone: not the GRU, the 3-of-4 vote, E18 or the box FFT. Our background is quiet, though (the vote never fires on it), so the fair question is whether a threshold set on our own background separates the drone. `src/eval_ours_threshold.py` sets the GRU threshold on run 2's background and tests it on run 3's drone windows. The AUC compares the GRU scores of boxes on the drone with background boxes; intervals resample 2 s blocks.
+
+| Models | Drone boxes vs background boxes, AUC (95% interval) | Drone windows caught at 1 false alarm/min | at 4/min |
+|---|---|---|---|
+| Original | 0.43 (0.32–0.54) | 0.5% | 3.1% |
+| Thinned | 0.63 (0.54–0.72) | 3.6% | 7.2% |
+| Frequency | 0.65 (0.56–0.74) | 6.2% | 8.7% |
+| Look | 0.53 (0.45–0.60) | 2.1% | 5.1% |
+
+- **Each FRED fine-tune moved our drone's scores the right way:** the original GRU separates our drone from our background worse than chance, and thinning brings it to 0.63.
+- **No model is usable on our camera yet:** at one false alarm a minute, the best catches 6% of drone windows.
+- **The first bottleneck is the CNN.** It boxes the drone in 30% of drone windows at best, so the GRU never sees the drone in the other 70%.
+
+## The look GRU: better on FRED, worse on ours
+
+`src/train/look_gru.py` fine-tunes `time_gru` on converted FRED with each thinned version also given, at random, bursts (on 40–320 ms, off 10–90 ms) and runs of one polarity (3–12 events). Those are the two traits that, after the event yield, separated our far drone from FRED's (`docs/LIVE_DEMO_RESULTS_2026-11-30.md`). Settings were fixed before any result; `runs/silky-t1/look-gru`.
+
+On FRED validation made to look like our camera (15% of the events, bursts of 160/90 ms, runs of 8), against `thin-gru`, paired over 5 seeds: AUC 0.792 → 0.891 (+0.100 ± 0.033, 5/5), recall 0.207 → 0.310 (5/5), with 1.0 more false alarm per minute. As recorded, AUC is unchanged (0.982).
+
+On our footage it raised background scores (median −7.0 → −4.1) about as much as drone scores (−5.4 → −3.7), so separation fell to 0.53. The likely reason: bursts and runs of one polarity are how our sensor's events look everywhere (people, LEDs, rain, noise), not something only drones produce. A GRU taught that such windows can be drones then believes it of our background too. So the look GRU isn't adopted. The frequency GRU is the best of the four on our footage, by a margin inside the intervals.
+
+## Limits
+
+- **Small and narrow positives:** 195 drone windows, 58 of them with the CNN's box on the drone, in 29 blocks of 2 s, from one flight, mostly below 1 m and late in the flight. The intervals are wide.
+- **The far case is missing:** nothing here tests 10–30 m, where the December 1 misses were.
+- **Background:** under one overpass, in rain. Other places will differ.
+
+## What next
+
+1. **Record with the drone in the event camera's view.** Aim the camera where the flights will be, and check on the record-only view (or the label tool with a 200 ms window) that the drone shows before flying the shots. Fly 5–30 m in the open, where the flight log gets GPS. Every window then has a labelled distance, and boxes can come from the log.
+2. **The CNN:** with labelled windows from our camera, fine-tune the detector on our own frames. It's the first stage to fail here, at 30% boxed.
+3. **Then the GRU,** on our own drone and background windows together, with whole sessions held out for testing.
+4. **Keep:** the frequency GRU and thinned CNN as the best current pair, E18 as the alarm rule, and thresholds set on our own background (run 2: GRU −2.55 at 1 false alarm per minute for the frequency GRU).
+
+## Files
+
+`src/evt3.py` (EVT3 reader), `src/eval_ours.py`, `src/eval_ours_threshold.py`, `src/train/look_gru.py`; results in `runs/ours/*_score.json` and `runs/ours/*.json` (per window), weights in `runs/silky-t1/look-gru`.

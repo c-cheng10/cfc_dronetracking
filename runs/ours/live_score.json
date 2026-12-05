@@ -1,0 +1,50 @@
+{
+  "models": "live",
+  "gru_threshold": -0.13798537850379944,
+  "e18_h_fred": 2.65,
+  "fft_threshold_fred": 15.928380012512207,
+  "fred_thresholds": {
+    "drone_windows": 195,
+    "boxed_on_drone": 0.1231,
+    "gru_on_drone": 0.0,
+    "gru_alarms_per_min_background": 0.14,
+    "gru_alarms_per_min_unseen": 0.08,
+    "fft_on_drone": 0.0,
+    "fft_alarms_per_min_background": 0.27,
+    "fft_alarms_per_min_unseen": 0.57,
+    "vote_on_drone": 0.0,
+    "vote_alarms_per_min_background": 0.0,
+    "vote_alarms_per_min_unseen": 0.0,
+    "e18_on_drone": 0.0,
+    "e18_alarms_per_min_background": 0.0,
+    "e18_alarms_per_min_unseen": 0.08,
+    "background_minutes": 14.73,
+    "unseen_minutes": 12.32,
+    "median_gru_on_drone": -9.201
+  },
+  "our_thresholds": {
+    "fa_per_min_target": 1.0,
+    "set_on": "run 2 background",
+    "e18_h": 0.05,
+    "fft_threshold": 12.346646308898926,
+    "run3": {
+      "drone_windows": 195,
+      "boxed_on_drone": 0.1231,
+      "gru_on_drone": 0.0,
+      "gru_alarms_per_min_background": 0.68,
+      "gru_alarms_per_min_unseen": 0.08,
+      "fft_on_drone": 0.0,
+      "fft_alarms_per_min_background": 0.0,
+      "fft_alarms_per_min_unseen": 1.06,
+      "vote_on_drone": 0.0,
+      "vote_alarms_per_min_background": 0.0,
+      "vote_alarms_per_min_unseen": 0.0,
+      "e18_on_drone": 0.0,
+      "e18_alarms_per_min_background": 0.68,
+      "e18_alarms_per_min_unseen": 0.08,
+      "background_minutes": 1.46,
+      "unseen_minutes": 12.32,
+      "median_gru_on_drone": -9.201
+    }
+  }
+}
