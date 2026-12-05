@@ -14,7 +14,7 @@ Window categories, fixed before any model was scored:
 - drone: a run-3 window in flight with the drone labelled in at least 12 of its frames, whose label box (the union of
   its frames' boxes) widened by half its side (at least 8 px) holds at least MIN_EVENTS events and is at least
   MIN_CONTRAST times denser than the ring around it (the widened box grown by its side again). That is, the events
-  show something at Max's box. About 3% of the flight: above about 1 m the drone left the event camera's view.
+  show something at Max's box. About 3% of the flight: above about 1 m the events show no sign of the drone (docs/RESULTS_ours_2026-12-05.md).
 - unseen: in flight, labelled, but the events show nothing at the box. Counted as neither drone nor background;
   alarms there are reported apart.
 - background: run 2's kept stretches and run 3 before takeoff.

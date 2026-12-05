@@ -6,7 +6,7 @@ Max with Claude Code, overnight. The first test on our camera's own labelled foo
 
 `src/eval_ours.py`, categories fixed before any model was scored:
 - **Drone:** a run-3 window in flight, labelled in at least 12 frames, whose label box (widened by half its side) holds at least 50 events and is at least 2× denser than the ring around it. In other words, the events show something at Max's box: 195 windows, 49 s, mostly from 700 s on, when the drone was low.
-- **Unseen:** labelled, but the events show nothing at the box: 2,956 windows (12.3 minutes). Once the drone rose above about 1 m it was out of the event camera's view, so these count as neither drone nor background.
+- **Unseen:** labelled, but the events show nothing at the box: 2,956 windows (12.3 minutes). Above about 1 m the event camera recorded nothing of the drone (below, "Box offset"), so these count as neither drone nor background.
 - **Background:** run 2's kept stretches (before the flight) and run 3 before takeoff: 14.7 minutes of downtown under the overpass, in the rain, with people and LED lights.
 
 Each window goes through the live pipeline at 640×480 (`src/evt3.py` reads the `.raw` without OpenEB): the CNN's top box, the GRU's score, the box FFT.
@@ -40,6 +40,15 @@ With FRED's thresholds nothing confirms the drone: not the GRU, the 3-of-4 vote,
 On FRED validation made to look like our camera (15% of the events, bursts of 160/90 ms, runs of 8), against `thin-gru`, paired over 5 seeds: AUC 0.792 → 0.891 (+0.100 ± 0.033, 5/5), recall 0.207 → 0.310 (5/5), with 1.0 more false alarm per minute. As recorded, AUC is unchanged (0.982).
 
 On our footage it raised background scores (median −7.0 → −4.1) about as much as drone scores (−5.4 → −3.7), so separation fell to 0.53. The likely reason: bursts and runs of one polarity are how our sensor's events look everywhere (people, LEDs, rain, noise), not something only drones produce. A GRU taught that such windows can be drones then believes it of our background too. So the look GRU isn't adopted. The frequency GRU is the best of the four on our footage, by a margin inside the intervals.
+
+## Box offset (December 5)
+
+Max placed the boxes from the phone overlay, which sat a little off the event view, so a box offset could have hidden the drone from the test above. Checked three ways over the 3,151 labelled in-flight windows of run 3:
+- **One shift for every box,** up to 80 px each way in 2 px steps: the best (−26, −24 px) passes the seen test in 6.3% of windows, against 5.9% unshifted and 6.2% for the 99th percentile of all shifts. No shift stands out.
+- **Events near the box:** in a square 40 px wider than the box on each side, the median count over 0.5 s is 5 below 1 m, 1 at 1–2 m and 0 above 2 m.
+- **Blade-pass peak (270–345 Hz):** searched over the whole frame, above the drone-free windows' 99th percentile, it shows in 7.9% of windows below 1 m, a median 24 px from the box. At 1–2 m it shows in 2.1% and above 2 m in 1.2%, hundreds of pixels from the box, which is the false-peak rate.
+
+So the offset is under about 25 px and doesn't explain the misses. Above 1 m, at about 10 m (box side median 13 px, horizontal distance by dead reckoning up to 12 m), the drone left no trace in the events. On December 1 at the same range the peak showed in 31 of 140 s. The recording can't say whether the drone was out of view or too faint. Differences from December 1: rain, late-afternoon light, the overpass, and focus at the ∞ mark, which on this body is about 30° of ring rotation past the 9 m focus peak.
 
 ## Limits
 
