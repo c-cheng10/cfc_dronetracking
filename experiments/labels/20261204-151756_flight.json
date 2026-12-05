@@ -1,0 +1,23 @@
+{
+  "flight": "runs/flight/20261204-151930.csv",
+  "labels": "experiments/labels/20261204-151756_coordinates.txt",
+  "flight_start_utc": "2026-12-04T20:19:30.937000+00:00",
+  "offset_s": 87.24,
+  "offset_from_clocks_s": 94.937,
+  "clock_difference_s": 7.7,
+  "match_rank_corr": 0.629,
+  "match_rank_corr_median_over_search": 0.262,
+  "takeoff_flight_t": 1.1,
+  "takeoff_recording_t": 88.34,
+  "first_label_t": 89.0,
+  "labelled_frames": 23777,
+  "frames_inside_flight": 23743,
+  "gps_fix_rows": 0,
+  "height_max_m": 6.1,
+  "est_horizontal_from_takeoff_m_p50_p90_max": [
+    5.29,
+    11.5,
+    12.17
+  ],
+  "rank_corr_box_side_vs_inverse_distance": 0.841
+}
