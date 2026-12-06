@@ -19,6 +19,9 @@ Window categories, fixed before any model was scored:
   alarms there are reported apart.
 - background: run 2's kept stretches and run 3 before takeoff.
 - excluded: run 3 after the landing (878 s on, the landed drone in view) and run 2's cuts.
+Run 4 (20261205-161704, December 5, focus at the focus_check peak, iris f/1.4): two flights, 84.3-379.7 s (ended in a
+tree, off screen) and 725.1-782.9 s, by their synced DJI logs (GPS). In flight: drone or unseen as above, from Max's
+boxes; before takeoff and between the flights: background; after the second landing: excluded.
 
 Per window, every model set runs as src/live_demo.py does at 640x480 (fred=False): the CNN's top box, the GRU's score,
 and the blade FFT inside that box. The alarm rules run over every window in time order (the vote over the last 4,
@@ -42,7 +45,10 @@ CACHE = Path("runs/label")
 W, H = 640, 480
 MIN_EVENTS, MIN_CONTRAST = 50, 2.0
 TAKEOFF_LAST_W_END, LANDING_S = 88.0, 877.9
-RUN2, RUN3 = "20261204-150109", "20261204-151756"
+RUN2, RUN3, RUN4 = "20261204-150109", "20261204-151756", "20261205-161704"
+RECORDINGS = (RUN2, RUN3, RUN4)
+# run 4 (December 5): two flights, synced to their DJI logs (src/flight_sync.py, GPS): takeoff to the log's end
+FLIGHTS_S = {RUN4: ((84.3, 379.7), (725.1, 782.9))}
 MODELS = {
     "live": {"gru": "runs/phase3-2026-11-24/lr0.01/time_gru", "detector": "runs/fred-detector-phase3",
              "e18": "runs/sequential/live_e18.json", "fft": "runs/blade/box_t1_live.json"},
@@ -68,9 +74,9 @@ def events(stamp):
     return x.astype(np.int32), y.astype(np.int32), p.astype(np.float32), t
 
 
-def load_labels():
+def load_labels(stamp=RUN3):
     rows = []
-    for line in open(f"experiments/labels/{RUN3}_coordinates.txt"):
+    for line in open(f"experiments/labels/{stamp}_coordinates.txt"):
         ts, rest = line.split(":", 1)
         rows.append([float(ts), *[float(s) for s in rest.split(",")[:4]]])
     return np.array(rows)
@@ -88,10 +94,18 @@ def categories(stamp, starts, x, y, t, labels):
     lt = labels[:, 0]
     for w0 in starts:
         a, b = w0 / 1e6, (w0 + finder.WIN_US) / 1e6
-        if b <= TAKEOFF_LAST_W_END:
+        if stamp == RUN4:
+            flights = FLIGHTS_S[RUN4]
+            if b > flights[-1][1]:
+                out.append(("excluded", None, 0, None))   # after the last flight: the landed drone in view
+                continue
+            if not any(a < f1 and b > f0 for f0, f1 in flights):
+                out.append(("background", None, 0, None))  # before takeoff, or between flights (drone off screen)
+                continue
+        elif b <= TAKEOFF_LAST_W_END:
             out.append(("background", None, 0, None))
             continue
-        if b > LANDING_S:
+        elif b > LANDING_S:
             out.append(("excluded", None, 0, None))
             continue
         i0, i1 = np.searchsorted(lt, [a, b])
@@ -117,12 +131,12 @@ def categories(stamp, starts, x, y, t, labels):
 
 def rows(args):
     from src.live_demo import Pipeline
-    labels = load_labels()
     spec = MODELS[args.models]
     pipe = Pipeline("cnn", W, H, False, 1, None, spec["gru"], spec["detector"])
     blade = BladeDetector(W, H)
     out = []
-    for stamp in (RUN2, RUN3):
+    for stamp in args.recs:
+        labels = load_labels(stamp if stamp != RUN2 else RUN3)
         x, y, p, t = events(stamp)
         starts = np.arange(0, int(t[-1]) - finder.WIN_US + 1, finder.HOP_US)
         cats = categories(stamp, starts, x, y, t, labels)
@@ -228,6 +242,7 @@ def main():
     ap.add_argument("--models", choices=tuple(MODELS), default="live")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--rows", type=Path)
+    ap.add_argument("--recs", nargs="+", default=[RUN2, RUN3], help="rows: recordings to run (default December 4's)")
     ap.add_argument("--fa-per-min", type=float, default=1.0, help="score: false alarms per minute for our own thresholds")
     args = ap.parse_args()
     if args.command == "rows" and args.out is None:

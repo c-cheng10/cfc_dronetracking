@@ -14,9 +14,9 @@ the takeoff: AutoTakeoff in the log should land just before the first label.
 
 Per labelled frame (30 Hz) it writes the recording time, the box, the matching flight time, height above takeoff
 (barometric), height from the downward sensors, velocity (x, y, z; m/s), yaw, flight state, and a position estimate:
-x and y velocity integrated from takeoff (no GPS: under the overpass the log never had a fix), so the horizontal
-distance from the takeoff point drifts as the flight goes on, and it is distance from the takeoff point, which is the
-camera's position only if the drone took off beside it.
+metres east and north of the first GPS fix when the log has one (December 5), else x and y velocity integrated from
+takeoff (December 4, under the overpass, never had a fix), which drifts as the flight goes on. Either way it is distance
+from the takeoff point, which is the camera's position only if the drone took off beside it.
 """
 
 import argparse
@@ -29,6 +29,7 @@ import numpy as np
 
 SEARCH_S = 40.0
 STEP_S = 0.1
+EARTH_M = 6_371_000.0
 
 
 def load_flight(path):
@@ -36,11 +37,21 @@ def load_flight(path):
     num = lambda c: np.array([float(r[c]) if r[c] not in ("", None) else np.nan for r in rows])
     f = {k: num(c) for k, c in (("t", "CUSTOM.time"), ("height", "OSD.height"), ("vps_height", "OSD.vpsHeight"),
                                 ("vx", "OSD.xSpeed"), ("vy", "OSD.ySpeed"), ("vz", "OSD.zSpeed"), ("yaw", "OSD.yaw"),
-                                ("lat", "OSD.latitude"))}
+                                ("lat", "OSD.latitude"), ("lon", "OSD.longitude"))}
     f["state"] = np.array([r["OSD.flycState"] for r in rows])
     f["start"] = dt.datetime.fromisoformat(rows[0]["CUSTOM.dateTime"].replace("Z", "+00:00"))
     dtt = np.diff(f["t"], prepend=f["t"][0])
-    f["x"], f["y"] = np.nancumsum(np.nan_to_num(f["vx"]) * dtt), np.nancumsum(np.nan_to_num(f["vy"]) * dtt)
+    fix = np.isfinite(f["lat"]) & (f["lat"] != 0) & np.isfinite(f["lon"]) & (f["lon"] != 0)
+    if fix.mean() > 0.9:                       # GPS: metres east (x) and north (y) of the first fix
+        lat0, lon0 = f["lat"][fix][0], f["lon"][fix][0]
+        lat = np.where(fix, f["lat"], np.nan)
+        lon = np.where(fix, f["lon"], np.nan)
+        f["x"] = np.radians(lon - lon0) * np.cos(np.radians(lat0)) * EARTH_M
+        f["y"] = np.radians(lat - lat0) * EARTH_M
+        f["position"] = "gps"
+    else:                                      # no fix: velocity integrated from the start, which drifts
+        f["x"], f["y"] = np.nancumsum(np.nan_to_num(f["vx"]) * dtt), np.nancumsum(np.nan_to_num(f["vy"]) * dtt)
+        f["position"] = "velocity integrated"
     return f
 
 
@@ -121,7 +132,7 @@ def main():
                "takeoff_flight_t": None if takeoff is None else float(takeoff),
                "takeoff_recording_t": None if takeoff is None else round(float(takeoff) + offset, 2),
                "first_label_t": float(labels[0, 0]), "labelled_frames": int(len(labels)),
-               "frames_inside_flight": int(inside.sum()), "gps_fix_rows": int((flight["lat"] != 0).sum()),
+               "frames_inside_flight": int(inside.sum()), "gps_fix_rows": int((flight["lat"] != 0).sum()), "position": flight["position"],
                "height_max_m": float(np.nanmax(flight["height"])),
                "est_horizontal_from_takeoff_m_p50_p90_max": [round(float(np.percentile(dist[inside], q)), 2) for q in (50, 90)]
                + [round(float(np.nanmax(dist[inside])), 2)],

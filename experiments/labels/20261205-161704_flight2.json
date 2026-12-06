@@ -1,0 +1,24 @@
+{
+  "flight": "runs/flight/20261205-162909.csv",
+  "labels": "/private/tmp/claude-501/-Users-maxwen-Code-cfc-dronetracking/dbbaaa6a-9ad4-4c65-a1de-6b40fbdc3e09/scratchpad/f2/20261205-161704_coordinates.txt",
+  "flight_start_utc": "2026-12-05T21:29:09.186000+00:00",
+  "offset_s": 723.99,
+  "offset_from_clocks_s": 725.186,
+  "clock_difference_s": 1.2,
+  "match_rank_corr": 0.819,
+  "match_rank_corr_median_over_search": 0.03,
+  "takeoff_flight_t": 1.1,
+  "takeoff_recording_t": 725.09,
+  "first_label_t": 728.9,
+  "labelled_frames": 1325,
+  "frames_inside_flight": 1325,
+  "gps_fix_rows": 589,
+  "position": "gps",
+  "height_max_m": 6.4,
+  "est_horizontal_from_takeoff_m_p50_p90_max": [
+    4.19,
+    9.3,
+    9.83
+  ],
+  "rank_corr_box_side_vs_inverse_distance": 0.606
+}

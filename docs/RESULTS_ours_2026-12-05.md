@@ -50,6 +50,36 @@ Max placed the boxes from the phone overlay, which sat a little off the event vi
 
 So the offset is under about 25 px and doesn't explain the misses. Above 1 m, at about 10 m (box side median 13 px, horizontal distance by dead reckoning up to 12 m), the drone left no trace in the events. On December 1 at the same range the peak showed in 31 of 140 s. The recording can't say whether the drone was out of view or too faint. Differences from December 1: rain, late-afternoon light, the overpass, and focus at the ∞ mark, which on this body is about 30° of ring rotation past the 9 m focus peak.
 
+## December 5 recording: focus fixed
+
+Run 4, `20261205-161704`, recorded at about 4:17 PM ET (sunset 4:40) with focus at the `focus_check` peak and iris f/1.4, default biases. Two flights, synced to their DJI logs by `src/flight_sync.py`, which now uses GPS when the log has a fix: 84.3–379.7 s (it ended in a tree, off screen) and 725.1–782.9 s. Offsets 83.23 s and 723.99 s, within 1.2 s of the clocks; rank correlation of image speed with flight speed 0.67 and 0.82. Distances below are from the takeoff point, which was near the camera but not at it. Background: before takeoff and between the flights, 7.2 minutes. `src/eval_ours.py` handles run 4 (`--recs 20261205-161704`).
+
+**Labels against events** (same seen test as above):
+
+| Box side | December 4: seen / median events near box | December 5 |
+|---|---|---|
+| 15–25 px | 1% / 0 | 0% / 0 |
+| 25–40 px | 0% / 0 | 49% / 44 |
+| 40 px and up | 42% / 65 | 86% / 332 |
+
+Overall 43.5% of labelled flight windows are seen, against 6.2% on December 4. For close drones the events per window rose about fivefold.
+
+**Motion matters more than distance.** By the flight log's speed: hovering (under 0.3 m/s) is seen in 32% of windows with a median of 0 events near the box; moving at 1–3 m/s, 71% with 378. Moving at 1 m/s or more, by distance from takeoff: 0–6 m all seen, 6–10 m 71%, 10–15 m 31%, 15–25 m none. Hovers at 4, 10 and 15–19 m left almost nothing. The blade-pass peak shows at the box in 8.4% of windows (21% within 3 m), so the props' 300 Hz flicker barely registers. A likely reason, not tested: in dim light each pixel's photoreceptor responds too slowly to follow 300 Hz, so spinning props look steady and a hovering drone fires nothing, while the body's slower motion still does. A midday hover would test it; `bias_fo` sets the photoreceptor's speed.
+
+**The models on December 5's drone windows** (536 windows; GRU threshold set on run 2's background as above):
+
+| Models | CNN boxes the drone | AUC drone vs run 2 background | Caught at 1 false alarm/min (run 2) | Alarms/min on run 4's own background at that threshold |
+|---|---|---|---|---|
+| Original | 73% | 0.91 | 49% | 5.7 |
+| Thinned | 90% | 0.87 | 43% | 4.3 |
+| Frequency | 90% | 0.86 | 39% | 5.0 |
+
+With FRED's thresholds the GRU fires on the drone in 8–12% of windows and the 3-of-4 vote in 2–3%, with no vote alarm on run 4's background. Caught share by distance (original, threshold at 1/min): 0–3 m 40%, 3–6 m 68%, 6–10 m 62%, 10–25 m 44% (9 windows).
+
+- **The camera setup was the main problem.** With focus fixed, the same models that scored 0.43–0.65 on December 4 score 0.86–0.91, and the CNN boxes the drone in 73–90% of windows instead of 12–30%.
+- **Thresholds don't transfer between places.** A threshold giving 1 false alarm a minute on run 2 gives 4–6 on run 4's background. Each site needs its own background minutes, or a threshold set on several.
+- **Range is still short.** Nothing seen past 15 m, and a hovering drone mostly unseen past about 2 m, in this light. These drone windows are mostly close and moving, so the numbers say little about 10 m and beyond.
+
 ## Limits
 
 - **Small and narrow positives:** 195 drone windows, 58 of them with the CNN's box on the drone, in 29 blocks of 2 s, from one flight, mostly below 1 m and late in the flight. The intervals are wide.
@@ -65,4 +95,4 @@ So the offset is under about 25 px and doesn't explain the misses. Above 1 m, at
 
 ## Files
 
-`src/evt3.py` (EVT3 reader), `src/eval_ours.py`, `src/eval_ours_threshold.py`, `src/train/look_gru.py`; results in `runs/ours/*_score.json` and `runs/ours/*.json` (per window), weights in `runs/silky-t1/look-gru`.
+`src/evt3.py` (EVT3 reader), `src/eval_ours.py`, `src/eval_ours_threshold.py`, `src/train/look_gru.py`; results in `runs/ours/*_score.json` and `runs/ours/*.json` (per window; `*_dec5.json` for run 4), weights in `runs/silky-t1/look-gru`.
