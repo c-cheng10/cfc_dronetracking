@@ -1,0 +1,8 @@
+pair     data     boxed  fired   conf FA/min vFA/min  conf on train/224
+live     native   80.5%  61.0%  51.0%   8.16    3.26   93.6%
+live     silky    91.5%  77.5%  68.2%   9.47    4.21   93.3%
+thin     silky    87.8%  76.2%  67.4%  10.67    5.33   93.6%
+control  silky    87.4%  78.2%  70.3%  12.41    6.20   94.4%
+freq     silky    87.8%  74.5%  65.2%   9.94    4.93   98.3%
+look     silky    87.8%  76.2%  67.8%  11.93    6.86   96.1%
+ours     silky    87.8%  79.3%  71.9%  15.71    9.69   92.1%

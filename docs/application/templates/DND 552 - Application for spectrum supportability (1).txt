@@ -1,0 +1,2212 @@
+[subform form1]
+  [subform Warning_Page]
+    WARNING
+    [subform dndSignature8]
+      National Defence
+      Défense nationale
+    DND 552-E - Application for Spectrum Supportability is categorized as either " CAN UNCLASSIFIED ", " CAN PROTECTED A ", " CAN PROTECTED B ", or " CAN CONFIDENTIAL " information once completed. In accordance with the National Defence Security Orders and Directives (NDSOD), Chapter 6: Security of Information and Standard 6: Security of Information Standards, DND and CAF information must be appropriately protected from unauthorized access, use, disclosure, modification, transmission, disposal or destruction throughout its lifecycle. When completed, " CAN PROTECTED B " forms MUST NOT BE SAVED UNENCRYPTED on any network, workstation drive or storage media, and MUST BE ENCRYPTED USING THE DND ISSUED PKI SMARTCARD . Forms that will be categorized as “ CAN PROTECTED C ” or classified , must not be completed on a DWAN or unclassified workstation. This form must either be handwritten or completed on the appropriate classified network (e.g. CSNI). This blank form can be transferred to a classified network by sending an email to: ++SJS JIIFC Data Transfer-EMIS CFIRI Transfert de données@SJS JIIFC@Ottawa-Hull < JIIFCDataTransfer@forces.gc.ca >. Failure to respect these requirements is a security incident that must be reported to the local ISSO, and may result in administrative or disciplinary measures.
+  [subform Page1]
+    Application for Spectrum Supportability
+    [subform equipment]
+      <FIELD textEdit name=to> To
+      <FIELD textEdit name=from> From (Office making request)
+      <FIELD dateTimeEdit name=date> Date (yyyy-mm-dd)
+      <FIELD textEdit name=equipmentNomenclature> 1. Equipment nomenclature and/or model number
+      [subform statusSupportability]
+        2. Status of supportability request (check one)
+        [exclGroup statusSupportabilityGrp]
+          <FIELD checkButton name=experimental options=Experimental research or exploratory development> Experimental research or exploratory development
+          <FIELD checkButton name=advanced options=Advanced or engineering development> Advanced or engineering development
+          <FIELD checkButton name=operational options=Operational> Operational
+      [subform generalInfo]
+        3. Equipment General information
+        [subform operations]
+          (a) Operations:
+          <FIELD checkButton name=operationsSpace options=1|0|2> Space
+          <FIELD checkButton name=operationsAir options=1|0|2> Air
+          <FIELD checkButton name=operationsGround options=1|0|2> Ground
+          <FIELD checkButton name=operationsSeaLakes options=1|0|2> Sea / Lakes
+          <FIELD checkButton name=operationsUnderwater options=1|0|2> Underwater
+          <FIELD checkButton name=operationsUnderground options=1|0|2> Underground
+          <FIELD checkButton name=operationsOther options=1|0|2> Other:
+          <FIELD textEdit name=operationsOtherSpecify> 
+        [subform platform]
+          (b) Platform Implementation:
+          <FIELD checkButton name=platformSatellite options=1|0|2> Satellite
+          <FIELD checkButton name=platformSpacecraft options=1|0|2> Spacecraft
+          <FIELD checkButton name=platformAircraft options=1|0|2> Aircraft
+          <FIELD checkButton name=platformDroneUav options=1|0|2> Drone / UAV
+          <FIELD checkButton name=platformShip options=1|0|2> Ship
+          <FIELD checkButton name=platformSubmarine options=1|0|2> Submarine
+          <FIELD checkButton name=platformStandAlone options=1|0|2> Stand Alone
+          <FIELD checkButton name=platformGroundedPlatform options=1|0|2> Ground Platform
+          <FIELD checkButton name=platformOther options=1|0|2> Other:
+          <FIELD textEdit name=platformOtherSpecify> 
+        <FIELD textEdit name=nameOfPlatform> 
+        [subform jamming]
+          (d) Does the radio have a jamming capability:
+          [exclGroup jammingGrp]
+            <FIELD checkButton name=yes options=1> Yes
+            <FIELD checkButton name=no options=2> No
+          (e) If yes, define jamming capabilities:
+          <FIELD checkButton name=sigint options=1|0|2> SIGINT
+          <FIELD checkButton name=elint options=1|0|2> ELINT
+          <FIELD checkButton name=protocol options=1|0|2> Protocol manipulation
+          <FIELD checkButton name=spoofing options=1|0|2> Spoofing
+          <FIELD checkButton name=other options=1|0|2> Other:
+          <FIELD textEdit name=otherSpecify> 
+        (c) Name of the platform:
+    [subform part1]
+      Part 1: Equipment Usage
+      <FIELD textEdit name=functionalPurpose> 4. Functional and purpose
+      <FIELD textEdit name=methodOperation> 5. Method of operation
+      <FIELD textEdit name=extendUse> 6. Extent of use
+      <FIELD textEdit name=operationalEnvironment> 7. Operational environment
+      <FIELD textEdit name=geoAreaExperimental> 8. Geographical area of experimental research, or developmental evaluation
+      <FIELD textEdit name=geoAreaOpUse> 9. Geographical area of operational use
+      <FIELD textEdit name=noOfEquipmentsInital> 10. Number of equipments in initial phase
+      <FIELD textEdit name=noOfEquipmentsOpUse> 11. Number of equipments planned for operational use
+      <FIELD textEdit name=operatingSimultaneously> 12. Number of these equipments operating simultaneously in the same electromagnetic environment
+      [subform targetDatesFor]
+        13. Target dates for:
+        <FIELD dateTimeEdit name=targetStartDateExperimental> (a) the start of experimental or developmental evaluation (yyyy-mm-dd)
+        <FIELD dateTimeEdit name=targetEndDateExperimental> (b) the end of experimental or developmental evaluation (yyyy-mm-dd)
+        <FIELD dateTimeEdit name=targetDateOpUse> (c) operational use (yyyy-mm-dd)
+      [subform complianceRfsp]
+        14. Compliance with requirements of the DND/CF Radio Frequency Safety Program (RFSP) In accordance with DAOD 3026-1 (Radio Frequency Safety Program) LCMMs, Procurement Officers and Project Managers are responsible for ensuring all radiofrequency (RF) devices under their control have been evaluated to establish the extent and type of RF hazards that may be associated with the devices.
+        [subform formalRequest]
+          <FIELD checkButton name=formalRequestIConfirm options=1|0|2> 
+          I confirm that a formal request to the RFSP TA at QETE has been made in accordance with DAOD 3026-0, DAOD 3026-1 and CFTO C-55-040-001/TS-002 to conduct an RF safety assessment for the relevant HERP, HERF and HERO requirements under
+          <FIELD textEdit name=qeteTaskNo> QETE task no.:
+          .
+        <FIELD textEdit name=complianceRfspName> Name
+        <FIELD textEdit name=complianceRfspPostion> Position
+        <FIELD textEdit name=complianceRfspUnitOrg> Unit / Organization
+        <FIELD textEdit name=complianceRfspPhone> Telephone
+        <FIELD textEdit name=complianceRfspEmail> Email
+        <FIELD dateTimeEdit name=complianceRfspDate> Date (yyyy-mm-dd)
+        <FIELD signature name=complianceRfsESig> Signature
+    Instructions for completing this form .
+  [subform Page2]
+    [subform transmitter]
+      Part 2: Transmitter
+      <FIELD textEdit name=serial> 
+      <FIELD button name=addRow> Add Page
+      <FIELD button name=removeRow> Remove Page
+      <FIELD textEdit name=transmitterNomenclatureManModelNo> 1. Nomenclature, Manufacturer’s Model No.:
+      <FIELD textEdit name=transmitterManufacturerName> 2. Manufacturer’s Name:
+      <FIELD textEdit name=transmitterInstallation> 3. Transmitter Installation:
+      <FIELD textEdit name=transmitterType> 4. Transmitter Type:
+      [subform transmitterTuningRange]
+        5. Tuning Range:
+        <FIELD numericEdit name=transmitterTuningRangeFmin> 
+        <FIELD choiceList name=transmitterTuningRangeFminFrequencyUnit options=|kHz|MHz|GHz> 
+        -
+        <FIELD numericEdit name=transmitterTuningRangeFmax> 
+        <FIELD choiceList name=transmitterTuningRangeFmaxFrequencyUnit options=|kHz|MHz|GHz> 
+      [subform transmitterMethodTuning]
+        <FIELD choiceList name=transmitterMethodTuningFill options=|Fixed Frequency (Non-Tunable)|Crystal-Controlled|Synthesizer (PLL/DDS)|Cavity Resonator|Manual/Analog|Software-Defined Radio (SDR)|Other : Insert comment Part 2, Section 25> 6. Method of Tuning:
+      <FIELD textEdit name=transmitterRFChannellingCapability> 7. RF Channelling Capability:
+      [subform transmitterEmissionDesignators]
+        8. Emission Designator(s):
+        <FIELD textEdit name=transmitterEd1 maxChars=9> 
+        <FIELD textEdit name=transmitterEd2 maxChars=9> 
+        <FIELD textEdit name=transmitterEd3 maxChars=9> 
+        <FIELD textEdit name=transmitterEd4 maxChars=9> 
+        <FIELD textEdit name=transmitterEd5 maxChars=9> 
+        <FIELD textEdit name=transmitterEd6 maxChars=9> 
+        <FIELD textEdit name=transmitterEd7 maxChars=9> 
+        <FIELD textEdit name=transmitterEd8 maxChars=9> 
+      [subform transmitterFreqTolerance]
+        <FIELD numericEdit name=transmitterFreqToleranceFill> 9. Frequency Tolerance:
+        <FIELD choiceList name=transmitterFreqToleranceFrequencyUnit options=ppm|Hz> 
+      [subform transmitterSpreadSpectrum]
+        11. Spread Spectrum:
+        [exclGroup transmitterSpreadSpectrumGrp]
+          <FIELD checkButton name=yes options=Yes> Yes
+          <FIELD checkButton name=no options=No> No
+      [subform transmitterFilterEmployed]
+        10. Filter Employed:
+        [exclGroup transmitterFilterEmployedGrp]
+          <FIELD checkButton name=yes options=Yes> Yes
+          <FIELD checkButton name=no options=No> No
+      [subform transmitterMaxBitRate]
+        <FIELD numericEdit name=transmitterMaxBitRateFill> 13. Maximum Bit Rate:
+        <FIELD choiceList name=transmitterMaxBitRateBitRateUnit options=|bps|Mbps> 
+      [subform transmitterEmissionBandwidth]
+        12. Emission Bandwidth:
+        [exclGroup transmitterEmissionBandwidthGrp]
+          <FIELD checkButton name=calculated options=Calculated> Calculated
+          <FIELD checkButton name=measured options=Measured> Measured
+        <FIELD numericEdit name=transmitterEbMinus3dB> (a) -3 dB
+        <FIELD choiceList name=transmitterEbMinus3dBFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=transmitterEbMinus20dB> (b) -20 dB
+        <FIELD choiceList name=transmitterEbMinus20dBFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=transmitterEbMinus40dB> (c) -40 dB
+        <FIELD choiceList name=transmitterEbMinus40dBFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=transmitterEbMinus60dB> (d) -60 dB
+        <FIELD choiceList name=transmitterEbMinus60dBFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=transmitterEbOccbw> (e) OCCBW
+        <FIELD choiceList name=transmitterEbOccbwFrequencyUnit options=|kHz|MHz|GHz> 
+      <FIELD textEdit name=transmitterModulationTechniquesCoding> 14. Modulation Techniques and Coding:
+      [subform transmitterManModulationFrequency]
+        <FIELD numericEdit name=transmitterManModulationFrequencyFill> 15. Maximum Modulation Frequency:
+        <FIELD choiceList name=transmitterManModulationFrequencyFrequency options=|kHz|MHz|GHz> 
+      [subform transmitterPreemphasis]
+        16. Pre-emphasis:
+        [exclGroup transmitterPreemphasisGrp]
+          <FIELD checkButton name=yes options=Yes> Yes
+          <FIELD checkButton name=no options=No> No
+      [subform transmitterPulseCharacteristics]
+        18. Pulse Characteristics:
+        <FIELD numericEdit name=transmitterPcRate> (a) Rate
+        pps
+        <FIELD numericEdit name=transmitterPcWidth> (b) Width
+        μsec
+        <FIELD numericEdit name=transmitterPcRiseTime> (c) Rise Time
+        μsec
+        <FIELD numericEdit name=transmitterPcFallTime> (d) Fall Time
+        μsec
+        <FIELD numericEdit name=transmitterPcCompRatio> (e) Comp Ratio
+        %
+      <FIELD numericEdit name=transmitterDevationRadio> 17. Deviation Ratio:
+      [subform transmitterPower]
+        19. Power:
+        <FIELD numericEdit name=transmitterPowerMean> (a) Mean
+        <FIELD choiceList name=transmitterPowerMeanPowerUnit options=|mW|W|kW> 
+        <FIELD numericEdit name=transmitterPowerPep> (b) PEP
+        <FIELD choiceList name=transmitterPowerPepPowerUnit options=|mW|W|kW> 
+      <FIELD textEdit name=transmitterOutputDevice> 20. Output Device:
+      [subform transmitterHarmonicLvl]
+        21. Harmonic Level:
+        <FIELD numericEdit name=transmitterHarmonicLvlSecond> (a) 2 nd
+        dB
+        <FIELD numericEdit name=transmitterHarmonicLvlThird> (b) 3 rd
+        dB
+        <FIELD numericEdit name=transmitterHarmonicLvlOther> (c) Other
+        dB
+      [subform NEEDTITLE]
+        22. Spurious
+        <FIELD numericEdit name=transmitterSpuriousLvl> (a) Value
+        dB
+        <FIELD numericEdit name=transmitterSpuriousLvlFrequency> (b) Frequency
+        <FIELD choiceList name=transmitterSpuriousLvlFrequencyUnit options=|kHz|MHz|GHz> 
+      <FIELD textEdit name=transmitterIsedApprovalNo> 23. ISED Type Approval No.:
+      <FIELD textEdit name=transmitterEquipmentFrequencyPlan> 24. Equipment Frequency Plan:
+      <FIELD textEdit name=transmitterRemarks> 25. Remarks:
+  [subform Page3]
+    [subform receiver]
+      Part 3: Receiver
+      <FIELD textEdit name=serial> 
+      <FIELD button name=addRow> Add Page
+      <FIELD button name=removeRow> Remove Page
+      <FIELD textEdit name=receiverNomenclatureManModelNo> 1. Nomenclature, Manufacturer’s Model No.:
+      <FIELD textEdit name=receiverManufacturerName> 2. Manufacturer’s Name:
+      <FIELD textEdit name=receiverInstallation> 3. Receiver Installation:
+      <FIELD textEdit name=receiverType> 4. Receiver Type:
+      [subform receiverTuningRange]
+        5. Tuning Range:
+        <FIELD numericEdit name=receiverTuningRangeFmin> 
+        <FIELD choiceList name=receiverTuningRangeFminFrequencyUnit options=|kHz|MHz|GHz> 
+        -
+        <FIELD numericEdit name=receiverTuningRangeFmax> 
+        <FIELD choiceList name=receiverTuningRangeFmaxFrequencyUnit options=|kHz|MHz|GHz> 
+      [subform receiverMethodTuning]
+        <FIELD choiceList name=receiverMethodTuningFill options=|Fixed Frequency (Non-Tunable)|Crystal-Controlled|Synthesizer (PLL/DDS)|Cavity Resonator|Manual/Analog|Software-Defined Radio (SDR)|Other : Insert comment Part 3, Section 22> 6. Method of Tuning:
+      <FIELD textEdit name=receiverRFChannellingCapability> 7. RF Channelling Capability:
+      [subform receiverEmissionDesignators]
+        8. Emission Designator(s):
+        <FIELD textEdit name=receiverEd1 maxChars=9> 
+        <FIELD textEdit name=receiverEd2 maxChars=9> 
+        <FIELD textEdit name=receiverEd3 maxChars=9> 
+        <FIELD textEdit name=receiverEd4 maxChars=9> 
+        <FIELD textEdit name=receiverEd5 maxChars=9> 
+        <FIELD textEdit name=receiverEd6 maxChars=9> 
+        <FIELD textEdit name=receiverEd7 maxChars=9> 
+        <FIELD textEdit name=receiverEd8 maxChars=9> 
+      [subform receiverFreqTolerance]
+        <FIELD numericEdit name=FreqToleranceFill> 9. Frequency Tolerance:
+        <FIELD choiceList name=FreqToleranceFrequency options=ppm|Hz> 
+      [subform receiverIfSelectivity]
+        10. IF Selectivity:
+        1 st
+        2 nd
+        3 rd
+        <FIELD numericEdit name=receiverIfSelectivityMinus3dBFirst> (a) -3 dB
+        <FIELD choiceList name=receiverIfSelectivityMinus3dBFirstFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus3dBSecond> 
+        <FIELD choiceList name=receiverIfSelectivityMinus3dBSecondFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus3dBThird> 
+        <FIELD choiceList name=receiverIfSelectivityMinus3dBThirdFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus20dBFirst> (b) -20 dB
+        <FIELD choiceList name=receiverIfSelectivityMinus20dBFirstFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus20dBSecond> 
+        <FIELD choiceList name=receiverIfSelectivityMinus20dBSecondFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus20dBThird> 
+        <FIELD choiceList name=receiverIfSelectivityMinus20dBThirdFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus60dBFirst> (c) -60 dB
+        <FIELD choiceList name=receiverIfSelectivityMinus60dBFirstFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus60dBSecond> 
+        <FIELD choiceList name=receiverIfSelectivityMinus60dBSecondFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfSelectivityMinus60dBThird> 
+        <FIELD choiceList name=receiverIfSelectivityMinus60dBBThirdFrequencyUnit options=|kHz|MHz|GHz> 
+      [subform receiverRfSelectvitiy]
+        11. RF Selectivity:
+        [exclGroup receiverRfSelectvitiyGrp]
+          <FIELD checkButton name=calculated options=Calculated> Calculated
+          <FIELD checkButton name=measured options=Measured> Measured
+        <FIELD numericEdit name=receiverRfSelectvitiyMinus3dB> (a) -3 dB
+        <FIELD choiceList name=receiverRfSelectvitiyMinus3dBFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverRfSelectvitiyMinus20dB> (b) -20 dB
+        <FIELD choiceList name=receiverRfSelectvitiyMinus20dBFrequencyUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverRfSelectvitiyMinus40dB> (c) -40 dB
+        <FIELD choiceList name=receiverRfSelectvitiyMinus40dBFrequencyUnit options=|kHz|MHz|GHz> 
+      [subform receiverIfFrequency]
+        12. IF Frequency:
+        <FIELD numericEdit name=receiverIfFrequencyFirst> (a) 1 st
+        <FIELD choiceList name=receiverIfFrequencyFirstUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfFrequencySecond> (b) 2 nd
+        <FIELD choiceList name=receiverIfFrequencySecondUnit options=|kHz|MHz|GHz> 
+        <FIELD numericEdit name=receiverIfFrequencyThird> (c) 3 rd
+        <FIELD choiceList name=receiverIfFrequencyThirdUnit options=|kHz|MHz|GHz> 
+      <FIELD textEdit name=receiverDfsmUseOnly1> 13. DFSM use only:
+      <FIELD textEdit name=receiverDfsmUseOnly2> 14. DFSM use only:
+      [subform receiverOscillatorTuned]
+        15. Oscillator Tuned:
+        1 st
+        2 nd
+        3 rd
+        (a) Above Tuned Frequency:
+        <FIELD checkButton name=aboveTunedFrequenceFirst options=1|0|2> 
+        <FIELD checkButton name=aboveTunedFrequenceSecond options=1|0|2> 
+        <FIELD checkButton name=aboveTunedFrequenceThird options=1|0|2> 
+        (b) Below Tuned Frequency:
+        <FIELD checkButton name=belowTunedFrequenceFirst options=1|0|2> 
+        <FIELD checkButton name=belowTunedFrequenceSecond options=1|0|2> 
+        <FIELD checkButton name=belowTunedFrequenceThird options=1|0|2> 
+        (c) Either Above or Below the Frequency:
+        <FIELD checkButton name=eitherAboveBelowFrequencyFirst options=1|0|2> 
+        <FIELD checkButton name=eitherAboveBelowFrequencySecond options=1|0|2> 
+        <FIELD checkButton name=eitherAboveBelowFrequencyThird options=1|0|2> 
+      <FIELD numericEdit name=receiverMaxBitRateFill> 16. Maximum Bit Rate:
+      <FIELD choiceList name=receiverMaxBitRateFillUnit options=|bps|Mbps> 
+      [subform receiverSensitivity]
+        17. Sensitivity:
+        <FIELD numericEdit name=receiverSensitivitySensitivity> (a) Sensitivity
+        dBm
+        <FIELD textEdit name=receiverSensitivityCriteria> (b) Criteria
+        <FIELD numericEdit name=receiverSensitivityNoiseFig> (c) Noise Fig
+        dB
+        <FIELD numericEdit name=receiverSensitivityNoiseTemp> (d) Noise Temp
+        Kelvin
+      [subform receiverdeEmphasis]
+        18. De-emphasis:
+        [exclGroup receiverdeEmphasisGrp]
+          <FIELD checkButton name=yes options=Yes> Yes
+          <FIELD checkButton name=no options=No> No
+      [subform receiverImageRejection]
+        <FIELD numericEdit name=receiverImageRejectionFill> 19. Image Rejection:
+        dB
+      [subform receiverSpuriousRejection]
+        <FIELD numericEdit name=receiverSpuriousRejectionFill> 20. Spurious Rejection:
+        dB
+      <FIELD textEdit name=receiverIsedApprovalNo> 21. ISED Type Approval No.:
+      <FIELD textEdit name=receiverRemarks> 22. Remarks:
+  [subform Page4]
+    [subform antenna]
+      Part 4: Antenna
+      <FIELD textEdit name=serial> 
+      <FIELD button name=addRow> Add Page
+      <FIELD button name=removeRow> Remove Page
+      [exclGroup transmittingReceiving]
+        <FIELD checkButton name=antennaTransmitting options=Transmitting Only> Transmitting Only
+        <FIELD checkButton name=antennaReceiving options=Receiving Only> Receiving Only
+        <FIELD checkButton name=antennaTransmittingReceiving options=Transmitting and Receiving> Transmitting and Receiving
+      <FIELD textEdit name=antennaNomenclatureManModelNo> 2. Nomenclature, Manufacturer’s Model No.:
+      <FIELD textEdit name=antennaManufacturerName> 3. Manufacturer’s Name:
+      [subform antennaFrequencyRange]
+        4. Frequency Range:
+        <FIELD numericEdit name=antennaFrequencyRangeFmin> 
+        <FIELD choiceList name=antennaFrequencyFminFrequencyUnit options=|kHz|MHz|GHz> 
+        -
+        <FIELD numericEdit name=antennaFrequencyRangeFmax> 
+        <FIELD choiceList name=antennaFrequencyRangeFmaxFrequencyUnit options=|kHz|MHz|GHz> 
+      <FIELD choiceList name=antennaType options=|Adaptive / Smart Antenna|Biconical|Blade Antenna|Bow-Tie|Cassegrain with Polarization Twisting|Cavity-Backed Slot|Chip Antenna|Cloverleaf|Conformal Array|Corner Reflector|Delta|Discone|End-Fed Wire|Folded Dipole|Fractal Antenna|Helical|Horizontal Dipole|Horizontal Log-Periodic|Horn Antenna|Inverted L|Inverted-F Antenna (IFA)|Loop Antenna|Microstrip Patch|MIMO Antenna|Monopole|NFC Antenna|Panel Array|Parabolic Dish|Phased Array|Planar Inverted-F (PIFA)|Rhombic|SATCOM Dome|Sloping V|Sloping Wire|Slot Antenna|Spiral|Sterba Curtain|Ultra-Wideband (UWB)|Vertical Dipole|Vertical Log-Periodic|V-Beam|Vivaldi|Wearable Patch|Whip|Yagi-Uda|Other : please insert the type in the remark section> 5. Type:
+      <FIELD choiceList name=antennaPolarization options=|Horizontal Polarization (HP)|Vertical Polarization (VP)|Right-Hand Circular Polarization (RHCP)|Left-Hand Circular Polarization (LHCP)|Elliptical Polarization|Slant Polarization> 6. Polarization:
+      [subform antennaScanCharacteristics]
+        7. Scan Characteristics:
+        <FIELD textEdit name=antennaScanCharacteristicsType> (a) Type
+        <FIELD textEdit name=antennaScanCharacteristicsVerticalScan> (b) Vertical Scan
+        <FIELD textEdit name=antennaScanCharacteristicsVerticalScanMaxElev> (1) Max Elev
+        <FIELD textEdit name=antennaScanCharacteristicsVerticalScanMinElev> (2) Min Elev
+        <FIELD textEdit name=antennaScanCharacteristicsVerticalScanScanRate> (3) Scan Rate
+        <FIELD textEdit name=antennaScanCharacteristicsHorizontalScan> c) Horizontal Scan
+        <FIELD textEdit name=antennaScanCharacteristicsHorizontalScanSector> (1) Sector Scanned
+        <FIELD textEdit name=antennaScanCharacteristicsHorizontalScanScanRate> (2) Scan Rate
+        (d) Sector Blanking
+        [exclGroup sectorBlankingGrp]
+          <FIELD checkButton name=yes options=Yes> Yes
+          <FIELD checkButton name=no options=No> No
+      [subform antennaGain]
+        8. Gain:
+        <FIELD numericEdit name=antennaGainMainBeam> (a) Main Beam
+        <FIELD choiceList name=antennaGainMainBeamAntennaUnit options=|dBi|dBic|dBd> 
+        <FIELD textEdit name=antennaGainFirstMajorSideLobe> (b) 1 st Major Side Lobe
+      [subform antennaBeamWidth]
+        9. Beamwidth:
+        <FIELD numericEdit name=antennaBeamWidthHorizontal> (a) Horizontal
+        <FIELD numericEdit name=antennaBeamWidthVertical> (b) Vertical
+        °
+        °
+      <FIELD textEdit name=antennaRemarks> 10. Remarks:
+  [subform Page5]
+    [subform diagram]
+      Part 5: Diagram
+      <FIELD textEdit name=serial> 
+      <FIELD button name=addRow> Add New Image Section
+      <FIELD button name=removeRow> Remove Image Section
+      <FIELD imageEdit name=diagramImage> Click on the space below to add your line diagram image (file size must be exceed 550 KB)
+      <FIELD button name=clearImage> Clear This Image
+  [subform Page6]
+    [subform frequencyPt5]
+      Part 6: Frequency
+      <FIELD textEdit name=serial> 
+      <FIELD numericEdit name=frequencyFill> 
+      <FIELD choiceList name=frequency options=|kHz|MHz|GHz> 
+      Antenna #:
+      <FIELD choiceList name=antennaRef> 
+      <FIELD button name=addRow> Add Page
+      <FIELD button name=removeRow> Remove Page
+      [subform column1]
+        [subform header]
+          Azimth plane
+          Elevation plane
+          Angle (deg)
+          Attenuation (dB)
+          Angle (deg)
+          Attenuation (dB)
+        [subform row]
+          0
+          <FIELD numericEdit name=azimthAttenuation> 
+          0
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          1
+          <FIELD numericEdit name=azimthAttenuation> 
+          1
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          2
+          <FIELD numericEdit name=azimthAttenuation> 
+          2
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          3
+          <FIELD numericEdit name=azimthAttenuation> 
+          3
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          4
+          <FIELD numericEdit name=azimthAttenuation> 
+          4
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          5
+          <FIELD numericEdit name=azimthAttenuation> 
+          5
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          6
+          <FIELD numericEdit name=azimthAttenuation> 
+          6
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          7
+          <FIELD numericEdit name=azimthAttenuation> 
+          7
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          8
+          <FIELD numericEdit name=azimthAttenuation> 
+          8
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          9
+          <FIELD numericEdit name=azimthAttenuation> 
+          9
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          10
+          <FIELD numericEdit name=azimthAttenuation> 
+          10
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          11
+          <FIELD numericEdit name=azimthAttenuation> 
+          11
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          12
+          <FIELD numericEdit name=azimthAttenuation> 
+          12
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          13
+          <FIELD numericEdit name=azimthAttenuation> 
+          13
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          14
+          <FIELD numericEdit name=azimthAttenuation> 
+          14
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          15
+          <FIELD numericEdit name=azimthAttenuation> 
+          15
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          16
+          <FIELD numericEdit name=azimthAttenuation> 
+          16
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          17
+          <FIELD numericEdit name=azimthAttenuation> 
+          17
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          18
+          <FIELD numericEdit name=azimthAttenuation> 
+          18
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          19
+          <FIELD numericEdit name=azimthAttenuation> 
+          19
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          20
+          <FIELD numericEdit name=azimthAttenuation> 
+          20
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          21
+          <FIELD numericEdit name=azimthAttenuation> 
+          21
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          22
+          <FIELD numericEdit name=azimthAttenuation> 
+          22
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          23
+          <FIELD numericEdit name=azimthAttenuation> 
+          23
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          24
+          <FIELD numericEdit name=azimthAttenuation> 
+          24
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          25
+          <FIELD numericEdit name=azimthAttenuation> 
+          25
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          26
+          <FIELD numericEdit name=azimthAttenuation> 
+          26
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          27
+          <FIELD numericEdit name=azimthAttenuation> 
+          27
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          28
+          <FIELD numericEdit name=azimthAttenuation> 
+          28
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          29
+          <FIELD numericEdit name=azimthAttenuation> 
+          29
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          30
+          <FIELD numericEdit name=azimthAttenuation> 
+          30
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          31
+          <FIELD numericEdit name=azimthAttenuation> 
+          31
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          32
+          <FIELD numericEdit name=azimthAttenuation> 
+          32
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          33
+          <FIELD numericEdit name=azimthAttenuation> 
+          33
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          34
+          <FIELD numericEdit name=azimthAttenuation> 
+          34
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          35
+          <FIELD numericEdit name=azimthAttenuation> 
+          35
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          36
+          <FIELD numericEdit name=azimthAttenuation> 
+          36
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          37
+          <FIELD numericEdit name=azimthAttenuation> 
+          37
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          38
+          <FIELD numericEdit name=azimthAttenuation> 
+          38
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          39
+          <FIELD numericEdit name=azimthAttenuation> 
+          39
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          40
+          <FIELD numericEdit name=azimthAttenuation> 
+          40
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          41
+          <FIELD numericEdit name=azimthAttenuation> 
+          41
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          42
+          <FIELD numericEdit name=azimthAttenuation> 
+          42
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          43
+          <FIELD numericEdit name=azimthAttenuation> 
+          43
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          44
+          <FIELD numericEdit name=azimthAttenuation> 
+          44
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          45
+          <FIELD numericEdit name=azimthAttenuation> 
+          45
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          46
+          <FIELD numericEdit name=azimthAttenuation> 
+          46
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          47
+          <FIELD numericEdit name=azimthAttenuation> 
+          47
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          48
+          <FIELD numericEdit name=azimthAttenuation> 
+          48
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          49
+          <FIELD numericEdit name=azimthAttenuation> 
+          49
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          50
+          <FIELD numericEdit name=azimthAttenuation> 
+          50
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          51
+          <FIELD numericEdit name=azimthAttenuation> 
+          51
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          52
+          <FIELD numericEdit name=azimthAttenuation> 
+          52
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          53
+          <FIELD numericEdit name=azimthAttenuation> 
+          53
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          54
+          <FIELD numericEdit name=azimthAttenuation> 
+          54
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          55
+          <FIELD numericEdit name=azimthAttenuation> 
+          55
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          56
+          <FIELD numericEdit name=azimthAttenuation> 
+          56
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          57
+          <FIELD numericEdit name=azimthAttenuation> 
+          57
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          58
+          <FIELD numericEdit name=azimthAttenuation> 
+          58
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          59
+          <FIELD numericEdit name=azimthAttenuation> 
+          59
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          60
+          <FIELD numericEdit name=azimthAttenuation> 
+          60
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          61
+          <FIELD numericEdit name=azimthAttenuation> 
+          61
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          62
+          <FIELD numericEdit name=azimthAttenuation> 
+          62
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          63
+          <FIELD numericEdit name=azimthAttenuation> 
+          63
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          64
+          <FIELD numericEdit name=azimthAttenuation> 
+          64
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          65
+          <FIELD numericEdit name=azimthAttenuation> 
+          65
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          66
+          <FIELD numericEdit name=azimthAttenuation> 
+          66
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          67
+          <FIELD numericEdit name=azimthAttenuation> 
+          67
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          68
+          <FIELD numericEdit name=azimthAttenuation> 
+          68
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          69
+          <FIELD numericEdit name=azimthAttenuation> 
+          69
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          70
+          <FIELD numericEdit name=azimthAttenuation> 
+          70
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          71
+          <FIELD numericEdit name=azimthAttenuation> 
+          71
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          72
+          <FIELD numericEdit name=azimthAttenuation> 
+          72
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          73
+          <FIELD numericEdit name=azimthAttenuation> 
+          73
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          74
+          <FIELD numericEdit name=azimthAttenuation> 
+          74
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          75
+          <FIELD numericEdit name=azimthAttenuation> 
+          75
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          76
+          <FIELD numericEdit name=azimthAttenuation> 
+          76
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          77
+          <FIELD numericEdit name=azimthAttenuation> 
+          77
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          78
+          <FIELD numericEdit name=azimthAttenuation> 
+          78
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          79
+          <FIELD numericEdit name=azimthAttenuation> 
+          79
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          80
+          <FIELD numericEdit name=azimthAttenuation> 
+          80
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          81
+          <FIELD numericEdit name=azimthAttenuation> 
+          81
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          82
+          <FIELD numericEdit name=azimthAttenuation> 
+          82
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          83
+          <FIELD numericEdit name=azimthAttenuation> 
+          83
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          84
+          <FIELD numericEdit name=azimthAttenuation> 
+          84
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          85
+          <FIELD numericEdit name=azimthAttenuation> 
+          85
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          86
+          <FIELD numericEdit name=azimthAttenuation> 
+          86
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          87
+          <FIELD numericEdit name=azimthAttenuation> 
+          87
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          88
+          <FIELD numericEdit name=azimthAttenuation> 
+          88
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          89
+          <FIELD numericEdit name=azimthAttenuation> 
+          89
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          90
+          <FIELD numericEdit name=azimthAttenuation> 
+          90
+          <FIELD numericEdit name=elevationAttenuation> 
+      [subform column2]
+        [subform header]
+          Azimth plane
+          Elevation plane
+          Angle (deg)
+          Attenuation (dB)
+          Angle (deg)
+          Attenuation (dB)
+        [subform row]
+          91
+          <FIELD numericEdit name=azimthAttenuation> 
+          91
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          92
+          <FIELD numericEdit name=azimthAttenuation> 
+          92
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          93
+          <FIELD numericEdit name=azimthAttenuation> 
+          93
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          94
+          <FIELD numericEdit name=azimthAttenuation> 
+          94
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          95
+          <FIELD numericEdit name=azimthAttenuation> 
+          95
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          96
+          <FIELD numericEdit name=azimthAttenuation> 
+          96
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          97
+          <FIELD numericEdit name=azimthAttenuation> 
+          97
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          98
+          <FIELD numericEdit name=azimthAttenuation> 
+          98
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          99
+          <FIELD numericEdit name=azimthAttenuation> 
+          99
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          100
+          <FIELD numericEdit name=azimthAttenuation> 
+          100
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          101
+          <FIELD numericEdit name=azimthAttenuation> 
+          101
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          102
+          <FIELD numericEdit name=azimthAttenuation> 
+          102
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          103
+          <FIELD numericEdit name=azimthAttenuation> 
+          103
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          104
+          <FIELD numericEdit name=azimthAttenuation> 
+          104
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          105
+          <FIELD numericEdit name=azimthAttenuation> 
+          105
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          106
+          <FIELD numericEdit name=azimthAttenuation> 
+          106
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          107
+          <FIELD numericEdit name=azimthAttenuation> 
+          107
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          108
+          <FIELD numericEdit name=azimthAttenuation> 
+          108
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          109
+          <FIELD numericEdit name=azimthAttenuation> 
+          109
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          110
+          <FIELD numericEdit name=azimthAttenuation> 
+          110
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          111
+          <FIELD numericEdit name=azimthAttenuation> 
+          111
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          112
+          <FIELD numericEdit name=azimthAttenuation> 
+          112
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          113
+          <FIELD numericEdit name=azimthAttenuation> 
+          113
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          114
+          <FIELD numericEdit name=azimthAttenuation> 
+          114
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          115
+          <FIELD numericEdit name=azimthAttenuation> 
+          115
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          116
+          <FIELD numericEdit name=azimthAttenuation> 
+          116
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          117
+          <FIELD numericEdit name=azimthAttenuation> 
+          117
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          118
+          <FIELD numericEdit name=azimthAttenuation> 
+          118
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          119
+          <FIELD numericEdit name=azimthAttenuation> 
+          119
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          120
+          <FIELD numericEdit name=azimthAttenuation> 
+          120
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          121
+          <FIELD numericEdit name=azimthAttenuation> 
+          121
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          122
+          <FIELD numericEdit name=azimthAttenuation> 
+          122
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          123
+          <FIELD numericEdit name=azimthAttenuation> 
+          123
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          124
+          <FIELD numericEdit name=azimthAttenuation> 
+          124
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          125
+          <FIELD numericEdit name=azimthAttenuation> 
+          125
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          126
+          <FIELD numericEdit name=azimthAttenuation> 
+          126
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          127
+          <FIELD numericEdit name=azimthAttenuation> 
+          127
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          128
+          <FIELD numericEdit name=azimthAttenuation> 
+          128
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          129
+          <FIELD numericEdit name=azimthAttenuation> 
+          129
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          130
+          <FIELD numericEdit name=azimthAttenuation> 
+          130
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          131
+          <FIELD numericEdit name=azimthAttenuation> 
+          131
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          132
+          <FIELD numericEdit name=azimthAttenuation> 
+          132
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          133
+          <FIELD numericEdit name=azimthAttenuation> 
+          133
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          134
+          <FIELD numericEdit name=azimthAttenuation> 
+          134
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          135
+          <FIELD numericEdit name=azimthAttenuation> 
+          135
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          136
+          <FIELD numericEdit name=azimthAttenuation> 
+          136
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          137
+          <FIELD numericEdit name=azimthAttenuation> 
+          137
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          138
+          <FIELD numericEdit name=azimthAttenuation> 
+          138
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          139
+          <FIELD numericEdit name=azimthAttenuation> 
+          139
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          140
+          <FIELD numericEdit name=azimthAttenuation> 
+          140
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          141
+          <FIELD numericEdit name=azimthAttenuation> 
+          141
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          142
+          <FIELD numericEdit name=azimthAttenuation> 
+          142
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          143
+          <FIELD numericEdit name=azimthAttenuation> 
+          143
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          144
+          <FIELD numericEdit name=azimthAttenuation> 
+          144
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          145
+          <FIELD numericEdit name=azimthAttenuation> 
+          145
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          146
+          <FIELD numericEdit name=azimthAttenuation> 
+          146
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          147
+          <FIELD numericEdit name=azimthAttenuation> 
+          147
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          148
+          <FIELD numericEdit name=azimthAttenuation> 
+          148
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          149
+          <FIELD numericEdit name=azimthAttenuation> 
+          149
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          150
+          <FIELD numericEdit name=azimthAttenuation> 
+          150
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          151
+          <FIELD numericEdit name=azimthAttenuation> 
+          151
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          152
+          <FIELD numericEdit name=azimthAttenuation> 
+          152
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          153
+          <FIELD numericEdit name=azimthAttenuation> 
+          153
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          154
+          <FIELD numericEdit name=azimthAttenuation> 
+          154
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          155
+          <FIELD numericEdit name=azimthAttenuation> 
+          155
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          156
+          <FIELD numericEdit name=azimthAttenuation> 
+          156
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          157
+          <FIELD numericEdit name=azimthAttenuation> 
+          157
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          158
+          <FIELD numericEdit name=azimthAttenuation> 
+          158
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          159
+          <FIELD numericEdit name=azimthAttenuation> 
+          159
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          160
+          <FIELD numericEdit name=azimthAttenuation> 
+          160
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          161
+          <FIELD numericEdit name=azimthAttenuation> 
+          161
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          162
+          <FIELD numericEdit name=azimthAttenuation> 
+          162
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          163
+          <FIELD numericEdit name=azimthAttenuation> 
+          163
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          164
+          <FIELD numericEdit name=azimthAttenuation> 
+          164
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          165
+          <FIELD numericEdit name=azimthAttenuation> 
+          165
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          166
+          <FIELD numericEdit name=azimthAttenuation> 
+          166
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          167
+          <FIELD numericEdit name=azimthAttenuation> 
+          167
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          168
+          <FIELD numericEdit name=azimthAttenuation> 
+          168
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          169
+          <FIELD numericEdit name=azimthAttenuation> 
+          169
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          170
+          <FIELD numericEdit name=azimthAttenuation> 
+          170
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          171
+          <FIELD numericEdit name=azimthAttenuation> 
+          171
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          172
+          <FIELD numericEdit name=azimthAttenuation> 
+          172
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          173
+          <FIELD numericEdit name=azimthAttenuation> 
+          173
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          174
+          <FIELD numericEdit name=azimthAttenuation> 
+          174
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          175
+          <FIELD numericEdit name=azimthAttenuation> 
+          175
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          176
+          <FIELD numericEdit name=azimthAttenuation> 
+          176
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          177
+          <FIELD numericEdit name=azimthAttenuation> 
+          177
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          178
+          <FIELD numericEdit name=azimthAttenuation> 
+          178
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          179
+          <FIELD numericEdit name=azimthAttenuation> 
+          179
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          180
+          <FIELD numericEdit name=azimthAttenuation> 
+          180
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          181
+          <FIELD numericEdit name=azimthAttenuation> 
+          181
+          <FIELD numericEdit name=elevationAttenuation> 
+      [subform column3]
+        [subform header]
+          Azimth plane
+          Elevation plane
+          Angle (deg)
+          Attenuation (dB)
+          Angle (deg)
+          Attenuation (dB)
+        [subform row]
+          182
+          <FIELD numericEdit name=azimthAttenuation> 
+          182
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          183
+          <FIELD numericEdit name=azimthAttenuation> 
+          183
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          184
+          <FIELD numericEdit name=azimthAttenuation> 
+          184
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          185
+          <FIELD numericEdit name=azimthAttenuation> 
+          185
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          186
+          <FIELD numericEdit name=azimthAttenuation> 
+          186
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          187
+          <FIELD numericEdit name=azimthAttenuation> 
+          187
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          188
+          <FIELD numericEdit name=azimthAttenuation> 
+          188
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          189
+          <FIELD numericEdit name=azimthAttenuation> 
+          189
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          190
+          <FIELD numericEdit name=azimthAttenuation> 
+          190
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          191
+          <FIELD numericEdit name=azimthAttenuation> 
+          191
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          192
+          <FIELD numericEdit name=azimthAttenuation> 
+          192
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          193
+          <FIELD numericEdit name=azimthAttenuation> 
+          193
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          194
+          <FIELD numericEdit name=azimthAttenuation> 
+          194
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          195
+          <FIELD numericEdit name=azimthAttenuation> 
+          195
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          196
+          <FIELD numericEdit name=azimthAttenuation> 
+          196
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          197
+          <FIELD numericEdit name=azimthAttenuation> 
+          197
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          198
+          <FIELD numericEdit name=azimthAttenuation> 
+          198
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          199
+          <FIELD numericEdit name=azimthAttenuation> 
+          199
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          200
+          <FIELD numericEdit name=azimthAttenuation> 
+          200
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          201
+          <FIELD numericEdit name=azimthAttenuation> 
+          201
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          202
+          <FIELD numericEdit name=azimthAttenuation> 
+          202
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          203
+          <FIELD numericEdit name=azimthAttenuation> 
+          203
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          204
+          <FIELD numericEdit name=azimthAttenuation> 
+          204
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          205
+          <FIELD numericEdit name=azimthAttenuation> 
+          205
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          206
+          <FIELD numericEdit name=azimthAttenuation> 
+          206
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          207
+          <FIELD numericEdit name=azimthAttenuation> 
+          207
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          208
+          <FIELD numericEdit name=azimthAttenuation> 
+          208
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          209
+          <FIELD numericEdit name=azimthAttenuation> 
+          209
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          210
+          <FIELD numericEdit name=azimthAttenuation> 
+          210
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          211
+          <FIELD numericEdit name=azimthAttenuation> 
+          211
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          212
+          <FIELD numericEdit name=azimthAttenuation> 
+          212
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          213
+          <FIELD numericEdit name=azimthAttenuation> 
+          213
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          214
+          <FIELD numericEdit name=azimthAttenuation> 
+          214
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          215
+          <FIELD numericEdit name=azimthAttenuation> 
+          215
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          216
+          <FIELD numericEdit name=azimthAttenuation> 
+          216
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          217
+          <FIELD numericEdit name=azimthAttenuation> 
+          217
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          218
+          <FIELD numericEdit name=azimthAttenuation> 
+          218
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          219
+          <FIELD numericEdit name=azimthAttenuation> 
+          219
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          220
+          <FIELD numericEdit name=azimthAttenuation> 
+          220
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          221
+          <FIELD numericEdit name=azimthAttenuation> 
+          221
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          222
+          <FIELD numericEdit name=azimthAttenuation> 
+          222
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          223
+          <FIELD numericEdit name=azimthAttenuation> 
+          223
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          224
+          <FIELD numericEdit name=azimthAttenuation> 
+          224
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          225
+          <FIELD numericEdit name=azimthAttenuation> 
+          225
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          226
+          <FIELD numericEdit name=azimthAttenuation> 
+          226
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          227
+          <FIELD numericEdit name=azimthAttenuation> 
+          227
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          228
+          <FIELD numericEdit name=azimthAttenuation> 
+          228
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          229
+          <FIELD numericEdit name=azimthAttenuation> 
+          229
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          230
+          <FIELD numericEdit name=azimthAttenuation> 
+          230
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          231
+          <FIELD numericEdit name=azimthAttenuation> 
+          231
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          232
+          <FIELD numericEdit name=azimthAttenuation> 
+          232
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          233
+          <FIELD numericEdit name=azimthAttenuation> 
+          233
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          234
+          <FIELD numericEdit name=azimthAttenuation> 
+          234
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          235
+          <FIELD numericEdit name=azimthAttenuation> 
+          235
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          236
+          <FIELD numericEdit name=azimthAttenuation> 
+          236
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          237
+          <FIELD numericEdit name=azimthAttenuation> 
+          237
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          238
+          <FIELD numericEdit name=azimthAttenuation> 
+          238
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          239
+          <FIELD numericEdit name=azimthAttenuation> 
+          239
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          240
+          <FIELD numericEdit name=azimthAttenuation> 
+          240
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          241
+          <FIELD numericEdit name=azimthAttenuation> 
+          241
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          242
+          <FIELD numericEdit name=azimthAttenuation> 
+          242
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          243
+          <FIELD numericEdit name=azimthAttenuation> 
+          243
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          244
+          <FIELD numericEdit name=azimthAttenuation> 
+          244
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          245
+          <FIELD numericEdit name=azimthAttenuation> 
+          245
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          246
+          <FIELD numericEdit name=azimthAttenuation> 
+          246
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          247
+          <FIELD numericEdit name=azimthAttenuation> 
+          247
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          248
+          <FIELD numericEdit name=azimthAttenuation> 
+          248
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          249
+          <FIELD numericEdit name=azimthAttenuation> 
+          249
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          250
+          <FIELD numericEdit name=azimthAttenuation> 
+          250
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          251
+          <FIELD numericEdit name=azimthAttenuation> 
+          251
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          252
+          <FIELD numericEdit name=azimthAttenuation> 
+          252
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          253
+          <FIELD numericEdit name=azimthAttenuation> 
+          253
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          254
+          <FIELD numericEdit name=azimthAttenuation> 
+          254
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          255
+          <FIELD numericEdit name=azimthAttenuation> 
+          255
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          256
+          <FIELD numericEdit name=azimthAttenuation> 
+          256
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          257
+          <FIELD numericEdit name=azimthAttenuation> 
+          257
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          258
+          <FIELD numericEdit name=azimthAttenuation> 
+          258
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          259
+          <FIELD numericEdit name=azimthAttenuation> 
+          259
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          260
+          <FIELD numericEdit name=azimthAttenuation> 
+          260
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          261
+          <FIELD numericEdit name=azimthAttenuation> 
+          261
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          262
+          <FIELD numericEdit name=azimthAttenuation> 
+          262
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          263
+          <FIELD numericEdit name=azimthAttenuation> 
+          263
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          264
+          <FIELD numericEdit name=azimthAttenuation> 
+          264
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          265
+          <FIELD numericEdit name=azimthAttenuation> 
+          265
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          266
+          <FIELD numericEdit name=azimthAttenuation> 
+          266
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          267
+          <FIELD numericEdit name=azimthAttenuation> 
+          267
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          268
+          <FIELD numericEdit name=azimthAttenuation> 
+          268
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          269
+          <FIELD numericEdit name=azimthAttenuation> 
+          269
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          270
+          <FIELD numericEdit name=azimthAttenuation> 
+          270
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          271
+          <FIELD numericEdit name=azimthAttenuation> 
+          271
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          272
+          <FIELD numericEdit name=azimthAttenuation> 
+          272
+          <FIELD numericEdit name=elevationAttenuation> 
+      [subform column4]
+        [subform header]
+          Azimth plane
+          Elevation plane
+          Angle (deg)
+          Attenuation (dB)
+          Angle (deg)
+          Attenuation (dB)
+        [subform row]
+          273
+          <FIELD numericEdit name=azimthAttenuation> 
+          273
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          274
+          <FIELD numericEdit name=azimthAttenuation> 
+          274
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          275
+          <FIELD numericEdit name=azimthAttenuation> 
+          275
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          276
+          <FIELD numericEdit name=azimthAttenuation> 
+          276
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          277
+          <FIELD numericEdit name=azimthAttenuation> 
+          277
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          278
+          <FIELD numericEdit name=azimthAttenuation> 
+          278
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          279
+          <FIELD numericEdit name=azimthAttenuation> 
+          279
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          280
+          <FIELD numericEdit name=azimthAttenuation> 
+          280
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          281
+          <FIELD numericEdit name=azimthAttenuation> 
+          281
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          282
+          <FIELD numericEdit name=azimthAttenuation> 
+          282
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          283
+          <FIELD numericEdit name=azimthAttenuation> 
+          283
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          284
+          <FIELD numericEdit name=azimthAttenuation> 
+          284
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          285
+          <FIELD numericEdit name=azimthAttenuation> 
+          285
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          286
+          <FIELD numericEdit name=azimthAttenuation> 
+          286
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          287
+          <FIELD numericEdit name=azimthAttenuation> 
+          287
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          288
+          <FIELD numericEdit name=azimthAttenuation> 
+          288
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          289
+          <FIELD numericEdit name=azimthAttenuation> 
+          289
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          290
+          <FIELD numericEdit name=azimthAttenuation> 
+          290
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          291
+          <FIELD numericEdit name=azimthAttenuation> 
+          291
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          292
+          <FIELD numericEdit name=azimthAttenuation> 
+          292
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          293
+          <FIELD numericEdit name=azimthAttenuation> 
+          293
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          294
+          <FIELD numericEdit name=azimthAttenuation> 
+          294
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          295
+          <FIELD numericEdit name=azimthAttenuation> 
+          295
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          296
+          <FIELD numericEdit name=azimthAttenuation> 
+          296
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          297
+          <FIELD numericEdit name=azimthAttenuation> 
+          297
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          298
+          <FIELD numericEdit name=azimthAttenuation> 
+          298
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          299
+          <FIELD numericEdit name=azimthAttenuation> 
+          299
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          300
+          <FIELD numericEdit name=azimthAttenuation> 
+          300
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          301
+          <FIELD numericEdit name=azimthAttenuation> 
+          301
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          302
+          <FIELD numericEdit name=azimthAttenuation> 
+          302
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          303
+          <FIELD numericEdit name=azimthAttenuation> 
+          303
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          304
+          <FIELD numericEdit name=azimthAttenuation> 
+          304
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          305
+          <FIELD numericEdit name=azimthAttenuation> 
+          305
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          306
+          <FIELD numericEdit name=azimthAttenuation> 
+          306
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          307
+          <FIELD numericEdit name=azimthAttenuation> 
+          307
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          308
+          <FIELD numericEdit name=azimthAttenuation> 
+          308
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          309
+          <FIELD numericEdit name=azimthAttenuation> 
+          309
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          310
+          <FIELD numericEdit name=azimthAttenuation> 
+          310
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          311
+          <FIELD numericEdit name=azimthAttenuation> 
+          311
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          312
+          <FIELD numericEdit name=azimthAttenuation> 
+          312
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          313
+          <FIELD numericEdit name=azimthAttenuation> 
+          313
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          314
+          <FIELD numericEdit name=azimthAttenuation> 
+          314
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          315
+          <FIELD numericEdit name=azimthAttenuation> 
+          315
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          316
+          <FIELD numericEdit name=azimthAttenuation> 
+          316
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          317
+          <FIELD numericEdit name=azimthAttenuation> 
+          317
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          318
+          <FIELD numericEdit name=azimthAttenuation> 
+          318
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          319
+          <FIELD numericEdit name=azimthAttenuation> 
+          319
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          320
+          <FIELD numericEdit name=azimthAttenuation> 
+          320
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          321
+          <FIELD numericEdit name=azimthAttenuation> 
+          321
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          322
+          <FIELD numericEdit name=azimthAttenuation> 
+          322
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          323
+          <FIELD numericEdit name=azimthAttenuation> 
+          323
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          324
+          <FIELD numericEdit name=azimthAttenuation> 
+          324
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          325
+          <FIELD numericEdit name=azimthAttenuation> 
+          325
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          326
+          <FIELD numericEdit name=azimthAttenuation> 
+          326
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          327
+          <FIELD numericEdit name=azimthAttenuation> 
+          327
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          328
+          <FIELD numericEdit name=azimthAttenuation> 
+          328
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          329
+          <FIELD numericEdit name=azimthAttenuation> 
+          329
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          330
+          <FIELD numericEdit name=azimthAttenuation> 
+          330
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          331
+          <FIELD numericEdit name=azimthAttenuation> 
+          331
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          332
+          <FIELD numericEdit name=azimthAttenuation> 
+          332
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          333
+          <FIELD numericEdit name=azimthAttenuation> 
+          333
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          334
+          <FIELD numericEdit name=azimthAttenuation> 
+          334
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          335
+          <FIELD numericEdit name=azimthAttenuation> 
+          335
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          336
+          <FIELD numericEdit name=azimthAttenuation> 
+          336
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          337
+          <FIELD numericEdit name=azimthAttenuation> 
+          337
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          338
+          <FIELD numericEdit name=azimthAttenuation> 
+          338
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          339
+          <FIELD numericEdit name=azimthAttenuation> 
+          339
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          340
+          <FIELD numericEdit name=azimthAttenuation> 
+          340
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          341
+          <FIELD numericEdit name=azimthAttenuation> 
+          341
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          342
+          <FIELD numericEdit name=azimthAttenuation> 
+          342
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          343
+          <FIELD numericEdit name=azimthAttenuation> 
+          343
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          344
+          <FIELD numericEdit name=azimthAttenuation> 
+          344
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          345
+          <FIELD numericEdit name=azimthAttenuation> 
+          345
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          346
+          <FIELD numericEdit name=azimthAttenuation> 
+          346
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          347
+          <FIELD numericEdit name=azimthAttenuation> 
+          347
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          348
+          <FIELD numericEdit name=azimthAttenuation> 
+          348
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          349
+          <FIELD numericEdit name=azimthAttenuation> 
+          349
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          350
+          <FIELD numericEdit name=azimthAttenuation> 
+          350
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          351
+          <FIELD numericEdit name=azimthAttenuation> 
+          351
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          352
+          <FIELD numericEdit name=azimthAttenuation> 
+          352
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          353
+          <FIELD numericEdit name=azimthAttenuation> 
+          352
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          354
+          <FIELD numericEdit name=azimthAttenuation> 
+          354
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          355
+          <FIELD numericEdit name=azimthAttenuation> 
+          355
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          356
+          <FIELD numericEdit name=azimthAttenuation> 
+          356
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          357
+          <FIELD numericEdit name=azimthAttenuation> 
+          357
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          358
+          <FIELD numericEdit name=azimthAttenuation> 
+          358
+          <FIELD numericEdit name=elevationAttenuation> 
+        [subform row]
+          359
+          <FIELD numericEdit name=azimthAttenuation> 
+          359
+          <FIELD numericEdit name=elevationAttenuation> 
+      <FIELD numericEdit name=antennaValidateHIDDEN> 

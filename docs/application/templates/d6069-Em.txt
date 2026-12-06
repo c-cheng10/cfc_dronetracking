@@ -1,0 +1,1106 @@
+[subform form1]
+  [subform Page1]
+    [subform DND_Signature_8]
+      National Defence
+      Défense nationale
+    Application and Participant Agreement for the Counter Uncrewed Aerial Systems (CUAS) 2027 (Urban) Sandbox
+    <FIELD textEdit name=companyName> Company name
+    <FIELD textEdit name=solutionTitle> Solution title
+    [subform multipleSub]
+      Multiple Submissions from one Applicant, and Restrictions for Prior Demonstrations to RCMP/DND/CAF
+      Multiple submissions from one applicant are permitted, provided the solutions are thoroughly different from each other and not simply a variation of the same method or technology. Each solution must be submitted with its own complete application package.
+      <FIELD choiceList name=noOfSolutionsStart options=1|2|3|4|5|6|7|8|9|10> Indicate how many solutions your company is submitting: This is Application Number
+      of
+      <FIELD choiceList name=noOfSolutionsEnd options=1|2|3|4|5|6|7|8|9|10> for this company.
+      Prior demonstration to RCMP/DND/CAF . Please note that if your solution or a variant of it has been previously demonstrated to RCMP/DND/CAF you will need to complete section 9.3 to substantiate why RCMP/DND/CAF should consider your application to attend this Sandbox.
+    [subform sandboxCriteria]
+      Sandbox Criteria vs End-State Operational Requirements
+      The criteria used in this Application Form represent the limitations and desired characteristics in order to prioritize and select the accepted Sandbox Participants. They do not represent final operational requirements for any current or future procurement program which may well be quite different.
+    [subform prepApplication]
+      Preparation and Submission of your Application
+      [subform list]
+        [subform ListItem1]
+          1. This is your opportunity to tell us about your solution, how it works, what has been tested, and what it’s designed to do even if not yet tested. The questions in this form provide a structured approach ensuring a common description method across all applications received.
+        [subform ListItem2]
+          2. Provide your answers to the questions by selecting from the available checkboxes and substantiating your selections in the corresponding text boxes. This will guide your description of your solution and how it aligns with the specific characteristics we are interested in. Italics are generally used to provide context to a question. Bold text is used for the specific question at hand.
+        [subform ListItem3]
+          3. All answers must be based on your solution’s current configuration at the time of application that you will bring to the sandbox. After doing that, additional comments on any planned improvements prior to the sandbox can be optionally added, if also being brought to the sandbox.
+        [subform ListItem4]
+          4. Unless otherwise indicated, text answers are limited to the visible box for each question. No attachments are permitted, and nor will any such other documentation be considered during the evaluation and selection process.
+        [subform ListItem5]
+          5. Carefully read the Terms and Conditions you are required to consider and agree to as an Applicant in order to be selected as a Participant to this Sandbox (see Sections 8 & 9).
+        [subform ListItem6]
+          6. Once completed, follow the Submission steps in the last section.
+        [subform ListItem7]
+          7. The method for evaluating and scoring your application is described on pages 2 and 3 of this form. The process for the full evaluation and selection of the actual sandbox Participants will be as detailed in the Call For Application (CFA) information available on the IDEaS website.
+        [subform ListItem8]
+          8. All Applications for the CUAS Sandbox must be submitted no later than the deadline indicated on the IDEaS website.
+    [subform TOC]
+      Table of contents
+      Section
+      Page
+      [subform list]
+        [subform row2]
+          <FIELD button name=howApp> How Will My Application Be Evaluated?
+          <FIELD textEdit name=text> 
+        [subform row3]
+          <FIELD button name=listTC> List of Technical Criteria and Weight Factors
+          <FIELD textEdit name=text> 
+        [subform row4]
+          1.
+          <FIELD button name=solOverview> Solution Overview and Technology Readiness Level
+          <FIELD textEdit name=text2> 
+        [subform row5]
+          2.
+          Solution Detailed Description and Characteristics
+          <FIELD button name=section21> Section 2.1 - Detect Characteristics
+          <FIELD numericEdit name=pt21Page> 
+        [subform row6]
+          3.
+          <FIELD button name=section3> Desirable CUAS Outcomes and Operational Scenarios
+          <FIELD textEdit name=pt3Page> 
+        [subform row7]
+          4.
+          <FIELD button name=section4> Growth Potential
+          <FIELD textEdit name=pt4Page> 
+        [subform row8]
+          5.
+          <FIELD button name=section5> Human Factors
+          <FIELD textEdit name=pt5Page> 
+        [subform row9]
+          6.
+          <FIELD button name=section6> Test Plan, Hazards, and Limitations
+          <FIELD textEdit name=pt6Page> 
+        [subform row10]
+          7.
+          <FIELD button name=section7> Industrial and Social Benefits to Canada
+          <FIELD textEdit name=pt7Page> 
+        [subform row11]
+          8.
+          <FIELD button name=section8> Supplemental Information
+          <FIELD textEdit name=pt8Page> 
+        [subform row12]
+          9.
+          <FIELD button name=section9> Terms and Conditions of Applying to and Participating in the Sandbox
+          <FIELD textEdit name=pt9Page> 
+        [subform row13]
+          10.
+          <FIELD button name=section9> Submission of Application
+          <FIELD textEdit name=pt9Page> 
+  [subform Page4]
+    [subform howAppEval]
+      How Will My Application be Evaluated?
+      <FIELD button name=backButton> ↩
+      All criteria are identified on the form as Mandatory or Point Rated (which may include a minimum Mandatory PASS / FAIL score). If there is insufficient and/or no information provided to substantiate the reasonableness of your response and how and why it meets a criteria:
+      [subform haeList1]
+        [subform listItem1]
+          • A FAIL may be assessed for any such PASS / FAIL criteria, or
+        [subform listItem2]
+          • Zero points may be awarded for any rated criteria, which may include a Mandatory FAIL if there is a minimum pass mark indicated.
+      An Application that is evaluated as a FAIL on any mandatory or point rated criteria with a minimum score will not be selected to attend the Sandbox. A solution that does not achieve a PASS on all mandatory criteria in Section 1 will not proceed further in the evaluation process and will not be selected to attend the sandbox. If a question on the form does not explicitly state it is a mandatory or point rated, it is not used as a specific measured criteria. These questions are used to ensure you include a description of your solution’s characteristics in that specific area.
+      [subform scoring]
+        Scoring of the Point Rated Criteria.
+        Each point rated criteria is scored on a scale of 0-100 as described in its criteria description. That score is then multiplied by the percentage based Weight Factor (WF) for that criteria. The total score for the application is the sum of all such weighted scores, with a maximum potential total score of 100. The criteria list on the following page shows the Weight Factors for each level and group within the overall criteria hierarchy. Within each level and sub-level, the relative percentage weight of the criteria in that group is indicated, totaling 100% for that group. Consequently, the total Weight Factor (WF) for each numerically scored terminal criteria is the product of its hierarchy’s relative percentage weight at each level above the criteria itself. Example, assuming there was a “Section 2” at the top level of the criteria hierarchy :
+        [subform scoringList1]
+          [subform listItem1]
+            • Section 2 of the criteria is worth 30% of the total score (so the other sections are worth the other 70%).
+          [subform listItem2]
+            • Section 2.3 is worth 25% of the score within section 2.
+          [subform listItem3]
+            • Criteria 2.3.1 is worth 40% of the score within section 2.3.
+          [subform listItem4]
+            • So criteria 2.3.1 has a cumulative Weight Factor (WF) of 40% x 25% x 30% = 3% of the total maximum application score of 100%.
+          [subform listItem5]
+            • If criteria 2.3.1 was scored as 50/100 points, its weighted score would be 50/100 x 3% = 1.5.
+      [subform scoreUsed]
+        How is my score used for who attends the sandbox?
+        Following the evaluation of all technical criteria, all Applications that achieve a “Pass” on all mandatory criteria and all minimum mandatory scores are placed into the pool of Qualified Applications. There is no minimum overall score required. Acceptance into the pool of Qualified Applications does not constitute an invitation to participate in the sandbox. Selections from the pool will be made as described in the Applicant Guide.
+  [subform Page5]
+    [subform listSolChar]
+      List of Solution Characteristics, Criteria, and Weight Factors (WF)
+      <FIELD button name=backButton> ↩
+      [subform border]
+        Weight Factors (WF) are only shown for the scored criteria. If there is no WF shown, that topic is only a characteristic description. In the event of a discrepancy between these WF numbers and those elsewhere, these numbers shall take precedence.
+        Section 1 PASS / FAIL Overview and Solution Technology Readiness Level Section 2 Solution Detailed Description 2.1. Detect 2.1. Detect 2.1.1. Types of drones detected 2.1.2. Operating Conditions 2.1.3. Detection Range 2.1.4. Horizontal Arc of Coverage 2.1.5. Vertical Arc of Coverage 2.1.6. Recognize the Class of a UAV 2.1.7. Identify a UAS 2.1.8. Detection and Tracking of Swarms 2.1.9. Friend / Foe Discrimination 2.1.10. Detection and Tracking of High Speed Targets 2.1.11. Locate the UAS’s Ground Control Station 2.1.12. Speed of Solution Response 2.1.13. Mesh Network 2.1.14. Additional Features 2.2. Defeat (Section not applicable in the CUAS 2027 (Urban)) Section 3 WF 80% - Desirable CUAS Outcomes and Operational Scenarios 3.1 WF 20% Operating outcomes of Interest 3.1.1 Integration into an External Command and Control System 20% 3.1.1.1 Level of Integration 50% (WF 1.6%) 3.1.2.2 Protocols used 50% (WF 1.6%) 3.1.2 Operating in an cluttered electromagnetic environment 10% (WF 1.6%) 3.1.3 Safety of use in a public setting 10% (WF 1.6%) 3.1.4 Rapid deployment 10% (WF 1.6%) 3.1.5 Detecting and tracking swarms of UAS 10% (WF 1.6%) 3.1.6 Detecting and tracking high speed maneuvering drones 10% (WF 1.6%) 3.1.7 Detecting and tracking tethered fibre optic UAS 10% (WF 1.6%) 3.1.8 Detecting and tracking drones within line of sight, below rooftop level 10% (WF 1.6%) 3.1.9 Detecting and tracking drones NOT within line of sight 10% (WF 1.6%) Section 3.1 Sub-total 100% 3.2 WF 80% Operational Scenarios 3.2.1 Urban Area Defence 50% (WF 32.0%) 3.2.2 Urban Point Defence 50% (WF 32.0%) Section 3.2 Sub-total 100% Section 4 WF 15% Growth Potential at 2, 5, and 10 years, each worth 33% of the growth weight (WF 15%) Section 5 WF 5% Human Factors (WF 5%) Section 6 PASS / FAIL Test Plan, Hazards and Limitations Total Weighted Score WF 100%
+  [subform Page6]
+    [subform section1]
+      Section 1: Overview and Technology Readiness Level (this section only contains mandatory Pass / Fail criteria)
+      <FIELD button name=backButton> ↩
+    [subform section11]
+      1.1 - Alignment with the Detect Challenge. This is a mandatory PASS / FAIL criteria for the Detect component.
+      <FIELD textEdit name=s11solutionMustAddress> The solution must address and align with the Detect category of the CUAS Challenge and must include the capability to: i. automatically detect UAS threats of NATO Class 1 Micro UAS of similar characteristics to a DJI Phantom 4; and ii. indicate the direction to or the location of the detected UAS to the user. Note : "Detect" means that the solution will be able to “see” the target, however it will be little more than a speck and the system may not be able to provide sufficient information to categorize or identify the target. There is a good chance that the target is actually something of suspicion. In an overview style, describe your solution's major Detect components, how it works, and why it meets the Detect component of the challenge without duplicating the detail that subsequent questions provide the opportunity to present: PASS : From an overall perspective, the described solution aligns with the intent of detecting UAS. FAIL : From an overall perspective, the described solution does not align with the intent of detecting UAS.
+      <FIELD textEdit name=s11areYouPlanning> Are you planning any major configuration changes between now and the sandbox that you will bring to the sandbox?
+    [subform section12]
+      1.2 - Defeating UAS. This is for information only.
+      <FIELD textEdit name=s12solutionMustAddress> We recognize some detection systems may also have a built-in defeat capability as part of a fulsome CUAS solution; however, demonstrations of defeating UAS will not be permitted at the sandbox due to the testing location being in the city centre. While participation selection for the sandbox is being made based on your detection capability, you can optionally include a description in the space below of your defeat capabilities if your system is a combined detect and defeat system.
+  [subform Page7]
+    [subform section13]
+      1.3 - Not applicable in this assessment.
+    [subform section14]
+      1.4 - Operator Functionality. This is a mandatory PASS / FAIL criteria.
+      <FIELD textEdit name=s14Describe> In an overview style, describe how an operator would deploy and use your solution (i.e. the solution is mounted on a robot and the operator controls the solution with a remote control device, or it’s simply a handheld device, or…?) . PASS : The functionality of the solution would generally be possible for operators within the RCMP/DND/CAF environment. FAIL : The functionality of the solution would generally not be possible for operators within the RCMP/DND/CAF environment, or would require an inordinate level of change effort to do so.
+    [subform section15]
+      1.5 - Technology Readiness Level (TRL). This is a mandatory PASS / FAIL criteria.
+      The proposed solution must have already successfully completed the work and testing associated with Technology Readiness Level5 (TRL 5) or higher by March 10, 2027 . This ensures that solutions are ready for the integrated TRL 6 or higher testing that we expect in a Sandbox.
+      Indicate the highest TRL that your solution has already successfully completed at the time of application:
+      FAIL:
+      PASS:
+      PROVISIONAL PASS:
+      [exclGroup s15TRL]
+        <FIELD checkButton name=s15TRL1 options=1> TRL 1: Identification - basic principles and/or properties are observed.
+        <FIELD checkButton name=s15TRL2 options=2> TRL 2: Definition - practical applications and/or concepts are formulated.
+        <FIELD checkButton name=s15TRL3 options=3> TRL 3: Observation and analysis - analytical and/or laboratory research and/or experiments are undertaken.
+        <FIELD checkButton name=s15TRL4a options=4> TRL 4: Proof of concept - basic integration of applications and/or concepts to demonstrate viability; and there is no reasonable plan provided to complete TRL 5 prior to March 10, 2027 .
+        <FIELD checkButton name=s15TRL4b options=5> TRL 4: Proof of concept - basic integration of applications and/or concepts to demonstrate viability; and there is a reasonable plan (described below) to complete TRL 5 prior to March 10, 2027 . Note that failure to achieve TRL 5 by that date may constitute grounds for any sandbox offer to be rescinded. The letter of provisional acceptance into the sandbox will detail the ways and means to demonstrate compliance with this TRL 5 requirement.
+        <FIELD checkButton name=s15TRL5 options=6> TRL 5: Validation - refined integration of applications and/or concepts to confirm validity.
+        <FIELD checkButton name=s15TRL6 options=7> TRL 6: Simulated demonstration - near-end state solution is demonstrated and tested in a simulated environment.
+        <FIELD checkButton name=s15TRL7 options=8> TRL 7: Real-world demonstration - near-end state solution is demonstrated and tested in an appropriate real-world environment.
+        <FIELD checkButton name=s15TRL8 options=9> TRL 8: Qualified solution - end state solution is completed and refined through testing.
+        <FIELD checkButton name=s15TRL9 options=10> TRL 9: Proven solution - final solution is implemented and proven successful.
+      <FIELD textEdit name=s15Describe> To substantiate your selection, briefly describe the highest level of successful testing achieved and when it was done. If you selected TRL 4 as a provisional pass, you must also include a brief description of your reasonable plan to complete TRL 5 by March 10, 2027, to include the intended scope and timeline of the associated work and why you expect it to be successful.
+      The evaluators will consider the substantiation text, photo, and video that follows below to assess your TRL.
+  [subform Page8]
+    [subform imageAttachment]
+      To substantiate your TRL selection attach an untouched photograph of your solution, showing it in a "ready to operate" configuration. Please include a person or a tape measure in the image to provide an appreciation of the size of the solution. This should be in High quality JPEGS 15mb. 16x9 aspect ratio.
+      <FIELD imageEdit name=attachPhoto> 
+      <FIELD button name=remove> Remove
+    To substantiate your TRL selection, submit an untouched 3 minute or less real video (not a virtual creation) , showing it in operation by the operator, in mp4 or .mov file format, 1080p. This must be included in your application package.
+  [subform Page9]
+    [subform section2]
+      Section 2: Solution Detailed Description
+      <FIELD button name=backButton> ↩
+      This is your opportunity to tell us about your solution in more detail, how it works, what has been tested, and what it’s designed to do even if not yet tested. The following questions provide a structured set of characteristics to ensure a common description method across all applications received. We recognize and expect that not all solutions will address all characteristics, so missing one or more is not a failure in itself. We recognize that there can be differences between what you have designed your solution to do versus what you have already confirmed it can actually do. We are open to high capability untested high-risk solutions, if the substantiation is present and reasonable. We fully accept that testing may not yet have occurred, or may not yet be at the design limit; however, we do need to understand the delta and substantiation between design and testing to date in order to understand the risk. Instructions :
+      [subform s2List1]
+        [subform listItem1]
+          • All answers must be based on the solution’s current configuration at the time of application submission, which will be brought to the sandbox.
+        [subform listItem2]
+          • Unless otherwise indicated, text answers are limited to the visible box for each question. No attachments are permitted, and nor will any such other documentation be considered during the evaluation and selection process.
+          [subform s2ist2]
+            [subform listItem1]
+              • For each question, be concise. Lengthy answers are not required:
+            [subform listItem2]
+              • If a characteristic is not applicable to your solution type, select “Our concept does not include this feature”.
+            [subform listItem3]
+              • Otherwise, select and describe the current designed capabilities of your solution, providing your substantiation in the textbox for how this is accomplished, on what scientific basis, and/or other technical reasoning. Convince us your solution can do what you claim.
+            [subform listItem4]
+              • If applicable, select and describe what testing you have already successfully completed to validate that design limit.
+        [subform ListItem2]
+          • Configuration improvements prior to the sandbox . We appreciate that in the time between application submission and the start of the sandbox you may continue to evolve and improve your solution, and we want you to bring your best to the sandbox. If applicable, such planned improvements and why you believe that improvement can be made prior to the sandbox can be described, but only after the question is first answered based on the current configuration .
+    [subform section21]
+      Section 2.1 - Detect
+    [subform section211]
+      [subform section2111]
+        2.1.1 - Types of Drones Detected.
+        The threat type and its control configurations influence the effectiveness of a detection system for those threat types. Select and explain all types of drones your solution can detect:
+        [subform s2111Designed]
+          What is your solution designed to do?
+          <FIELD checkButton name=s2111Designed1 options=1|0|2> Rotary drone .
+          <FIELD checkButton name=s2111Designed2 options=1|0|2> Fixed wing drone.
+          <FIELD checkButton name=s2111Designed3 options=1|0|2> RF controlled.
+          <FIELD checkButton name=s2111Designed4 options=1|0|2> RF silent.
+          <FIELD checkButton name=s2111Designed5 options=1|0|2> High speed maneuvering drones.
+          <FIELD checkButton name=s2111Designed6 options=1|0|2> Tethered fibre optic drones.
+          <FIELD checkButton name=s2111Designed8 options=1|0|2> Other (explain below).
+          <FIELD checkButton name=s2111Designed9 options=1|0|2> Our concept does not include this feature.
+        [subform s2111Tested]
+          What have you already successfully and repeatedly tested?
+          <FIELD checkButton name=s2111Tested1 options=1|0|2> Rotary drone .
+          <FIELD checkButton name=s2111Tested2 options=1|0|2> Fixed wing drone.
+          <FIELD checkButton name=s2111Tested3 options=1|0|2> RF controlled .
+          <FIELD checkButton name=s2111Tested4 options=1|0|2> RF silent .
+          <FIELD checkButton name=s2111Tested5 options=1|0|2> High speed maneuvering drones.
+          <FIELD checkButton name=s2111Tested6 options=1|0|2> Tethered fibre optic drones.
+          <FIELD checkButton name=s2111Tested8 options=1|0|2> Other (explain below).
+          <FIELD checkButton name=s2111Tested9 options=1|0|2> Our concept does not include this feature.
+          <FIELD checkButton name=s2111Tested10 options=1|0|2> Not yet tested.
+        <FIELD textEdit name=s2111Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+        <FIELD textEdit name=s2111RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+  [subform Page10]
+    [subform section2112]
+      2.1.2 - Operating Conditions.
+      We conduct operations on a 24/7 basis in assorted climatic conditions which can influence the effectiveness of a CUAS system. Select and explain what types of operating conditions your solution can effectively function in.
+      [subform s2112Designed]
+        What is your solution designed to do?
+        <FIELD checkButton name=s2112Designed1 options=1|0|2> Daytime.
+        <FIELD checkButton name=s2112Designed2 options=1|0|2> Nighttime.
+        <FIELD checkButton name=s2112Designed3 options=1|0|2> Rain.
+        <FIELD checkButton name=s2112Designed4 options=1|0|2> Fog.
+        <FIELD checkButton name=s2112Designed5 options=1|0|2> Falling snow.
+        <FIELD checkButton name=s2112Designed6 options=1|0|2> The target is in or behind cloud cover.
+        <FIELD checkButton name=s2112Designed7 options=1|0|2> Our concept does not include this feature.
+      [subform s2112Tested]
+        What have you already successfully and repeatedly tested?
+        <FIELD checkButton name=s2112Tested1 options=1|0|2> Daytime.
+        <FIELD checkButton name=s2112Tested2 options=1|0|2> Nighttime.
+        <FIELD checkButton name=s2112Tested3 options=1|0|2> Rain.
+        <FIELD checkButton name=s2112Tested4 options=1|0|2> Fog.
+        <FIELD checkButton name=s2112Tested5 options=1|0|2> Falling snow.
+        <FIELD checkButton name=s2112Tested6 options=1|0|2> The target is in or behind cloud cover.
+        <FIELD checkButton name=s2112Tested7 options=1|0|2> Our concept does not include this feature.
+        <FIELD checkButton name=s2112Tested8 options=1|0|2> Not yet tested.
+      <FIELD textEdit name=s2112Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s2112RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+    [subform section2113]
+      2.1.3 - Detection Range.
+      For this characteristic, use a target scenario of a NATO Class 1 Micro UAS of similar characteristics to a DJI Phantom 4, flying towards the detector at a speed of 50 km/hr and 100 feet above the ground by following a straight line road towards the detector with multi-story buildings varying from 50 to 200 feet high on either side of the road (so the target drone is always within a direct line of sight to the detector). Select the detection range for your solution in this scenario:
+      [subform s2113Designed]
+        What is your solution designed to do?
+        [exclGroup s2113DesignedCheck]
+          <FIELD checkButton name=s2113Designed1 options=1> 0 - 99 meters.
+          <FIELD checkButton name=s2113Designed2 options=2> 100 - 199 meters .
+          <FIELD checkButton name=s2113Designed3 options=3> 200 - 499 meters .
+          <FIELD checkButton name=s2113Designed4 options=4> 500 - 999 meters .
+          <FIELD checkButton name=s2113Designed5 options=5> 1,000 - 1,999 meters .
+          <FIELD checkButton name=s2113Designed6 options=6> 2,000 - 3,999 meters .
+          <FIELD checkButton name=s2113Designed7 options=7> >= 4,000 meters .
+          <FIELD checkButton name=s2113Designed8 options=8> Our concept does not include this feature.
+      [subform s2113Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s2113TestedCheck]
+          <FIELD checkButton name=s2113Tested1 options=1> 0 - 99 meters .
+          <FIELD checkButton name=s2113Tested2 options=2> 100 - 199 meters .
+          <FIELD checkButton name=s2113Tested3 options=3> 200 - 499 meters .
+          <FIELD checkButton name=s2113Tested4 options=4> 500 - 999 meters .
+          <FIELD checkButton name=s2113Tested5 options=5> 1,000 - 1,999 meters .
+          <FIELD checkButton name=s2113Tested6 options=6> 2,000 - 3,999 meters .
+          <FIELD checkButton name=s2113Tested7 options=7> >= 4,000 meters .
+          <FIELD checkButton name=s2113Tested8 options=8> Our concept does not include this feature.
+          <FIELD checkButton name=s2113Tested9 options=9> Not yet tested.
+      <FIELD textEdit name=s2113Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s2113RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+  [subform Page11]
+    [subform section2114]
+      2.1.4 - Horizontal Arc of Coverage.
+      [subform section21141]
+        Without operator actions, the solution can independently monitor a horizontal arc of sensing coverage in a brief period of time (less than 10 secs). For example, a fully and continuously rotating sensor would scan 360 degrees. In an urban context, the practicality of doing this may be impacted by the interference of surrounding buildings depending on the sensor technology and the location (such as ground level, mounted on the side of a building, or on a roof top above surrounding buildings). Select the horizontal detection arc for your solution and briefly substantiate (i) how this is accomplished; (ii) in what period of time / frequency; and (iii) how the surrounding buildings and sensor location impacts the sensor’s horizontal coverage of detection:
+        [subform s21141Designed]
+          What is your solution designed to do?
+          [exclGroup s21141DesignedCheck]
+            <FIELD checkButton name=s21141Designed1 options=1> 0 - 44 degrees.
+            <FIELD checkButton name=s21141Designed2 options=2> 45 - 89 degrees.
+            <FIELD checkButton name=s21141Designed3 options=3> 90 - 180 degrees.
+            <FIELD checkButton name=s21141Designed4 options=4> > 180 degrees.
+            <FIELD checkButton name=s21141Designed5 options=5> Our concept does not include this feature.
+        [subform s21141Tested]
+          What have you already successfully and repeatedly tested?
+          [exclGroup s21141TestedCheck]
+            <FIELD checkButton name=s21141Tested1 options=1> 0 - 44 degrees.
+            <FIELD checkButton name=s21141Tested2 options=2> 45 - 89 degrees.
+            <FIELD checkButton name=s21141Tested3 options=3> 90 - 180 degrees.
+            <FIELD checkButton name=s21141Tested4 options=4> > 180 degrees.
+            <FIELD checkButton name=s21141Tested5 options=5> Our concept does not include this feature.
+            <FIELD checkButton name=s21141Tested6 options=6> Not yet tested.
+        <FIELD textEdit name=s21141Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+        <FIELD textEdit name=s21141RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+      [subform section21142]
+        Without operator actions, the solution can independently monitor a vertical arc of sensing coverage in a brief period of time (less than 10 secs), assuming the sensor is pointed down a straight street, or is mounted on a rooftop, so there are no building barriers to scanning vertically. Select the vertical detection arc for your solution and briefly substantiate (i) how this is accomplished; and (ii) in what period of time / frequency:
+        [subform s21142Designed]
+          What is your solution designed to do?
+          [exclGroup s21142DesignedCheck]
+            <FIELD checkButton name=s21142Designed1 options=1> 0 - 29 degrees.
+            <FIELD checkButton name=s21142Designed2 options=2> 30 - 59 degrees.
+            <FIELD checkButton name=s21142Designed3 options=3> 90 - 180 degrees.
+            <FIELD checkButton name=s21142Designed4 options=4> 60 - 90 degrees.
+            <FIELD checkButton name=s21142Designed5 options=5> Our concept does not include this feature.
+        [subform s21142Tested]
+          What have you already successfully and repeatedly tested?
+          [exclGroup s21142TestedCheck]
+            <FIELD checkButton name=s21142Tested1 options=1> 0 - 29 degrees.
+            <FIELD checkButton name=s21142Tested2 options=2> 30 - 59 degrees.
+            <FIELD checkButton name=s21142Tested3 options=3> 90 - 180 degrees.
+            <FIELD checkButton name=s21142Tested4 options=4> 60 - 90 degrees.
+            <FIELD checkButton name=s21142Tested5 options=5> Our concept does not include this feature.
+            <FIELD checkButton name=s21142Tested6 options=6> Not yet tested.
+        <FIELD textEdit name=s21142Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+        <FIELD textEdit name=s21142RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+        2.1.5 - Vertical Arc of Coverage.
+  [subform Page12]
+    [subform section2116]
+      2.1.6 - Recognize the Class of a UAS.
+      In addition to the basic detection of a UAS threat, we are interested in solutions that can also recognize what the threat is. Detection means that the solution is able to distinguish an object from the background clutter. Recognition means that the solution is able to recognize the broad class of an object’s type (is it a mini / micro UAS, or a larger UAS, or an aircraft, etc.?), and by consequence reduce the likelihood of nuisance alarms. Identify means that the solution is able to specifically determine details about the object detected, and differentiate between types of mini / micro UAS. Is your solution able to recognize the broad class of an object’s type? Briefly substantiate how this is accomplished:
+      [subform s2116Designed]
+        What is your solution designed to do?
+        [exclGroup s2116DesignedCheck]
+          <FIELD checkButton name=s2116Designed1 options=1> Recognize, the broad class of an object’s type.
+          <FIELD checkButton name=s2116Designed2 options=2> Our concept does not include this feature.
+      [subform s2116Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s2116TestedCheck]
+          <FIELD checkButton name=s2116Tested1 options=1> Recognize, the broad class of an object’s type.
+          <FIELD checkButton name=s2116Tested2 options=2> Our concept does not include this feature.
+          <FIELD checkButton name=s2116Tested3 options=3> Not yet tested.
+      <FIELD textEdit name=s2116Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s2116RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+    [subform section2117]
+      2.1.7 - Identify a UAS.
+      In addition to the basic detection and recognition of a UAS threat, we are interested in solutions that can also identify UAS threats. Detection means that the solution is able to distinguish an object from the background clutter. Recognition means that the solution is able to recognize the broad class of an object’s type (is it a mini / micro UAS, or a larger UAS, or an aircraft, etc.?), and by consequence reduce the likelihood of nuisance alarms. Identify means that the solution is able to specifically determine details about the object detected, and differentiate between types of mini / micro UAS. Is your solution able to specifically determine details about the object detected, and differentiate between types of mini / micro UAS? Briefly substantiate how this is accomplished:
+      [subform s2117Designed]
+        What is your solution designed to do?
+        [exclGroup s2117DesignedCheck]
+          <FIELD checkButton name=s2117Designed1 options=1> Identify, to specifically determine details about the object detected, and differentiate between types of mini / micro UAS.
+          <FIELD checkButton name=s2117Designed2 options=2> Our concept does not include this feature.
+      [subform s2117Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s2117TestedCheck]
+          <FIELD checkButton name=s2117Tested1 options=1> Identify, to specifically determine details about the object detected, and differentiate between types of mini / micro UAS.
+          <FIELD checkButton name=s2117Tested2 options=2> Our concept does not include this feature.
+          <FIELD checkButton name=s2117Tested3 options=3> Not yet tested.
+      <FIELD textEdit name=s2117Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s2117RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+  [subform Page13]
+    [subform section2118]
+      2.1.8 - Detection and Tracking of Swarms.
+      The solution includes the capability to Detect swarms (3 or more threat UAS) and track each individual threat UAS within the swarm. Does your solution have this capability?
+      [subform s2118Designed]
+        What is your solution designed to do?
+        [exclGroup s2118DesignedCheck]
+          <FIELD checkButton name=s2118Designed1 options=1> Yes, and it can track each individual UAS.
+          <FIELD checkButton name=s2118Designed2 options=2> Yes, but it cannot discriminate UAS within the swarm.
+          <FIELD checkButton name=s2118Designed3 options=3> Our concept does not include this feature.
+      [subform s2118Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s2118TestedCheck]
+          <FIELD checkButton name=s2118Tested1 options=1> Yes, and it can track each individual UAS.
+          <FIELD checkButton name=s2118Tested2 options=2> Yes, but it cannot discriminate UAS within the swarm.
+          <FIELD checkButton name=s2118Tested3 options=3> Our concept does not include this feature.
+          <FIELD checkButton name=s2118Tested4 options=4> Not yet tested.
+      <FIELD textEdit name=s2118Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s2118RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+    [subform section2119]
+      2.1.9 - Friend / Foe Discrimination.
+      As we increase our own use of UAS the airspace is becoming cluttered with friend and foe UAS. Discrimination between the two is becoming increasingly important and the small size of UAS can make it difficult to fit them with onboard transponder or identification transmitters as doing so reduces their operational effectiveness for carrying other equipment. Does your solution have a friend / foe discrimination capability? If so, briefly substantiate how this is accomplished, including what identification technology must be fitted to the friendly drones if required for your solution to do this.
+      [subform s2119Designed]
+        What is your solution designed to do?
+        [exclGroup s2119DesignedCheck]
+          <FIELD checkButton name=s2119Designed1 options=1> Yes. The solution can discriminate friend from foe UAS, with little impact to the UAS’s effectiveness.
+          <FIELD checkButton name=s2119Designed2 options=2> Yes. The solution can discriminate friend from foe UAS, but its implementation would not be easy or would significantly reduce the UAS’s effectiveness.
+          <FIELD checkButton name=s2119Designed3 options=3> Our concept does not include this feature.
+      [subform s2119Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s2119TestedCheck]
+          <FIELD checkButton name=s2119Tested1 options=1> Yes. The solution can discriminate friend from foe UAS, with little impact to the UAS’s effectiveness.
+          <FIELD checkButton name=s2119Tested2 options=2> Yes. The solution can discriminate friend from foe UAS, but its implementation would not be easy or would significantly reduce the UAS’s effectiveness.
+          <FIELD checkButton name=s2119Tested3 options=3> Our concept does not include this feature.
+          <FIELD checkButton name=s2119Tested4 options=4> Not yet tested.
+      <FIELD textEdit name=s2119Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s2119RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+  [subform Page14]
+    [subform section21110]
+      2.1.10 - Detection and Tracking of High Speed Targets.
+      The speed of threat UAS is continually increasing, and we require a CUAS solution that can function against such high speed and maneuvering threats such as First Person View (FPV) drones. What is the maximum straight-line target UAS speed your solution can detect and track, measured with a DJI Phantom 4 target 100 m away flying perpendicular to line of sight from the solution’s detector. How capable is your solution against high-speed maneuvering FPV drones?
+      [subform s21110Designed]
+        What is your solution designed to do?
+        [exclGroup s21110DesignedCheck]
+          <FIELD checkButton name=s21110Designed1 options=1> 0 - 10 km/hr.
+          <FIELD checkButton name=s21110Designed2 options=2> 11 - 50 km/hr.
+          <FIELD checkButton name=s21110Designed3 options=3> 51 - 100 km/hr.
+          <FIELD checkButton name=s21110Designed4 options=4> 101 - 150 km/hr.
+          <FIELD checkButton name=s21110Designed5 options=5> 151 - 200 km/hr.
+          <FIELD checkButton name=s21110Designed6 options=6> >200 km/hr.
+          <FIELD checkButton name=s21110Designed7 options=7> Our concept does not include this feature.
+      [subform s21110Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s21110TestedCheck]
+          <FIELD checkButton name=s21110Tested1 options=1> 0 - 10 km/hr.
+          <FIELD checkButton name=s21110Tested2 options=2> 11 - 50 km/hr.
+          <FIELD checkButton name=s21110Tested3 options=3> 51 - 100 km/hr.
+          <FIELD checkButton name=s21110Tested4 options=4> 101 - 150 km/hr.
+          <FIELD checkButton name=s21110Tested5 options=5> 151 - 200 km/hr.
+          <FIELD checkButton name=s21110Tested6 options=6> >200 km/hr.
+          <FIELD checkButton name=s21110Tested7 options=7> Our concept does not include this feature.
+          <FIELD checkButton name=s21110Tested8 options=8> Not yet tested.
+      <FIELD textEdit name=s21110Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s21110RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+    [subform section21111]
+      2.1.11 - Locate the UAS's Ground Control Station (GCS).
+      The solution includes the capability to locate the enemy UAS ground control station. Does your solution have this capability? If so, briefly substantiate how this is accomplished, and at what ranges it can be done:
+      [subform s21111Designed]
+        What is your solution designed to do?
+        [exclGroup s21111DesignedCheck]
+          <FIELD checkButton name=s21111Designed1 options=1> Yes, as a range and bearing, or as a geographical position.
+          <FIELD checkButton name=s21111Designed2 options=2> Yes, but only as a range or bearing, not both.
+          <FIELD checkButton name=s21111Designed3 options=3> Our concept does not include this feature.
+      [subform s21111Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s21111TestedCheck]
+          <FIELD checkButton name=s21111Tested1 options=1> Yes, as a range and bearing, or as a geographical position.
+          <FIELD checkButton name=s21111Tested2 options=2> Yes, but only as a range or bearing, not both.
+          <FIELD checkButton name=s2111Tested3 options=3> Our concept does not include this feature.
+          <FIELD checkButton name=s2111Tested4 options=4> Not yet tested.
+      <FIELD textEdit name=s21111Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s2111RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+  [subform Page15]
+    [subform section21112]
+      2.1.12 - Speed of Solution Response.
+      How quickly a CUAS system can respond is an important measure of the system’s functional effectiveness in an operational environment. Assuming a pop-up threat 300 meters away is flying towards the detector at a speed of 50 km/hr and 100 feet above the ground by following a straight line road towards the detector with multi-story buildings varying from 50 to 200 feet high on either side of the road (so the target drone is always within a direct line of sight to the detector), what is the time consumed from when the threat pops up to when its presence and track are determined and presented to the operator?
+      [subform s21112Designed]
+        What is your solution designed to do?
+        [exclGroup s21112DesignedCheck]
+          <FIELD checkButton name=s21112Designed1 options=1> >20 seconds.
+          <FIELD checkButton name=s21112Designed2 options=2> 10 - 20 seconds.
+          <FIELD checkButton name=s21112Designed3 options=3> 5 - 10 seconds.
+          <FIELD checkButton name=s21112Designed4 options=4> 2 - 5 seconds.
+          <FIELD checkButton name=s21112Designed5 options=5> 1 - 2 seconds.
+          <FIELD checkButton name=s21112Designed6 options=6> < 1 second.
+          <FIELD checkButton name=s21112Designed7 options=7> Our concept does not include this feature.
+      [subform s21112Tested]
+        What have you already successfully and repeatedly tested?
+        [exclGroup s21112TestedCheck]
+          <FIELD checkButton name=s21112Tested1 options=1> >20 seconds.
+          <FIELD checkButton name=s21112Tested2 options=2> 10 - 20 seconds.
+          <FIELD checkButton name=s21112Tested3 options=3> 5 - 10 seconds.
+          <FIELD checkButton name=s21112Tested4 options=4> 2 - 5 seconds.
+          <FIELD checkButton name=s21112Tested5 options=5> 1 - 2 seconds.
+          <FIELD checkButton name=s21112Tested6 options=6> < 1 second.
+          <FIELD checkButton name=s21112Tested7 options=7> Our concept does not include this feature.
+          <FIELD checkButton name=s21112Tested8 options=8> Not yet tested.
+      <FIELD textEdit name=s21112Substantiation> Substantiation: How does it do this? If testing is below the solution design, explain why the design is still viable.
+      <FIELD textEdit name=s21112RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+    [subform meshNetwork]
+      2.1.13 - Mesh Network.
+      Applicants will have the opportunity to install sensors at multiple locations and create a mesh network with one primary location for the operation of their system (e.g. One high level rooftop location, one mid level balcony or patio and one ground location for sensor setup). There is no requirement to do so, but applicants are encouraged to use this opportunity if their concept of operations allows for a mesh network design.
+      <FIELD textEdit name=s21117AddInnovative> Briefly describe your mesh network architecture and sensor placement, and any relevant technical requirements or limitations.
+    [subform section21117]
+      2.1.14 - Additional Innovative Detect Characteristics.
+      While the preceding characteristics describe Detect effects known and of interest to us, additional Detect features that are already incorporated into the solution can be described here at the Applicant’s discretion. Such features must be distinct in topic from the preceding criteria, and not simply an increase in the description of a similar characteristic.
+      <FIELD textEdit name=s21117AddInnovative> Briefly explain any additional innovative Detect characteristics within your solution that are not already covered elsewhere.
+      <FIELD textEdit name=s21117RelatedImprovments> If applicable, describe any related improvements that you are committing to implement and bring to the sandbox.
+  [subform Page16]
+    [subform section3]
+      Section 3: Desirable CUAS Outcomes and Operational Scenarios (to be completed by all applicants)
+      <FIELD button name=backButton> ↩
+      All Applicants complete all of this section, regardless of solution type. This section is used to gather applicant specific responses to the desirable outcomes listed in the Applicant Guide’s Challenge Description in Annex A, section 3. Each of these is used as a point rated criteria to contribute to a weighted score for each application, as described at the beginning of this form and in the Applicant Guide.
+      Section 3.1 - Operating Outcomes of Interest
+      3.1.1 - Integration into an External Command and Control System - A Point Rated Criteria.
+      The UAS threat is only one threat amongst many that RCMP/CAF must constantly consider in a layered operational environment. While a singular CUAS system may be quite capable, if its information and control cannot be integrated into a common command and control structure its functional utilization is diminished, requiring additional human resources to manually fill that gap, which reduces both efficiency and effectiveness of the system and the deployed force. It is desirable that the utilized external command and control system is one already in use by the RCMP/CAF.
+      [subform s3111]
+        3.1.1.1 - Select what level of external integration your technology includes:
+        [exclGroup s3111Output]
+          <FIELD checkButton name=s3111Output1 options=1> The solution does not include any significant external C2 integration. 0 points
+          <FIELD checkButton name=s3111Output2 options=2> The solution includes some basic external C2 integration, with some significant control of the technology still required at its dedicated internal operator station. 50 points
+          <FIELD checkButton name=s3111Output3 options=3> The solution includes a significant external C2 capability, with minimal or no input still required at its dedicated internal operator station. 100 points
+      [subform s3121]
+        Plus
+        3.1.1.2 - What protocol data types is your technology already compatible with? Select all that apply, but only those already implemented and tested:
+        <FIELD checkButton name=s3121Check1 options=1|0|2> Joint Range Extension Application Protocol (JREAP-C) J-Series messages. 20 points
+        <FIELD checkButton name=s3121Check2 options=1|0|2> Variable Message Format (VMF) K-Series messages. 20 points
+        <FIELD checkButton name=s3121Check3 options=1|0|2> Cursor on Target (CoT) messages. 20 points
+        <FIELD checkButton name=s3121Check4 options=1|0|2> Sensing for Asset Protection using Integrated Electronic Networked Technology (SAPIENT). 20 points
+        <FIELD checkButton name=s3121Check5 options=1|0|2> Other protocols (describe below). 20 points
+      <FIELD textEdit name=s3121Substantiation> Substantiate your selections chosen above: Describe the extent to which your solution is already designed and tested to be integrated into an external command and control system. Include type of data exchanged, to what extent can an external C2 system can control your technology, what controls of your technology cannot be remote controlled from an external C2 system, and how much external C2 testing you have completed with successful results.
+      <FIELD textEdit name=s3121RelatedImprovments> If applicable, describe any related C2 integration improvements that you are committing to implement and bring to the sandbox.
+  [subform Page17]
+    [subform s312]
+      3.1.2 - Operating in a cluttered electromagnetic environment. A Point Rated Criteria.
+      The modern theatre of operations is cluttered with radio frequency noise, jamming, and loss of external communications links, navigation and timing signals. It is advantageous for equipment to be resilient to such effects and maintain operations in spite of it. Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s312Describe> Describe how susceptible your solution is to such effects, and its ability to continue functioning or not and any mitigations if such external communications are severed.
+    [subform s313]
+      3.1.3 - Safety of use in a public setting. A Point Rated Criteria.
+      The detection system needs to be safely used in close proximity to bystanders, as would occur when protecting a public gathering, or using the system in a busy downtown urban setting. How effective is your solution in minimizing the safety concerns to surrounding bystanders? Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s313Describe> Describe the health and safety effects of your solution that need to be considered before using it. Comment on the health and safety aspects of all types of emissions, safe distances to humans, weapons effects, etc. How safe and usable would your solution be in a crowded city centre?
+    [subform s314]
+      3.1.4 - Rapid Deployment. A Point Rated Criteria.
+      Collateral damage is a concern in any operation, and the level of acceptability varies between combat operations in contrast to protecting large public gatherings such as a sporting event or a domestic airport in a civil setting. Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s314Describe> Describe: • After arrival by airplane, how much time does it take to unpack, calibrate, and be in operation? • Once initially deployed, how much time does it take to re-pack and load, move by road 10 kilometers (taking 10 minutes), unpack, re-calibrate, and be back in operation?
+  [subform Page18]
+    [subform s316]
+      3.1.5 - Detecting and tracking swarms of UAS. A Point Rated Criteria.
+      This is of growing operational importance. If your solution includes a swarm capability you will have already provided some specific information on swarms as a characteristic of your solution in Section 2. As a point rated criteria, the evaluators will consider that information as well as all other information about your solution and assess our level of interest in your swarming capability in an overall sense. Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s316Describe> Additional information for consideration can be included here if desired.
+    [subform s317]
+      3.1.6 - Detecting and tracking high speed maneuvering drones. A Point Rated Criteria.
+      This is of growing operational importance. If your solution includes this capability you will have already provided some specific information on types of drones detected as a characteristic of your solution in Section 2. As a point rated criteria, the evaluators will consider that information as well as all other information about your solution and assess our level of interest in your capability to do this in an overall sense. Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s317Describe> Additional information for consideration can be included here if desired.
+    [subform s318]
+      3.1.7 - Detecting and tracking tethered fibre optic UAS. A Point Rated Criteria.
+      This is of growing operational importance, with fibre-optic tethers up to 30 kilometers in length. If your solution can counter this capability you will have already provided some specific information on types of drones detected as a characteristic of your solution in Section 2. In addition to detecting the actual drone, perhaps the tether itself can be detected with visual or other sensor types that detect emissions or some other disturbance from the tether? As a point rated criteria, the evaluators will consider that information as well as all other information about your solution and assess our level of interest in your capability to do this in an overall sense. Note that tethered target drones will not be used at the sandbox for safety reasons, but the capability is still of interest. Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s318Describe> Additional information for consideration can be included here if desired.
+  [subform Page19]
+    [subform s318]
+      3.1.8 - Detecting and tracking drones within line of sight, below rooftop level.
+      In an urban environment drones can be below the rooftop level of the surrounding buildings and within direct line of sight, as would occur when the threat drone is approaching from a long distance but using a straight road towards the detection point (implying a long line of sight to detect the approaching threat). If your solution can detect drones in this scenario, you will have already provided some specific information as a characteristic of your solution in Section 2. As a point rated criteria, the evaluators will consider that information as well as all other information about your solution and assess our level of interest in your capability to do this in an overall sense. Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s318Describe> Additional information for consideration can be included here if desired.
+    [subform s318]
+      3.1.9 - Detecting and tracking drones NOT within line of sight.
+      In an urban environment drones can be below the rooftop level of the surrounding buildings and obstructed from direct line of sight by buildings, as would occur when the threat drone is maneuvering between buildings and hiding from sight prior to final approach (implying a detector’s ability to “see” through or around buildings in some manner, or perhaps a mesh of multiple networked sensors, or…???) If your solution can detect drones in this scenario you will have already provided some specific information as a characteristic of your solution in Section 2. As a point rated criteria, the evaluators will consider that information as well as all other information about your solution and assess our level of interest in your capability to do this in an overall sense. Scoring: To what level does the solution effectively address this topic?
+      [subform list]
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+      <FIELD textEdit name=s318Describe> Additional information for consideration can be included here if desired.
+    [subform s32]
+      3.2 - Operational Scenarios. A set of Point Rated Criteria.
+      The description of a solution and its technical capabilities and characteristics provides a perspective on what the solution is but does not in itself indicate how useful that type of solution may or may not be in the operational context, which is the essence of what we are seeking via this challenge. The following operational scenarios are provided as point rated criteria to evaluate how applicable a solution could be in addressing the CUAS challenge. For each scenario that is applicable to your solution, use the text box to explain and substantiate:
+      [subform list1]
+        [subform ListItem1]
+          1. How it would be used for the scenario;
+        [subform ListItem2]
+          2. How many systems would be required; and
+        [subform ListItem3]
+          3. How many operators would be required.
+      Descriptions of achieving these scenarios must consider and include that the threat drones may be approaching from: • above the city from any direction. • below rooftop level on a long straight street towards the venue (implying detection with a visual line of sight down that street). • below rooftop level but hiding behind buildings until within one city block of the event (implying a means to detect targets visually obscured from the protected location by buildings).
+      [subform list2]
+        [subform listItem]
+          • Not applicable to this solution (0 points)
+        [subform listItem]
+          • Of negligible effect (0 points)
+        [subform listItem]
+          • Of low effect (25 points)
+        [subform listItem]
+          • Of moderate effect (50 points)
+        [subform listItem]
+          • Of high effect (75 points)
+        [subform listItem]
+          • Of extreme effect (100 points)
+  [subform Page20]
+    [subform s321]
+      3.2.1 - Urban Area Defence.
+      <FIELD textEdit name=opBase> The area to be defended is a major city downtown location and a square of 4 x 4 city blocks, with office towers varying from 2 to 15 stories high. The intent is to identify and track drones before they reach the perimeter, and inside the perimeter if penetrated.
+    [subform s322]
+      3.2.2 - Urban Point Defence.
+      <FIELD textEdit name=mobVehicle> A visiting Head of State will be at an outdoor location downtown with media drone coverage expected. The personal protection unit requires immediate notification of any incoming threat drones so that the VIP can be immediately protected and removed from the location.
+  [subform Page21]
+    [subform section4]
+      Section 4: Growth Potential
+      <FIELD button name=backButton> ↩
+      Technology evolves at different rates depending on the maturity of the underlying science, engineering approaches, manufacturing methods, and operational concepts. Some solutions may be nearing the practical limits of their current design, while others may have significant opportunities for future improvements in performance, capability, scalability, reliability, affordability, or ease of deployment. We are interested in solutions that demonstrate credible and meaningful growth potential over time. Describe your solution's expected growth potential relative to the current state of the art. Where applicable, identify the areas in which improvements are anticipated, the expected magnitude of those improvements, and the basis for believing they can be achieved. For each timeframe below, describe the growth that is reasonably expected to be achieved and be available for demonstration within that period. For growth to be considered in a given timeframe, it must:
+      [subform list1]
+        [subform listItem1]
+          1. Represent a meaningful and measurable improvement over the current solution; and
+        [subform listItem2]
+          2. Be reasonably expected to be available for demonstration within the timeframe being assessed.
+      Improvements claimed for later time periods do not automatically apply to earlier periods. For example, if a performance increase is expected to be achieved within ten years but not within two or five years, no credit will be awarded for the two- or five-year assessments. The evaluation will consider the relevance, credibility, and potential operational value of the proposed growth as follows:
+      [subform list2]
+        [subform listItem1]
+          • Not applicable or no meaningful growth identified (0 points)
+        [subform listItem2]
+          • Of negligible interest (20 points)
+        [subform listItem3]
+          • Of low interest (40 points)
+        [subform listItem4]
+          • Of moderate interest (60 points)
+        [subform listItem5]
+          • Of high interest (80 points)
+        [subform listItem6]
+          • Of extreme interest (100 points)
+    [subform section41]
+      4.1 - Two-Year Growth Potential.
+      <FIELD textEdit name=s41Describe> Describe and substantiate how your solution’s two-year growth potential meets the two characteristics above.
+    [subform section42]
+      4.2 - Five-Year Growth Potential.
+      <FIELD textEdit name=s42Describe> Describe and substantiate how your solution’s five-year growth potential meets the two characteristics above.
+    [subform section43]
+      4.3 - Ten-Year Growth Potential.
+      <FIELD textEdit name=s43Describe> Describe and substantiate how your solution’s ten-year growth potential meets the two characteristics above.
+  [subform Page22]
+    [subform section5]
+      Section 5: Human Factors
+      <FIELD button name=backButton> ↩
+      Human Factors. A Point Rated Criteria, with a Weight Factor of 5.0%.
+      We follow the Canadian Government policy for Gender Based Analysis Plus (GBA+) to ensure that all programs take a gender and diversity sensitive approach to their work and solutions. It is recognized that for pre-production products still in development the inclusion of all aspects of human factors design may not yet be incorporated. Describe how you incorporated gender analysis to include women, men, and non-binary people* into the human factors aspects of your solution, such as the form, fit, function, size, operator station, controls, maintenance processes, etc. *Non-Binary refers to a person whose gender identity does not align with a binary understanding of gender such as man or woman. A gender identity which may include man and woman, androgynous, fluid, multiple, no gender, or a different gender outside of the “woman-man” spectrum.
+      [exclGroup s3HumanFactor]
+        <FIELD checkButton name=s3HumanFactor1 options=1> A. No human factor analysis for the proposed solution was undertaken and there is no plan to do so; or an analysis was undertaken but there is no plan to implement its results. (0 pts)
+        <FIELD checkButton name=s3HumanFactor2 options=2> B. Human factors analysis and its results have not yet been done, but will occur prior to commercialization of the proposed solution. (100 pts)
+        <FIELD checkButton name=s3HumanFactor3 options=3> C. Human factors analysis has been completed and incorporated into the proposed solution. (100 pts)
+      <FIELD textEdit name=s3HumanFactorExplain> 
+  [subform Page23]
+    [subform section6]
+      Section 6: Test Plan, Hazards and Limitations (this section only contains Mandatory PASS / FAIL Criteria)
+      <FIELD button name=backButton> ↩
+      Test Hazards and Limitations. It must be feasible for the solution to be safely demonstrated and observed within the provided Sandbox test environment with due consideration to all safety, environmental, privacy, and any other applicable characteristics of the solution or limitations of the test environment. It is anticipated that most solutions will readily fit within the limitations of the test environment; however, as the type and extent of such characteristics will vary from one solution to another and may not be known to Canada until the applications are submitted, pre-set limitations cannot be fully established in advance. Instead, Canada will:
+      [subform s6List1]
+        [subform ListItem1]
+          • Evaluate each potential hazardous characteristic of each application; and
+        [subform ListItem2]
+          • Make a reasonable effort to accommodate all characteristics if possible, or limit the tests to mitigate the hazardous condition.
+      Each sub-criteria in this section will be evaluated as follows, each being a mandatory PASS / FAIL evaluation :
+      PASS:
+      [subform s6List2]
+        [subform listItem1]
+          • The identified characteristics can be safely accommodated in the Sandbox and the test can be conducted as proposed; and
+        [subform listItem2]
+          • Any required accommodations, or any limitations on what can be demonstrated, still result in a test plan of a reasonable value.
+      FAIL:
+      [subform s6List3]
+        [subform listItem1]
+          • It is not reasonably possible to accommodate the characteristics of the solution and the proposed tests within the limitations of the test environment due to safety, environmental, privacy, risk, or other such condition; or
+        [subform listItem2]
+          • Any required accommodations, or any limitations on what can be demonstrated, result in a test plan that has no reasonable value, and is not worthwhile to conduct.
+      [subform section61]
+        6.1 - Test Plan. This is a Mandatory PASS / FAIL Criteria.
+        The requirements, options, and limitations for the Test Plan are described in detail in the Test Plan Template. The proposed Test Plan must be achievable within the constraints, restraints, and requirements as described in the Test Plan Template and must include:
+        [subform s61List1]
+          [subform s41ListItem1]
+            • A minimum of a ½ day initial preparation period at the start of the Sandbox (morning of Day 1).
+          [subform s41ListItem2]
+            • A 30 minute period for a daily operations / safety briefing and setup and is to be included each day.
+          [subform s41ListItem3]
+            • The last demonstration each day must be completed to allow for daily site cleanup and security.
+          [subform s41ListItem4]
+            • A minimum of a ½ day pack-up period at the end of the Sandbox.
+          [subform s41ListItem5]
+            • Total duration of the plan must fit within the designated period for the sandbox, as described on the Test Plan template.
+        Complete the Test Plan Template to describe what you intend to demonstrate if you attend the Sandbox, and include it with your application. PASS : The proposed Test Plan is achievable within the requirements described on the test plan template. FAIL : The proposed Test Plan is not achievable and cannot be reasonably modified to create an acceptable Test Plan.
+        <FIELD textEdit name=s61Explain> 
+      [subform section62]
+        6.2 - Demonstrating the Integration of your Solution into an External Command and Control System.
+        We are very interested in CUAS solutions that can be integrated into an external command and control system, as detailed and evaluated in section 3.1.1. If your solution has such a capability we may be interested in seeing that demonstrated at the sandbox if possible. That possibility and commitment will be discussed and clarified with the selected participants on a case by case basis after the selection process. While not evaluated as a PASS / FAIL or scored technical criteria, during the selection process the committee may consider your ability to include a C2 demonstration as an aspect of the strategic selection parameters. To help us prepare for those potential discussions and potentially equip our sandbox for such C2 demonstrations, please describe:
+        [subform s62List_sf]
+          [subform listItem1]
+            1. Do you have any interest or intention to demonstrate any external C2 integration at the sandbox?
+            [exclGroup RadioGrp]
+              <FIELD checkButton name=RadioA options=2> Yes, I do intend to demonstrate integration to an external C2 system at the sandbox.
+              <FIELD checkButton name=RadioB options=1> No, I do not intend to demonstrate any integration to an external C2 system at the sandbox.
+          [subform listItem2]
+            2. If yes, please describe what you would demonstrate.
+          [subform listItem3]
+            3. If yes, are you bringing all of the required equipment for such a demonstration?
+          [subform listItem4]
+            4. If you do not have all of the required equipment, please fully describe all hardware, software, data, or other technology including its configuration and format you would need Canada to provide in order for such a C2 demonstration to occur.
+          [subform listItem5]
+            5. If you are selected to attend the sandbox and have any intent to demonstrate any C2 capability, post-selection we would schedule a meeting with you and our C2 SME to discuss the necessity and viability for such effort.
+        <FIELD textEdit name=s62Explain> 
+  [subform Page24]
+    [subform section63]
+      6.3 - Additional Test Environment Requests. This is a Mandatory PASS / FAIL Criteria.
+      The test environment provided has been designed to enable demonstrations from the expected types of solutions; however, there may be required resources that we are not aware of. Select from the following and describe and substantiate any additional supporting resources you require in the Sandbox, excluding time, funding, and personnel as such requests will not be entertained. We will consider such requests with no commitment to make them available.
+      [exclGroup s63Sandbox]
+        <FIELD checkButton name=s63Sandbox1 options=1> A. The sandbox as described is sufficient for my demonstrations. (PASS)
+        <FIELD checkButton name=s63Sandbox2 options=2> B. The sandbox as described is sufficient for my demonstrations, but the provision of the following would assist our demonstration. (PASS) I accept that Canada has the sole discretion to make a decision to provide these provisions.
+        <FIELD checkButton name=s63Sandbox options=3> C. The sandbox as described is insufficient for my demonstrations. Without the additional provisions detailed below I will not be able to attend the Sandbox. I accept that DND/CAF has the sole discretion to make a decision to provide these provisions. If Canada decides to provide them, a PASS will be awarded for this criteria; otherwise a FAIL will be awarded.
+      <FIELD textEdit name=s63Explain> 
+    [subform section64]
+      6.4 - Airborne Drones. This is a Mandatory PASS / FAIL Criteria.
+      Canada is providing the target drones, so this only applies if your proposed detection solution is itself a drone that you intend to fly at the sandbox. The use of airborne drones introduces a variety of regulatory and license requirements which you must comply with. Please select one of the following:
+      [exclGroup s64Solution]
+        <FIELD checkButton name=s64Solution1 options=1> My solution does not include the operation of any airborne drones (please proceed to the next question) .
+        <FIELD checkButton name=s64Solution2 options=2> My solution includes the use of airborne drones (please read and answer the remainder of this question) .
+      Regulations on the flying of drones in Canada are available from Transport Canada. Drone safety You can plan on flying outside of controlled airspace but over bystanders and would be conducting “Advanced” operations, requiring an Advanced pilot certificate and a drone that meets Transport Canada requirements. Prior to the sandbox you will have to provide the operator licenses and registration for your drone. Failure to do so may prevent your attendance at the sandbox. For Canadian operators, such licenses and registrations must be provided from Transport Canada. For foreign operators (that is, you are not a Canadian citizen, permanent resident or a corporation incorporated by or under federal or provincial law and you want to fly in Canadian airspace), you may be able to operate your drone in Canada; however, you will have to meet all of the Transport Canada requirements for doing so. Please refer to their website. After selections to attend the sandbox are made, depending on the nature of the drone being employed and the types of operations you intend, or for foreign operators, you may need to apply for a Special Flight Operations Certificate (SFOC) prior to attending. This will be determined with each selected applicant and we will provide some of the information required for submitting a SFOC at that time.
+      <FIELD textEdit name=s64Description> In the space below, please include a description of your license and registration status in relation to the above, including your pilot’s names, license type and number, and drone registrations. If you do not yet have these, please describe your plan for obtaining them prior to the sandbox.
+    [subform section65]
+      6.5 - GPS Jamming. This is a Mandatory PASS / FAIL Criteria.
+      Solutions must not activate any GPS jamming equipment during their test as this specific test environment prohibits that activity. If the test can be conducted without the actual activation of the GPS jamming signal occurring, the test can still be conducted if the Innovator can substantiate the validity of still doing such a partial test.
+      Does your solution use GPS jamming?
+      [exclGroup GPSJamming]
+        <FIELD checkButton name=GPSJamming1 options=1> No. My solution does not use GPS Jamming.
+        <FIELD checkButton name=GPSJamming2 options=2> Yes. My solution uses GPS jamming. If "Yes", briefly explain how the GPS jamming will be disabled and why the demonstration is still worthwhile.
+      <FIELD textEdit name=s65Explain> 
+  [subform Page25]
+    [subform section66]
+      6.6 - Radio Frequencies. This is a Mandatory PASS / FAIL Criteria.
+      Any solution that emits / receives radio frequency energy (including microwaves) must do so within the limitations of the test environment. In general, solutions that transmit / receive in the following bands and conform to the ISED standards will be acceptable, but will require further analysis.
+      [subform list]
+        [subform listItem1]
+          • 433.5MHz - 434.5MHz
+        [subform listItem2]
+          • 902MHz - 928MHz
+        [subform listItem3]
+          • 2.4GHz - 2.4835 GHz
+        [subform listItem4]
+          • 5.725GHz - 5.875GHz
+      Regardless of the above, all solutions that do emit / receive RF energy and Microwave energy must submit an “Application for Spectrum Supportability” DND Form 552, as part of their application in order for DND to determine if the RF usage is supportable in the Sandbox. The form and instructions for completing it are available on the IDEaS CUAS. Moustapha Salah Toubeh, DND Frequency Spectrum Management MOUSTAPHA.SALAHTOUBEH@forces.gc.ca
+      Does your solution emit / receive any Radio Frequency energy?
+      [exclGroup radioFreq]
+        <FIELD checkButton name=radioFreq1 options=1> No. My solution does not emit / receive any RF energy.
+        <FIELD checkButton name=radioFreq options=2> Yes. My solution does emit / receive RF energy. If "Yes", download, complete, and attach the Application for Spectrum Supportability (DND 552) to your application.
+      Note that 552 Section 14 on page 1 need not be completed at this time. It will be done after the selection of the sandbox participants is made.
+      <FIELD textEdit name=addRFComments> Provide any additional RF comments if required:
+    6.7 - Safety Distances - General Public. This is a Mandatory PASS / FAIL Criteria.
+    <FIELD textEdit name=addRFComments> The intent is to test your detector in an active urban environment, where members of the public continue their normal activities without interruption or notification that your technology is operating. This testing must be conducted in full compliance with the health and safety limitations of your technology. For example, if your technology were tested from a hotel room balcony, would we need to ensure that all adjacent rooms—above, below, and beside—are vacant and unused? Over what distance would such measures apply? Is the technology safe for people walking on the street below? Is it safe for occupants of a building located across the street? In the space below, describe the safety framework for your technology as it relates to members of the public in the vicinity of the testing, including: • the type of hazard; • the safety standard used; • for radiofrequency (RF) emissions, the Health Canada Safety Code 6, “Limits of Human Exposure to Radiofrequency Electromagnetic Fields in the Frequency Range from 3 kHz to 300 GHz” ; • for other hazard types, the applicable standard used; • the horizontal safety distance (in metres) between your technology and members of the public while the technology is operating; • the vertical safety distance above (in metres) between your technology and members of the public while the technology is operating; • the vertical safety distance below (in metres) between your technology and members of the public while the technology is operating. Repeat the above information for all hazard types, as applicable.
+  [subform Page26]
+    [subform section67]
+      6.8 - Privacy Considerations. This is a Mandatory PASS / FAIL Criteria.
+      As the sandbox is occurring in an active urban environment while operating detection sensors within the bystander presence of the public, we need to understand, mitigate, and accept the potential implications for any privacy considerations. Assessing this risk and potential mitigations is highly dependant on the types of detection technology used and cannot be predetermined. For example, an optical sensor looking for drones down a street may have privacy implications for those in the background, or perhaps the technology has ways to filter out the background to address this concern?
+      <FIELD textEdit name=maxAltitude> Describe the privacy implications for your technology while in use during this sandbox assuming the surrounding buildings will be occupied, and pedestrians and vehicles will be on the streets. Include any proposed ways to mitigate those privacy considerations, prior experience in dealing with it, or if an alternate sandbox test setup could mitigate the situation yet still achieve the desired demonstration intent.
+    [subform section68]
+      6.9 - All Other Hazards and Limitations. This is a Mandatory PASS / FAIL Criteria.
+      All other hazards and limitations not specifically mentioned above must be declared by the Applicant and must be acceptable for use within the test environment.
+      Does your solution have any other hazards that are not already covered above?
+      [exclGroup useExplosives]
+        <FIELD checkButton name=useExplosives1 options=1> No.
+        <FIELD checkButton name=useExplosives2 options=2> Yes. If "Yes", describe in the space below.
+      <FIELD textEdit name=s68Comments> 
+  [subform Page27]
+    [subform section7]
+      Section 7: Industrial and Social Benefits to Canada
+      <FIELD button name=backButton> ↩
+      As explained in the Applicant Guide, the IDEaS Program is open to domestic and international solutions to challenges unless otherwise specified. Within that context, and as a government program, we seek solutions that benefit the end-user from a technical perspective, while concurrently seeking industrial and social benefits to Canada as a result of the work effort where possible. Achieving an acceptable balance between those two objectives is part of the strategic selection process as described in the Applicant Guide. The technical perspective is derived from the other sections of the application process that describe the solution. The perspective on the industrial and social benefits to Canada is gathered here. This is not a mandatory or point rated criteria and there is no minimum or maximum Canadian requirement. Instead, the response below will be considered during the strategic selection process as described in the Applicant Guide. Select the level of Canadian Content directly associated with your solution to date. What proportion of the solution consists of Canadian goods and/or services. For example, was the research and development conducted in Canada, was the prototype built in Canada, are you using materiels from Canadian suppliers, are you partnering with any Canadian companies on this solution, etc.?
+      [exclGroup CanContent]
+        <FIELD checkButton name=CanContent1 options=1> No Canadian Content is evident.
+        <FIELD checkButton name=CanContent2 options=2> The proportion of Canadian goods and services is 1 - 25%.
+        <FIELD checkButton name=CanContent3 options=3> The proportion of Canadian goods and services is 26 - 50%.
+        <FIELD checkButton name=CanContent4 options=4> The proportion of Canadian goods and services is 51 - 75%.
+        <FIELD checkButton name=CanContent5 options=5> The proportion of Canadian goods and services is 76 - 99%.
+        <FIELD checkButton name=CanContent6 options=6> The proportion of Canadian goods and services is 100%.
+      <FIELD textEdit name=s7Substantiate> Substantiate your selection in the box below. In addition, and only if applicable, include any other benefits to Canada as a result of your work on this specific challenge such as: • Technology benefits to Canada (e.g. lasting impact on the field in Canada; creation of intellectual property, etc) ; • Economic benefits to Canada (e.g. patents filed, jobs created, training opportunities for students, revenues expected, cost reductions from using your solution over solutions commercially available today) ; and • Social and Other benefits to Canada (e.g. if the project includes a diverse team, leadership positions held by women, Indigenous peoples, youth, persons with disabilities, visible minorities) .
+  [subform Page28]
+    [subform section8]
+      Section 8: Supplemental Information
+      <FIELD button name=backButton> ↩
+      The following information will not be evaluated to determine your acceptance into the Sandbox, but will be used by us to better prepare for your participation: 8.1 - The Sandbox is open from July 26 to 30, 2027 . Notionally there will be sixteen Participants operating simultaneously in the Sandbox, subject to the optimal scheduling of the selected Applicants and the duration of their test plans. While we will determine the precise Sandbox period for each Participant, please indicate the number of days, between 2 and 5, you wish to spend in the Sandbox, while understanding that it may not be possible to satisfy that request:
+      [exclGroup sandboxGrp]
+        <FIELD checkButton name=twoDays options=1> Two days (excludes arrival and departure travel days).
+        <FIELD checkButton name=threeDays options=2> Three days (excludes arrival and departure travel days).
+        <FIELD checkButton name=fourDays options=3> Four days (excludes arrival and departure travel days).
+        <FIELD checkButton name=fiveDays options=4> Five days (excludes arrival and departure travel days).
+      8.2 - My solution includes Controlled Goods
+      [exclGroup s8ControlledGoods]
+        <FIELD checkButton name=cgYes options=1> Yes
+        <FIELD checkButton name=cgNo options=2> No
+      For further information on the Controlled Goods Program, visit the website: https://www.tpsgc-pwgsc.gc.ca/pmc-cgp/index-eng.html
+      8.2.1 - If "Yes", Applicants must identify and confirm that they are registered in the Controlled Goods Program with Public Services and Procurement Canada (PSPC), or are excluded or exempt from registration in the Controlled Goods Program with an explanation therefor:
+      <FIELD textEdit name=yes821> 
+      8.2.2 - If "Yes", Applicants must identify any Controlled Goods used in their proposed solution to the Department of National Defence. Controlled Goods are defined in the Defence Production Act and the Controlled Goods List is contained in the Schedule (Section 35) of the Act .
+      <FIELD textEdit name=yes822> 
+      8.3 - I am open to other Participants observing my solution during the Sandbox. If not, we will make a best effort to limit observations of your solution
+      [exclGroup s83otherPart]
+        <FIELD checkButton name=otherPartYes options=1> Yes
+        <FIELD checkButton name=otherPartNo options=2> No
+      8.4 - I am open to companies other than Sandbox Participants observing my solution (such as a Visitor’s Day)
+      [exclGroup s84OtherCo]
+        <FIELD checkButton name=otherCoYes options=1> Yes
+        <FIELD checkButton name=otherCoNo options=2> No
+      8.5 - I am open to members of the media observing my solution during the Sandbox
+      [exclGroup s85Media]
+        <FIELD checkButton name=mediaYes options=1> Yes
+        <FIELD checkButton name=mediaNo options=2> No
+      8.6 - I am open to representatives from other Canadian federal or provincial agencies observing my solution (such as but not limited to RCMP, other police services, border security, etc) . There is no commitment that such representatives will be present at the Sandbox, it is just a possibility
+      [exclGroup s86OtherAgencies]
+        <FIELD checkButton name=otherAgenciesYes options=1> Yes
+        <FIELD checkButton name=otherAgenciesNo options=2> No
+      8.7 - I am open to defence and security representatives from other countries observing my solution (such as but not limited to military and government officials from the USA, UK, Australia, etc) . There is no commitment that such representatives will be present at the Sandbox, it is just a possibility
+      [exclGroup s87DefenceRep]
+        <FIELD checkButton name=defenceRepYes options=1> Yes
+        <FIELD checkButton name=defenceRepNo options=2> No
+  [subform Page29]
+    [subform section9]
+      Section 9: Terms and Conditions of Applying to and Participating in the Sandbox
+      <FIELD button name=backButton> ↩
+      In applying for the Sandbox each of the following terms and conditions must be accepted and abided by. Failure to do so constitutes grounds for rejecting the Application, or after acceptance constitutes grounds for removal from the Sandbox as a Participant . Read and acknowledge your acceptance of each condition using the associated checkboxes.
+      <FIELD checkButton name=iAgree options=1|0|2> I agree and certify that all below statements are accepted. You must accept each individual item as well.
+      <FIELD checkButton name=checkBox91 options=1|0|2> 
+      9.1 - Sandbox Criteria vs Operational Requirements . I understand that the criteria used for this Sandbox as presented in this Application Form represent the limitations and desired characteristics in order to prioritize and select the Sandbox Participants; and that they do not represent final operational requirements for any current or future procurement program which may well be quite different.
+      <FIELD checkButton name=checkBox92 options=1|0|2> 
+      9.2 - I understand that aside from additional safety information that may be attached to my application in response to Section 3, Test Hazards and Limitations, the evaluation of my Application will be based solely on the information in this form and my test plan. No other attachments are permitted, and nor will any other documentation be considered during the evaluation and selection process.
+      <FIELD checkButton name=checkBox93 options=1|0|2> 
+      9.3 - Prior or planned demonstrations to RCMP/DND/CAF .
+      [subform list1]
+        [subform listItem1]
+          • Has your solution or a variant of it previously been demonstrated to, loaned to, or purchased by RCMP/DND/CAF? This only includes such activities made directly to or for RCMP/DND/CAF. It does not include activities hosted by another country or agency where Canada was an observer. This also includes any upcoming planned demonstrations
+          [exclGroup loanedDND]
+            <FIELD checkButton name=loanedDNDYes options=1> Yes
+            <FIELD checkButton name=loanedDNDNo options=2> No
+        [subform listItem2]
+          • If “Yes”, describe when and where this was/will be done, and given that RCMP/DND/CAF has or will have consequently already seen or experienced your solution, substantiate why RCMP/DND/CAF should consider your application to attend this Sandbox? What has or will have changed?
+      <FIELD textEdit name=s93Describe> 
+      <FIELD checkButton name=s93DescribeCheckBox options=1|0|2> 
+      Given the above, in submitting this application the Applicant accepts that regardless of any evaluation or points scored, or relative standing against other Applications, RCMP/DND/CAF can reject this application to attend the Sandbox at their sole discretion.
+      <FIELD checkButton name=checkBox94 options=1|0|2> 
+      9.4 - Timing . The specific time period each selected Applicant may offered is non-negotiable and may not be their preferred time.
+      <FIELD checkButton name=checkBox95 options=1|0|2> 
+      9.5 - Acceptance . Upon notification of being accepted, the selected Applicant has five business to accept the offer and any supplemental conditions it may include. Failure to notify the CFA Authority within five business days will be interpreted as a rejection of the offer and Canada, without notification, may then proceed with alternate Applicants.
+      <FIELD checkButton name=checkBox96 options=1|0|2> 
+      9.6 - Funding . Funding. Under the funding model as explained in the Applicant Guide, companies that demonstrate at the sandbox will receive limited compensation to offset travel and time costs, and may be eligible and selected for additional prize funding above that.
+      <FIELD checkButton name=checkBox97 options=1|0|2> 
+      9.7 - Safety and Security . The Participant agrees to abide by all reasonable safety and security protocols that may be imposed during the Sandbox including those related to COVID. Participants are responsible to ensure they and their equipment meet and follow all entry or transit requirements imposed by all applicable authorities for their itinerary in order to arrive at the sandbox location ready to commence their demonstrations on schedule.
+      <FIELD checkButton name=checkBox98 options=1|0|2> 
+      9.8 - Controlled Goods . If applicable, the Participant agrees to undertake all Controlled Goods requirements.
+      <FIELD checkButton name=checkBox99 options=1|0|2> 
+      9.9 - Insurance .
+      [subform list2]
+        [subform listItem1]
+          • At its expense, the Participant must obtain insurance commensurate with the complexity and magnitude of its planned demonstration; to fulfill its obligations as a Participant in the Sandbox; and to ensure compliance with any applicable law.
+        [subform listItem2]
+          • The Participant must maintain the required insurance coverage for the duration of the Sandbox. Compliance with the insurance requirements does not release the Participant from or reduce the liability inherent in becoming a Participant at the Sandbox.
+        [subform listItem3]
+          • The Participant must forward to the CFA Authority at least two (2) weeks prior to the commencement of the Sandbox, a Certificate of Insurance evidencing the insurance coverage and confirming that the insurance policy complying with the requirements is in force. For Canadian-based Participants, coverage must be placed with an insurer licensed to carry out business in Canada, however, for Foreign-based Participants, coverage must be placed with an insurer with an A.M. Best Rating no less than “A-.” The Participant must, if requested by the CFA Authority, forward to Canada a certified true copy of all applicable insurance policies.
+      <FIELD checkButton name=checkBox910 options=1|0|2> 
+      9.10 - Liability .
+      [subform list3]
+        [subform listItem1]
+          • The Participant is liable for any damage caused by the Participant, its employees, subcontractors, or agents to Canada or any third party. Canada is liable for any damage caused by Canada, its employees or agents to the Participant or any third party. Canada and the Participant agree that no limitation of liability or indemnity provision applies to this CFA unless it is specifically incorporated in full text in this CFA. Damage includes any injury to persons (including injury resulting in death) or loss of or damage to property (including real property) caused as a result of or during the performance of the Sandbox. Canada has no responsibility for maintenance, repair, loss, or damage to any Participant’s materiel or equipment during or as a result of the Sandbox. Subject to Section 12.9, Participants are fully responsible for insuring their own personnel, equipment, and activities at their discretion.
+      <FIELD checkButton name=checkBox911 options=1|0|2> 
+      9.11 - Access to Information . All Applicant and Participant consultations are documented and this information is subject to the Access to Information Act. Applicants should identify any submitted information that is to be considered as either company confidential or proprietary. Canada will not reveal any designated confidential or proprietary information to public and/or third parties, except for independent consultant(s) who may participate in the CFA process.
+      <FIELD checkButton name=checkBox912 options=1|0|2> 
+      9.12 - IDEaS Program Surveys . As a condition of the program, Participants are required to respond to short surveys from IDEaS for up to two years following completion of the Sandbox. The results of the surveys will feed into the measurement of performance indicators through the reporting requirements of the IDEaS program.
+  [subform Page30]
+    [subform section9Cont]
+      Section 9: Terms and Conditions of Applying to and Participating in the Sandbox (cont'd)
+      <FIELD checkButton name=checkBox913 options=1|0|2> 
+      9.13 - Public Affairs / Communication notification . The Government of Canada retains the right to make primary Sandbox announcements. Canada and the Participant shall consult with each other, after the Sandbox selection, about all proposed news releases or public announcements relating to the Sandbox. This is to provide all parties sufficient notice of key Sandbox communications, and, where appropriate, the time to determine a course of action (including a mutually agreed date and location) , line up representatives and prepare joint material. Notwithstanding the advance notice requirement, consent shall not be unreasonably withheld by either Party if a news release or public announcement must be issued in less than 15 working days as the result of unforeseeable circumstances, including matters of public safety or where an emergency response is required.
+      <FIELD checkButton name=checkBox914 options=1|0|2> 
+      9.14 - Participant Tasks .
+      [subform list]
+        [subform listItem1]
+          • By applying to attend a Sandbox, the Applicant is agreeing to undertake the generic tasks as shown in the table below if they are selected to attend the Sandbox and become a Participant.
+        [subform listItem2]
+          • Refinement of these generic tasks for any specific Sandbox will occur collaboratively with each Participant after acceptance into the Sandbox is confirmed.
+        [subform listItem3]
+          • Failure by the Participant to complete any task on schedule constitutes grounds for removing the Participant from attendance at the Sandbox.
+      [subform s9Table1]
+        [subform HeaderRow1]
+          Participant Task List
+        [subform HeaderRow1]
+          Task
+          Title
+          Description
+          Timing
+        [subform Row1]
+          The following tasks must be completed prior to the Sandbox.
+        [subform Row2]
+          1
+          Initial Planning Meeting
+          Attendance via telecon or video conference.
+          Two weeks after acceptance
+        [subform Row3]
+          2
+          Additional meetings
+          Attendance via telecon or video conference.
+          As required
+        [subform Row4]
+          3
+          Controlled Goods
+          If the solution involves Controlled Goods, follow the procedures for the Government of Canada Controlled Goods process ( https://www.tpsgc-pwgsc.gc.ca/pmc-cgp/index-eng.html ).
+          As required
+        [subform Row5]
+          4
+          Submit Application for Post-Sandbox Funding Grant
+          Sandbox Participants are eligible to apply for a post-sandbox funding grant as detailed in the Applicant Guide. This requires submission of a separate application proposal only if selected to attend the sandbox.
+          As required
+        [subform Row6]
+          5
+          Create Canadian Business License and Bank Account
+          As detailed in the Applicant Guide, in order to receive the applicable sandbox payments a Canadian business license and bank account may be required. To be confirmed.
+          As required
+        [subform Row7]
+          6
+          Command and Control Meeting
+          If you have any intent to demonstrate any C2 capability, post-selection we would schedule a meeting with you and our C2 SME to discuss the necessity and viability for such effort.
+          As required
+        [subform Row8]
+          7
+          Final Test Plan
+          Submit Final Test Plan for DND approval.
+          One month prior to the Sandbox
+        [subform Row9]
+          8
+          Final Personnel List
+          Submit list of personnel attending with supporting contact and security information.
+          One month prior to the Sandbox
+        [subform Row10]
+          9
+          Final Equipment and Materials List
+          Submit Final Equipment and Materials list, including all hazardous materials.
+          One month prior to the Sandbox
+        [subform Row11]
+          10
+          Safety Templates
+          Submit all applicable safety templates, such as explosive, laser, emissions, etc.
+          One month prior to the Sandbox
+        [subform Row12]
+          11
+          Schedule of Movements
+          Make all arrangements for moving all required Participant personnel and equipment to/from the test site. Submit the associated schedule to the Sandbox Manager.
+          One month prior to the Sandbox
+        [subform Row13]
+          12
+          Photo / Media Release
+          Submit signed Photo / Media release.
+          One month prior to the Sandbox
+        [subform Row14]
+          13
+          Additional Tasks
+          Complete all additional tasks as may be mutually agreed prior to the Sandbox.
+          As required
+        [subform Row15]
+          14
+          Declaration of Readiness to Attend
+          Submit their “Declaration of Readiness to Attend”, which states that all required equipment and personnel are ready to attend the Sandbox and conduct the demonstration as planned and on schedule, all shipping, transportation, and accommodations requirements are booked and confirmed, etc.
+          Two weeks prior to the Sandbox
+      <FIELD checkButton name=checkBox915 options=1|0|2> 
+      9.15 - Technology Demonstrated and any Substitutions . Once a company has accepted their invitation the company is expected to focus on and first demonstrate the technology they were selected for, even if additional demonstrations of other technologies are included. If the selected technology in whole or part is no longer being demonstrated at the sandbox, the company must advise Canada of such changes in advance of the sandbox, the reasons, and any proposed substitutions or mitigations. At Canada’s sole discretion, the offer to participate in the sandbox may be rescinded. This is to ensure that there continues to be a demonstration of sufficient value to Canada.
+      <FIELD checkButton name=checkBox916 options=1|0|2> 
+      9.16 - As explained in the Applicant Guide, the Applicant has fully reviewed and attest that they are not affiliated with, or in receipt of funding or in-kind support, from any of the institutions on the list of Named Research Organizations . If you do have any affiliations they must be disclosed in the space below. Subject to the sole discretion of Canada, any such affiliations may result in exclusion from the sandbox.
+      <FIELD textEdit name=yes722> 
+      <FIELD checkButton name=checkBox917 options=1|0|2> 
+      9.17 - Participants will need to permit security verifications and background information on their personnel that attend the Sandbox. If the security process reveals that a particular person(s) will not be permitted to attend the Sandbox, discussions, alternatives, and mitigations will be discussed with the participant to try and resolve the issue(s). If the issues cannot be resolved, the invitation to attend the Sandbox may be withdrawn.
+  [subform Page31]
+    Section 9: Terms and Conditions of Applying to and Participating in the Sandbox (cont'd)
+    Participant Task List (cont'd)
+    [subform s9Table1]
+      [subform Row16]
+        The following tasks must be completed during the Sandbox.
+      [subform Row17]
+        15
+        Arrival
+        Confirm all equipment and personnel have arrived in the vicinity of the Sandbox.
+        No later than the evening prior to the Sandbox commencing
+      [subform Row18]
+        16
+        Sandbox Day 1
+        Move all personnel and equipment to the designated storage area in the Sandbox, attend the Sandbox in-brief, and make required preparations to commence the first demonstration. If scheduled, conduct the corresponding demonstrations.
+        Day 1
+      [subform Row19]
+        17
+        Daily Plan
+      [subform Row20]
+        17.1
+        Daily Briefing
+        Attend Daily Briefing to confirm coordination of activities by all personnel (DND and Participant).
+        As scheduled
+      [subform Row21]
+        17.2
+        Integration into the Test Site
+        All equipment and personnel are moved to the test site and prepared for operations to commence.
+        As scheduled
+      [subform Row22]
+        17.3
+        Integration Testing
+        Confirmation that the solution is properly setup, functioning and ready to commence the demonstration.
+        As scheduled
+      [subform Row23]
+        17.4
+        Demonstration of Scenarios
+        As per the approved Test Plan.
+        As scheduled
+      [subform Row24]
+        17.5
+        Daily Securing of equipment and personnel
+        As needed if the demonstration lasts multiple days.
+        As scheduled
+      [subform Row25]
+        18
+        Sandbox Final Day and Full Site Cleanup
+        After the last demonstration for that solution is concluded, the Participant must attend a Sandbox Out-Brief and departure administration, remove all equipment and personnel from the test site, and arrange for any required shipping and transportation.
+        Prior to departure
+      [subform Row25]
+        19
+        Departure
+        As scheduled
+      [subform Row25]
+        The following tasks must be completed after the Sandbox.
+      [subform Row25]
+        20
+        Post-Sandbox Administration
+        Post-Sandbox Administration All required post-sandbox administration is completed with RCMP/DND/CAF, including submission of any applicable financial documentation, reports, etc. Within two months
+        Within two months
+  [subform Page32]
+    [subform section10]
+      Section 10: Submission of Application
+      <FIELD button name=backButton> ↩
+      All applications must be submitted through the Defence Innovation Portal (DIP). You must register for a DIP account before you can submit an application. The documents in support of your application must be submitted through BISCOM – a Secure File Transfer (SFT) software. You will require a BISCOM account to submit your supporting documents. How to create an account on the Defence Innovation Portal (DIP):
+      [subform list1]
+        [subform listItem1]
+          1. Go to the Defence Innovation Portal .
+        [subform listItem2]
+          2. Select Register and complete the account request form.
+        [subform listItem3]
+          3. After submitting the request, you will receive an email confirming that your registration is under review. Account approval is not immediate. We recommend registering at least one week prior to the application deadline to ensure your account is created before the submission deadline.
+      Complete and submit the following:
+      [subform list2]
+        [subform listItem1]
+          • Sandbox Application and Participant’s Agreement form (DND 6069): By submitting this form, the Applicant is not only proposing their solution for inclusion in the Sandbox but is also formally agreeing to accept and undertake the terms and conditions contained within the form if they are selected as a participant to attend the Sandbox.
+        [subform listItem2]
+          • Company and Solution Overview (One-Pager): Use the provided PowerPoint template.
+        [subform listItem3]
+          • Test Plan: Use the provided template.
+        [subform listItem4]
+          • DND 552 Spectrum Supportability form: Only if your solution emits any radio frequency energy - DND552-spectrum-application.pdf
+        [subform listItem5]
+          • A photograph of your solution in its operational configuration: high-quality JPEG; maximum 15 MB; 16:9 aspect ratio.
+        [subform listItem6]
+          • An unedited video demonstrating your solution in operation (to substantiate your TRL level): maximum 3 minutes; real footage (no simulations or virtual renderings); format: MP4 or MOV; resolution: 1080p.
+      Applications for the Sandbox must be submitted by the deadline specified on the IDEaS website. Late applications will not be accepted.
+      [subform sigBlock]
+        Applicant Authorizing Officer
+        I attest that the information submitted is a true representation of our solution, its characteristics, and its performance, based on its current configuration at the time of application, and does not include intended future modifications, even if those are planned prior to the sandbox. The configuration described in this application is the configuration we will demonstrate at the sandbox if selected to attend.
+        <FIELD textEdit name=lastName> Last name
+        <FIELD textEdit name=firstName> First name
+        <FIELD textEdit name=title> Title
+        <FIELD textEdit name=email> Email
+        <FIELD textEdit name=tel> Telephone
+        <FIELD dateTimeEdit name=date> Date (yyyy-mm-dd)
