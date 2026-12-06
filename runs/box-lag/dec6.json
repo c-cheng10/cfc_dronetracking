@@ -1,0 +1,42 @@
+{
+ "raw": "runs\\live\\20261206-143551.raw",
+ "labels": "None",
+ "gru": "runs/silky-t1/ours-gru",
+ "detector": "runs/silky-t1/thin-detector",
+ "threshold": 1.179013967514038,
+ "delay_ms": 40,
+ "voted_alarms": 165,
+ "newest_frame_box_age_ms": {
+  "median": 0.0,
+  "max": 333.334
+ },
+ "displays": {
+  "before": {
+   "tracks_started": 109,
+   "alarms_on_a_moving_track": 54,
+   "pullback_px": {
+    "median": 24.1,
+    "p90": 43.0,
+    "max": 48.4
+   }
+  },
+  "handoff": {
+   "tracks_started": 90,
+   "alarms_on_a_moving_track": 72,
+   "pullback_px": {
+    "median": 0.0,
+    "p90": -0.0,
+    "max": -0.0
+   }
+  },
+  "fast": {
+   "tracks_started": 48,
+   "alarms_on_a_moving_track": 101,
+   "pullback_px": {
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 70.5
+   }
+  }
+ }
+}

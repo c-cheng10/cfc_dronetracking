@@ -6,7 +6,9 @@ python -m src.live_demo --source runs/live/X.raw --finder cnn --speed 1  # the s
 python -m src.live_demo --source train/92 --finder cnn                   # a FRED *training* recording at real-time speed (labelled REPLAY)
 
 The alarm decision is the scored pipeline, unchanged: every 0.25 s on the last 0.5 s of events, 1 box, the GRU's
-seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws (default: the best measured per finder in plan E15b); it never alarms.
+seed-0 threshold, 3 alarms in the last 4 windows. The tracker only draws (default rule "fast"); it never alarms. With
+the CNN it gets the newest frame's box and that frame's time, so a fast drone's box isn't pulled back to where it was
+(docs/RESULTS_box_lag_2026-12-06.md).
 Camera frames for the CNN are built at the sensor's own resolution (FRED's event_frame would halve them and drop
 rows past 360); --cnn-upscale enlarges them when the drone is smaller than the CNN's training drones.
 Real-time sources (the camera, replays with --speed > 0) are read and noise-filtered on their own thread. When the loop
@@ -263,6 +265,7 @@ class Pipeline:
         self.detector = finder_cnn.load_detector(detector_dir, 0).to(self.device) if finder_name == "cnn" else None
         self.hot = None
         self.box_t = None                                               # times of the last box's events (box FFT)
+        self.display = None                                             # (box, frame end us) for the tracker, see window()
 
     def frame(self, x, y, p):
         if self.fred:
@@ -270,7 +273,11 @@ class Pipeline:
         return count_frame(x, y, p, self.width, self.height)            # = bincount per polarity, clipped to 255
 
     def window(self, x, y, t, p, w0):
-        """As validated: hot pixels are masked only in Phase 1's grid; the CNN and the GRU's packets see every event."""
+        """As validated: hot pixels are masked only in Phase 1's grid; the CNN and the GRU's packets see every event.
+        Also sets self.display, the box the display tracker gets: with the CNN, the best box of the newest of the 3
+        frames that has one, and that frame's end time. The scored box is the best over all 3 frames, which can be up to
+        333 ms old (frames end 333, 167 and 0 ms before the window does): a fast drone is far from it by then."""
+        self.display = None
         if self.finder_name == "phase1":
             s = self.prm["cell_px"]
             cold = np.ones(len(x), bool) if self.hot is None else ~self.hot[y * finder.WIDTH + x]
@@ -288,8 +295,13 @@ class Pipeline:
                 probs = 1 / (1 + np.exp(-np.concatenate([q[0] for q in peaks])))
             scale = SCALE if self.fred else 1 / self.up
             boxes, _ = finder_cnn.merge(probs, np.concatenate([q[1] for q in peaks]) * scale)
+            limit = [self.width, self.height, self.width, self.height]
+            for (logits, frame_boxes), end in zip(peaks[::-1], ends[::-1]):     # newest frame first; topk: best first
+                if len(logits) and 1 / (1 + np.exp(-float(logits[0]))) >= finder_cnn.MIN_PROB:
+                    self.display = (np.minimum(frame_boxes[0] * scale, limit), int(end))
+                    break
         if not len(boxes):
-            self.box_t = None
+            self.box_t, self.display = None, None
             return None, 0, None
         box = np.minimum(boxes[0], [self.width, self.height, self.width, self.height])
         tt, pp, xn, yn, self.box_t = box_events(x, y, t, p, box, w0)     # once, for the count, the GRU and the box FFT
@@ -410,7 +422,8 @@ def main():
     ap.add_argument("--finder", choices=("phase1", "cnn"), default="phase1",
                     help="phase1: the application's scored pipeline; cnn: CNN boxes (then the 6069 must describe the CNN pipeline)")
     ap.add_argument("--tracker", choices=("auto", "fast", "handoff"), default="auto",
-                    help="auto: the best measured display per finder (E15b): fast with phase1, handoff with cnn")
+                    help="auto: fast with both finders (phase1: E15b; cnn: keeps up with a fast drone on our camera, "
+                         "docs/RESULTS_box_lag_2026-12-06.md); handoff was E15b's pick for the cnn on FRED")
     ap.add_argument("--focal-mm", type=float, default=8.0, help="Computar M0814-MP2: 8 mm")
     ap.add_argument("--pitch-mm", type=float, default=0.015, help="SilkyEvCam VGA pixel pitch (check the datasheet)")
     ap.add_argument("--cnn-upscale", type=int, default=1, help="pick on our own recording, never on FRED validation")
@@ -516,7 +529,7 @@ def main():
             ap.error(f"{seq_path} was fitted for {seq_fit['detector']} and {seq_fit['gru']}, not {args.detector} and {args.gru}")
         sequential = alarm_from_fit(seq_fit, pipe.threshold)
     if args.tracker == "auto":
-        args.tracker = "fast" if args.finder == "phase1" else "handoff"
+        args.tracker = "fast"
     tracker = Tracker(args.tracker)
     step_us = FAST_STEP_US if args.tracker == "fast" else STEP_US
     bearing_fn = (lambda cx, cy: None) if fred else (lambda cx, cy: bearing(cx, cy, width, height, args.focal_mm, args.pitch_mm))
@@ -612,7 +625,8 @@ def main():
                 alarm = voted
             else:
                 voted = alarm and sum(fired) >= 3
-            track = tracker.alarm(next_win, box, score if gru_alarm else None) if voted else None
+            show_box, show_t = pipe.display if pipe.display is not None else (box, None)   # the newest sighting
+            track = tracker.alarm(next_win, show_box, score if gru_alarm else None, show_t) if voted else None
             done = time.perf_counter()
             ms.append((done - s0) * 1e3)                                # real time: how long after the window ended
             lags.append((done - offset - next_win / 1e6 / rate if threaded else done - arrived) * 1e3)
