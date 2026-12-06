@@ -1,0 +1,544 @@
+{
+  "arm": "time_gru, FRED + our flight 1",
+  "start": "runs/silky-t1/thin-gru",
+  "epochs": 10,
+  "lr": 0.001,
+  "our_share": 0.2,
+  "repeats": 8,
+  "fa_per_min": 1.0,
+  "windows": {
+    "train": {
+      "drone": 426,
+      "background": 807
+    },
+    "test_dec5": {
+      "drone": 100,
+      "background": 323
+    },
+    "test_dec4": {
+      "drone": 58,
+      "background": 167
+    }
+  },
+  "background_minutes": {
+    "train": 14.67,
+    "test_dec5": 5.75,
+    "test_dec4": 1.46
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "losses": [
+        0.3817827611195903,
+        0.30551333759959876,
+        0.2846643762712229,
+        0.27052709840137423,
+        0.2582278566792239,
+        0.25487289719797884,
+        0.2460525973296744,
+        0.24902179479327127,
+        0.2426410445568481,
+        0.24124249385102547
+      ],
+      "count_mean": 7.447931289672852,
+      "count_std": 2.3163297176361084,
+      "threshold": 1.179013967514038,
+      "ours recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9784590399369427,
+        "precision": 0.854995730145175,
+        "recall": 0.9322160148975791,
+        "fa_rate": 0.05392530487804878,
+        "fa_per_min": 12.942073170731708
+      },
+      "ours thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9276654415243524,
+        "precision": 0.9419419419419419,
+        "recall": 0.5256983240223464,
+        "fa_rate": 0.011051829268292682,
+        "fa_per_min": 2.6524390243902443
+      },
+      "start recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9818257979629378,
+        "precision": 0.871124198856747,
+        "recall": 0.9364990689013035,
+        "fa_rate": 0.04725609756097561,
+        "fa_per_min": 11.341463414634147
+      },
+      "start thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9336866292240087,
+        "precision": 0.9527296937416777,
+        "recall": 0.5329608938547487,
+        "fa_rate": 0.009019308943089431,
+        "fa_per_min": 2.164634146341464
+      },
+      "ours footage": {
+        "threshold_1_per_min_training_background": -1.2581497430801392,
+        "test_dec5": {
+          "auc": 0.9676,
+          "caught": 0.82,
+          "alarms_per_min_background": 2.96,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": 1.48
+        },
+        "test_dec4": {
+          "auc": 0.7518,
+          "caught": 0.2241,
+          "alarms_per_min_background": 8.21,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -3.45
+        }
+      },
+      "start footage": {
+        "threshold_1_per_min_training_background": -1.7297897338867188,
+        "test_dec5": {
+          "auc": 0.9104,
+          "caught": 0.43,
+          "alarms_per_min_background": 1.04,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": -2.43
+        },
+        "test_dec4": {
+          "auc": 0.6889,
+          "caught": 0.0517,
+          "alarms_per_min_background": 0.68,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -5.35
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "losses": [
+        0.38669781468399134,
+        0.3014607905220209,
+        0.27964156065215634,
+        0.2646355135336995,
+        0.25684121503228563,
+        0.25196027413513655,
+        0.24735023521041108,
+        0.2429148451338978,
+        0.23893219097855414,
+        0.2341208050855728
+      ],
+      "count_mean": 7.447931289672852,
+      "count_std": 2.3163297176361084,
+      "threshold": 1.1475729942321777,
+      "ours recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9820576737104662,
+        "precision": 0.8651355551718184,
+        "recall": 0.9329608938547486,
+        "fa_rate": 0.04960619918699187,
+        "fa_per_min": 11.90548780487805
+      },
+      "ours thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9237677254129385,
+        "precision": 0.941137783623808,
+        "recall": 0.5329608938547487,
+        "fa_rate": 0.011369410569105691,
+        "fa_per_min": 2.728658536585366
+      },
+      "start recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9851690360479024,
+        "precision": 0.8806204252352736,
+        "recall": 0.9409683426443203,
+        "fa_rate": 0.043508638211382115,
+        "fa_per_min": 10.442073170731708
+      },
+      "start thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9212716073564367,
+        "precision": 0.9448094612352168,
+        "recall": 0.5355679702048417,
+        "fa_rate": 0.010670731707317074,
+        "fa_per_min": 2.5609756097560976
+      },
+      "ours footage": {
+        "threshold_1_per_min_training_background": -1.604430913925171,
+        "test_dec5": {
+          "auc": 0.9338,
+          "caught": 0.89,
+          "alarms_per_min_background": 6.61,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": 2.48
+        },
+        "test_dec4": {
+          "auc": 0.7496,
+          "caught": 0.2069,
+          "alarms_per_min_background": 8.89,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -3.48
+        }
+      },
+      "start footage": {
+        "threshold_1_per_min_training_background": -1.1772112846374512,
+        "test_dec5": {
+          "auc": 0.8753,
+          "caught": 0.32,
+          "alarms_per_min_background": 1.57,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": -2.74
+        },
+        "test_dec4": {
+          "auc": 0.7336,
+          "caught": 0.0172,
+          "alarms_per_min_background": 0.68,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -5.46
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "losses": [
+        0.3846262878236434,
+        0.3107893497121211,
+        0.28839823990517405,
+        0.27438812516666816,
+        0.2704514550967435,
+        0.26058822126414016,
+        0.25266762607298804,
+        0.24958669196623795,
+        0.2458709264230156,
+        0.24559878288419149
+      ],
+      "count_mean": 7.447931289672852,
+      "count_std": 2.3163297176361084,
+      "threshold": 0.8081135749816895,
+      "ours recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9765618376330412,
+        "precision": 0.8737177219667492,
+        "recall": 0.9199255121042831,
+        "fa_rate": 0.04535060975609756,
+        "fa_per_min": 10.884146341463415
+      },
+      "ours thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9124321133007071,
+        "precision": 0.9362762548949805,
+        "recall": 0.4897579143389199,
+        "fa_rate": 0.011369410569105691,
+        "fa_per_min": 2.728658536585366
+      },
+      "start recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9808410002308822,
+        "precision": 0.8668628808864266,
+        "recall": 0.9324022346368716,
+        "fa_rate": 0.04884400406504065,
+        "fa_per_min": 11.722560975609758
+      },
+      "start thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9334663212422977,
+        "precision": 0.9402840542285346,
+        "recall": 0.5424581005586592,
+        "fa_rate": 0.011750508130081301,
+        "fa_per_min": 2.8201219512195124
+      },
+      "ours footage": {
+        "threshold_1_per_min_training_background": -1.6681549549102783,
+        "test_dec5": {
+          "auc": 0.9435,
+          "caught": 0.84,
+          "alarms_per_min_background": 6.09,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": 1.46
+        },
+        "test_dec4": {
+          "auc": 0.6728,
+          "caught": 0.1552,
+          "alarms_per_min_background": 6.84,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -4.09
+        }
+      },
+      "start footage": {
+        "threshold_1_per_min_training_background": -1.929093837738037,
+        "test_dec5": {
+          "auc": 0.8944,
+          "caught": 0.48,
+          "alarms_per_min_background": 1.74,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": -2.0
+        },
+        "test_dec4": {
+          "auc": 0.6593,
+          "caught": 0.0172,
+          "alarms_per_min_background": 1.37,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -5.33
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "losses": [
+        0.37903181493740834,
+        0.3081539818040257,
+        0.29214671912115947,
+        0.2800564074498241,
+        0.2686586961868233,
+        0.26598715821602614,
+        0.26006572170243125,
+        0.25335973203051554,
+        0.24636925845249,
+        0.24645712425507404
+      ],
+      "count_mean": 7.447931289672852,
+      "count_std": 2.3163297176361084,
+      "threshold": 1.4492238759994507,
+      "ours recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9722857739663291,
+        "precision": 0.8528600964851827,
+        "recall": 0.9217877094972067,
+        "fa_rate": 0.05424288617886179,
+        "fa_per_min": 13.01829268292683
+      },
+      "ours thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9257553230647529,
+        "precision": 0.9406207827260459,
+        "recall": 0.5191806331471136,
+        "fa_rate": 0.011178861788617886,
+        "fa_per_min": 2.682926829268293
+      },
+      "start recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9789000166537978,
+        "precision": 0.8609145815358067,
+        "recall": 0.9290502793296089,
+        "fa_rate": 0.05119410569105691,
+        "fa_per_min": 12.286585365853659
+      },
+      "start thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9334124861849177,
+        "precision": 0.9579343365253078,
+        "recall": 0.5216014897579143,
+        "fa_rate": 0.0078125,
+        "fa_per_min": 1.8750000000000002
+      },
+      "ours footage": {
+        "threshold_1_per_min_training_background": -1.0568376779556274,
+        "test_dec5": {
+          "auc": 0.9531,
+          "caught": 0.89,
+          "alarms_per_min_background": 5.74,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": 2.82
+        },
+        "test_dec4": {
+          "auc": 0.7558,
+          "caught": 0.0862,
+          "alarms_per_min_background": 8.89,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -2.56
+        }
+      },
+      "start footage": {
+        "threshold_1_per_min_training_background": -2.0239360332489014,
+        "test_dec5": {
+          "auc": 0.935,
+          "caught": 0.55,
+          "alarms_per_min_background": 1.22,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": -1.58
+        },
+        "test_dec4": {
+          "auc": 0.7061,
+          "caught": 0.0862,
+          "alarms_per_min_background": 2.05,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -5.1
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "losses": [
+        0.378966487210917,
+        0.30634504359708015,
+        0.28506167663412824,
+        0.2737504542527257,
+        0.2712847161888862,
+        0.2656097140658671,
+        0.2494132483845106,
+        0.25177212685680395,
+        0.24839323067571317,
+        0.23975088210620762
+      ],
+      "count_mean": 7.447931289672852,
+      "count_std": 2.3163297176361084,
+      "threshold": 0.8732069134712219,
+      "ours recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.977779090683714,
+        "precision": 0.8623885294631929,
+        "recall": 0.9184357541899442,
+        "fa_rate": 0.04998729674796748,
+        "fa_per_min": 11.996951219512196
+      },
+      "ours thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9204657374131353,
+        "precision": 0.9387556707712249,
+        "recall": 0.5394785847299813,
+        "fa_rate": 0.012004573170731708,
+        "fa_per_min": 2.88109756097561
+      },
+      "start recorded": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9825598661451,
+        "precision": 0.879696595519492,
+        "recall": 0.9286778398510243,
+        "fa_rate": 0.04331808943089431,
+        "fa_per_min": 10.396341463414634
+      },
+      "start thinned to 15%": {
+        "n_pos": 5370,
+        "n_neg": 15744,
+        "auc": 0.9287277243626137,
+        "precision": 0.9487512163477133,
+        "recall": 0.5446927374301676,
+        "fa_rate": 0.010035569105691058,
+        "fa_per_min": 2.408536585365854
+      },
+      "ours footage": {
+        "threshold_1_per_min_training_background": -1.4187651872634888,
+        "test_dec5": {
+          "auc": 0.9386,
+          "caught": 0.82,
+          "alarms_per_min_background": 4.87,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": 1.92
+        },
+        "test_dec4": {
+          "auc": 0.762,
+          "caught": 0.1379,
+          "alarms_per_min_background": 5.47,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -3.01
+        }
+      },
+      "start footage": {
+        "threshold_1_per_min_training_background": -1.4571846723556519,
+        "test_dec5": {
+          "auc": 0.902,
+          "caught": 0.44,
+          "alarms_per_min_background": 0.7,
+          "drone": 100,
+          "background_boxes": 323,
+          "median_drone": -1.92
+        },
+        "test_dec4": {
+          "auc": 0.6683,
+          "caught": 0.0172,
+          "alarms_per_min_background": 0.68,
+          "drone": 58,
+          "background_boxes": 167,
+          "median_drone": -4.35
+        }
+      }
+    }
+  ],
+  "summary": {
+    "test_dec5 auc": {
+      "start": 0.9034,
+      "ours": 0.9473,
+      "diff": 0.0439,
+      "diff_std": 0.0169,
+      "ours_higher": 5
+    },
+    "test_dec5 caught": {
+      "start": 0.444,
+      "ours": 0.852,
+      "diff": 0.408,
+      "diff_std": 0.0926,
+      "ours_higher": 5
+    },
+    "test_dec5 alarms_per_min_background": {
+      "start": 1.254,
+      "ours": 5.254,
+      "diff": 4.0,
+      "diff_std": 1.2072,
+      "ours_higher": 5
+    },
+    "test_dec4 auc": {
+      "start": 0.6912,
+      "ours": 0.7384,
+      "diff": 0.0472,
+      "diff_std": 0.0336,
+      "ours_higher": 5
+    },
+    "test_dec4 caught": {
+      "start": 0.0379,
+      "ours": 0.1621,
+      "diff": 0.1242,
+      "diff_std": 0.0746,
+      "ours_higher": 4
+    },
+    "test_dec4 alarms_per_min_background": {
+      "start": 1.092,
+      "ours": 7.66,
+      "diff": 6.568,
+      "diff_std": 1.4197,
+      "ours_higher": 5
+    },
+    "FRED validation recorded auc": {
+      "start": 0.9819,
+      "ours": 0.9774,
+      "diff": -0.0044
+    },
+    "FRED validation thinned to 15% auc": {
+      "start": 0.9301,
+      "ours": 0.922,
+      "diff": -0.0081
+    }
+  }
+}

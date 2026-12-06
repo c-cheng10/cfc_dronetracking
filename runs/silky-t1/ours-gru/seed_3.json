@@ -1,0 +1,10 @@
+{
+  "arm": "time_gru",
+  "feature_set": "time",
+  "learning_rate": 0.001,
+  "seed": 3,
+  "count_mean": 7.447931289672852,
+  "count_std": 2.3163297176361084,
+  "threshold": 1.4492238759994507,
+  "threshold_ours_1_per_min": -1.0568376779556274
+}

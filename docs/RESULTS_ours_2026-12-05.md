@@ -80,6 +80,21 @@ With FRED's thresholds the GRU fires on the drone in 8–12% of windows and the 
 - **Thresholds don't transfer between places.** A threshold giving 1 false alarm a minute on run 2 gives 4–6 on run 4's background. Each site needs its own background minutes, or a threshold set on several.
 - **Range is still short.** Nothing seen past 15 m, and a hovering drone mostly unseen past about 2 m, in this light. These drone windows are mostly close and moving, so the numbers say little about 10 m and beyond.
 
+## Fine-tune on December 5's first flight
+
+`src/train/ours_gru.py` fine-tunes `thin-gru` (5 seeds, 10 epochs at 0.001, as `thin_gru`) on converted FRED plus our windows, ours repeated to 20% of the draws (8 times). Trained on: flight 1's 426 drone windows (the thinned CNN's box when on the drone, else Max's box) and 807 CNN boxes from 14.7 minutes of background (run 2 and run 4 before takeoff). Held out: flight 2 (100 drone windows) with the 5.8 minutes between the flights (323 boxes), and December 4's run 3 (58 drone windows) with its 1.5 minutes before takeoff (167 boxes). Settings fixed before any result; weights in `runs/silky-t1/ours-gru`.
+
+| Held out | AUC, start → fine-tuned | Caught at 1 false alarm/min, threshold set on each held-out background | Alarms/min on held-out background at the training background's 1/min threshold |
+|---|---|---|---|
+| Flight 2 (December 5) | 0.903 → 0.947 (+0.044 ± 0.017, 5/5) | 37% → 45% (3/5) | 1.3 → 5.3 |
+| Run 3 (December 4) | 0.691 → 0.738 (+0.047 ± 0.034, 5/5) | 2.4% → 1.7% (2/5) | 1.1 → 7.7 |
+
+FRED validation AUC barely moves: 0.982 → 0.977 as recorded, 0.930 → 0.922 thinned to 15%.
+
+- **The ranking improves on both held-out sets, every seed.** At a low false-alarm rate the gain is small: 8 points on flight 2, none on December 4. The thresholds in the middle column are set on the held-out background itself, which flatters both models equally.
+- **The fine-tune learned its training background, not background in general.** Its scores on the training background fall, so a threshold set there fires 5–8 times a minute on background it hasn't seen, against about 1 for the starting model. That is overfitting to 14.7 minutes from two places.
+- **Not adopted.** The fix is more varied background (several places, times and light) and a second recording session to hold out, not more epochs on this one.
+
 ## Limits
 
 - **Small and narrow positives:** 195 drone windows, 58 of them with the CNN's box on the drone, in 29 blocks of 2 s, from one flight, mostly below 1 m and late in the flight. The intervals are wide.
