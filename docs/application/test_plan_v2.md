@@ -21,14 +21,14 @@ Stale text in the IDEaS documents. Leave the blue cells as they are; just don't 
 
 The 6069 (section 6.1, PASS/FAIL) adds rules the template doesn't repeat, and this plan follows them strictly: half a day of preparation on the morning of Day 1 (serials A-D), a 30-minute daily briefing and setup (inside serial A), the last test finished before closedown (serial I), and half a day of pack-up at the end (Day 3, serials F-I).
 
-The December 6 6069 draft (`6069_draft_2026-12-06.md`) already matches this plan: one node, three days, no calibration step, mains outlets in 6.3. Don't submit the November 27 `6069_answers.md` or Chris's `test_plan.md`, which still describe two nodes, a two-landmark bearing calibration and "about 120 dB of dynamic range".
+The December 6 6069 draft (`6069_draft_2026-12-06.md`) already matches this plan: one node, three days, no calibration step, daytime only, mains outlets at each location and a rooftop strap anchor in 6.3, and no C2 demonstration in 6.2 (a Cursor on Target sender exists but has been tested only against a listener on the same laptop, not TAK software, so no serial uses it). Don't submit the November 27 `6069_answers.md` or Chris's `test_plan.md`, which still describe two nodes, a two-landmark bearing calibration and "about 120 dB of dynamic range".
 
 ---
 
 ## Header (every page)
 
 - **Company Name:** `[MAX: the applicant name exactly as on the Defence Innovation Portal account. We apply as individuals (Max Wen and Chris Cheng), not a company]`
-- **Technology name:** `[MAX: technology name, same as the 6069 cover and the one-pager]`
+- **Technology name:** `[MAX: technology name, same as the 6069 cover and the one-pager. The 6069 draft's solution title is "Passive event-camera drone detector with a learned event-timing check"]`
 
 ---
 
@@ -42,7 +42,7 @@ White cell ("Describe your major equipment items here, including its weight (KG)
 > - One extension cord, gaffer tape and the sandbag for the tripod. `[MAX: weight, kg]`
 > - `[MAX: battery or power station if we buy one for the rooftop, with its weight in kg and capacity in Wh; delete this line if not. Chris's draft planned one of about 300 Wh]`
 >
-> Total about `[MAX: total kg]`. Everything fits in two backpacks and is carried by two people. No vehicle, trailer, mast or radio equipment, and no emitters. The camera is passive and the system needs no radio link.
+> Total about `[MAX: total kg]`. Everything fits in two backpacks, and one person can carry it all `[MAX: confirm by trying; the 6069 (3.1.4) says "One person carries everything"]`. No vehicle, trailer, mast or radio equipment, and no emitters. The camera is passive and the system needs no radio link.
 
 Photos (optional, fewer than 9): `[MAX: one photo of the camera on its tripod with the laptop beside it, set up as at the sandbox]`.
 
@@ -50,7 +50,7 @@ Location table:
 
 | Location | 1. Will demonstrate? | 2. Fits, including safety distances? | 3. Additional space adjustments requested | 4. Mesh network |
 |---|---|---|---|---|
-| A Rooftop | Yes, Day 3. | Yes. Every item fits through a 91 cm door and is carried up the stairs by hand. The setup needs about 2 m x 2 m `[MAX: confirm by measuring]`. The camera is passive, so there is no safety distance beyond keeping the tripod back from the roof edge. | A mains outlet within reach of a `[MAX: cord length]` m extension cord, if the roof has one. An anchor point for a tripod strap. | Not used. |
+| A Rooftop | Yes, Day 3. | Yes. Every item fits through a 91 cm door and is carried up the stairs by hand. The setup needs about 2 m x 2 m `[MAX: confirm by measuring]`. The camera is passive, so there is no safety distance beyond keeping the tripod back from the roof edge. | A mains outlet within reach of a `[MAX: cord length]` m extension cord. An anchor point for a tripod strap. | Not used. |
 | B High level balcony | No. | Yes. The tripod fits on the 4.5 m x 1.5 m balcony and the laptop in the room. | None. | Not used. |
 | C Mid-level balcony | Yes, Day 2. | Yes. Tripod on the balcony, set back from the railing; laptop in the room. | A mains outlet in the room. | Not used. |
 | D Ground level | Yes, Day 1. | Yes. About 2 m x 2 m `[MAX: confirm by measuring]` of the 5 m x 9.7 m space. | A mains outlet within reach of a `[MAX: cord length]` m extension cord. If the site allows, a spot at the end of a long straight street, looking along it. | Not used. |
@@ -77,9 +77,9 @@ Why the outlets: on battery, our first live test with the current code fell behi
 Where each objective comes from, for our own reference (not for the form):
 - Obj 1: Chris's draft had operator workload as a tenth objective (template example 5). Table A has nine rows, so it is merged into objective 1, as his draft suggested.
 - Obj 2: a threshold giving 1 false alarm a minute on one background gave 4-6 a minute on another (December 5). Each location needs its own.
-- Obj 3-4: on our camera a moving drone was seen out to about 10-15 m, in late-afternoon light. The sandbox gives real range numbers against IDEaS's targets. The micro rotorcraft is the class closest to the drones we trained on (DJI Mini 2 and Mini 3 in FRED) and to our DJI Mini 4K.
+- Obj 3-4: on our camera a moving drone was seen out to about 10-15 m, in late-afternoon light (December 5). In the daylight test of December 6, 2026, nothing beyond about 13 m was tested. The sandbox gives real range numbers against IDEaS's targets. The micro rotorcraft is the class closest to the drones we trained on (DJI Mini 2 and Mini 3 in FRED) and to our DJI Mini 4K.
 - Obj 5: on December 5 a hovering drone was mostly unseen past about 2 m. The December 6 midday hover tests whether that is the light. Update this row once that's analysed.
-- Obj 6: the direction assumes 15 µm pixels, which the Century Arks datasheet confirms. The on-screen azimuth is measured from the camera's pointing direction, so comparing it with the flight logs needs the camera's compass heading recorded at setup (serial B on each day).
+- Obj 6: the direction assumes 15 µm pixels, which the Century Arks datasheet confirms. The on-screen azimuth is measured from the camera's pointing direction, so comparing it with the flight logs needs the camera's compass heading recorded at setup (serial B on each day). Baseline from the 6069 (1.5): on December 6, 2026, at 4 to 8 m, 105 of 116 confirmations pointed within 15° of the drone's GPS position.
 - Obj 7: FRED, our training set, includes two FPV drones. On FRED the chain confirmed only 10% and 24% of their windows, against 51% over all five types.
 - Obj 9: these are expected to be weak. Fixed-wing targets in cruise have no rotor in the camera's view, and the live display boxes one drone per window (`src/live_demo.py` keeps the top proposal). The point is to find the limit, not to claim a capability.
 
@@ -95,7 +95,7 @@ Where each objective comes from, for our own reference (not for the form):
 
 Why No: our worst result so far is in dim light (December 5, about 4:17 PM ET: a hovering drone left almost no events past 2 m). We haven't tested at night at all, so a night serial would show a known weakness with no preparation. Both team members are under 18, and the Guide's night window runs as late as 2:00 AM. `[MAX and CHRIS: open question, check with parents or guardians before choosing Yes]`.
 
-If you choose Yes, text for 3.2 (true to our data, and including Chris's argument):
+The 6069 (2.1.2) ticks "Daytime" only, for both Designed and Tested, and says night is not claimed. Choosing Yes here means changing that answer too, or the two documents disagree. If you choose Yes, text for 3.2 (true to our data, and including Chris's argument):
 
 > Our sensor's response depends on light level in a way daytime results can't predict. In late-afternoon light our event camera recorded almost nothing from a hovering drone beyond 2 m, while a moving drone was still seen out to 10-15 m. We think each pixel responds more slowly in dim light and stops following the rotor's flicker, but we haven't measured it. At night under city lights the background noise and the drone's contrast against the sky both differ from daytime. Night results therefore can't be inferred from daytime ones, and a night serial would show RCMP/DND/CAF where the sensor stops working.
 

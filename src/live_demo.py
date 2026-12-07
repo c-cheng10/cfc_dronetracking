@@ -16,6 +16,10 @@ real time at any event rate; the CSV counts the skipped windows. --speed 0 repla
 from the view and the display tracker, so alarms are as validated; "all" also feeds the CNN and GRU filtered events (not validated).
 Outputs, one <stamp> per run: runs/live/<stamp>.csv per window (line-buffered); live runs also <stamp>.raw (events) and
 <stamp>.mp4 (the annotated view; --no-video to skip). At exit: processing time per window and how far results trailed real time.
+--cot udp://host:port (src/cot.py) also sends each voted window's track to TAK as Cursor on Target, positioned from
+--cam-lat/--cam-lon/--cam-alt-m/--cam-heading-deg/--cam-tilt-deg and a range from the box width (--drone-size-m); replays too.
+With the fast tracker, a track the alarm just started or re-centred is sent at the first step that re-sizes it on its own
+events (the alarm box is swept over 0.5 s and would read too close). The laptop clock must be NTP-synced with the TAK devices.
 Stop with q, Esc, Ctrl-C or the window's close button so the .mp4 is finalised. Tested live on a SilkyEvCam Gen3.1
 (640x480) with OpenEB 5.2: see docs/LIVE_DEMO_RESULTS_2026-11-30.md.
 """
@@ -34,6 +38,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from src import cot as cot_mod
 from src import finder_cnn
 from src import phase1_find as finder
 from src.bench_latency import GRU, gru_score_packets
@@ -403,6 +408,17 @@ def beep():
         print("\a", end="", flush=True)
 
 
+# ---------------------------------------------------------------- Cursor on Target
+def cot_site(args, width, height):
+    return cot_mod.CameraSite(args.cam_lat, args.cam_lon, args.cam_alt_m, args.cam_heading_deg, args.cam_tilt_deg,
+                              args.focal_mm, args.pitch_mm, width, height, args.drone_size_m)
+
+
+def cot_settings(args, width, height):
+    return {"url": args.cot, "iface": args.cot_iface, "drone_type": cot_mod.DRONE_TYPE,
+            **cot_site(args, width, height).settings()}
+
+
 # ---------------------------------------------------------------- main loop
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -451,7 +467,34 @@ def main():
     ap.add_argument("--snapshot", type=Path, help="save the last drawn view to this .png at exit")
     ap.add_argument("--show-candidates", action="store_true",
                     help="debug: draw the finder's box and GRU probability every window (thin red; thicker with FIRE when the GRU fires)")
+    ap.add_argument("--cot", metavar="URL", help="send confirmed tracks as Cursor on Target over UDP, e.g. "
+                    f"{cot_mod.DEFAULT_URL} (TAK multicast) or udp://192.168.1.20:4242; off by default")
+    ap.add_argument("--cam-lat", type=float, help="--cot: camera latitude, degrees (WGS-84)")
+    ap.add_argument("--cam-lon", type=float, help="--cot: camera longitude, degrees")
+    ap.add_argument("--cam-alt-m", type=float, default=cot_mod.UNKNOWN,
+                    help="--cot: camera height above the WGS-84 ellipsoid (hae), m. Not MSL: hae = MSL + geoid undulation "
+                    "(EGM96, Ottawa about -34 m, so 70 m MSL is about 36 m hae). Default: unknown (CoT 9999999)")
+    ap.add_argument("--cam-heading-deg", type=float, help="--cot: true bearing of the optical axis, degrees")
+    ap.add_argument("--cam-tilt-deg", type=float, default=0.0, help="--cot: optical axis above the horizon, degrees")
+    ap.add_argument("--drone-size-m", type=float, default=cot_mod.DRONE_SIZE_M,
+                    help="--cot: drone width for the range estimate (DJI Mini 4K, props unfolded: 0.29)")
+    ap.add_argument("--cot-iface", metavar="IP", help="--cot multicast: local IPv4 address of the interface to send on "
+                    "(default: the default route's, which may not be the TAK LAN)")
     args = ap.parse_args()
+    if args.cot:
+        missing = [f for f in ("cam_lat", "cam_lon", "cam_heading_deg") if getattr(args, f) is None]
+        if missing:
+            ap.error("--cot needs " + ", ".join("--" + f.replace("_", "-") for f in missing))
+        try:
+            cot_mod.parse_url(args.cot)
+        except ValueError as e:
+            ap.error(str(e))
+        if args.source.startswith(("train/", "val/", "test/")):
+            ap.error("--cot needs a camera or a camera recording (FRED has no camera geometry here)")
+        if args.record_only:
+            ap.error("--cot does nothing with --record-only (no detection runs)")
+        if args.cam_alt_m >= cot_mod.UNKNOWN:
+            print("CoT: --cam-alt-m not given, so heights are sent as unknown (TAK puts tracks on the ground)")
 
     fred = args.source.startswith(("train/", "val/", "test/"))
     live = args.source == "live"
@@ -471,6 +514,8 @@ def main():
                     "focus": args.focus, "finder": args.finder, "gru": str(args.gru), "detector": str(args.detector),
                     "denoise": args.denoise, "cnn_upscale": args.cnn_upscale, "blade": args.blade,
                     "record_only": args.record_only}
+        if args.cot:
+            settings["cot"] = cot_settings(args, width, height)
         (OUT / f"{stamp}.json").write_text(json.dumps(settings, indent=2) + "\n")   # the camera's settings for this run
         print(f"camera settings in {OUT / f'{stamp}.json'}: biases {settings['biases']}, iris {args.iris}, focus {args.focus}"
               + ("" if args.iris and args.focus else "  (pass --iris and --focus so they are recorded)"))
@@ -480,6 +525,9 @@ def main():
         source = fred_source(args.source) if fred else metavision_source(args.source)
         if speed > 0:
             source = pace(source, speed)
+    if args.cot and not live:                                           # a replay driving TAK: its own settings file
+        (OUT / f"{stamp}.json").write_text(json.dumps({"stamp": stamp, "source": args.source,
+                                                       "cot": cot_settings(args, width, height)}, indent=2) + "\n")
     if args.record_only:
         if not live:
             ap.error("--record-only needs --source live")
@@ -520,6 +568,14 @@ def main():
     tracker = Tracker(args.tracker)
     step_us = FAST_STEP_US if args.tracker == "fast" else STEP_US
     bearing_fn = (lambda cx, cy: None) if fred else (lambda cx, cy: bearing(cx, cy, width, height, args.focal_mm, args.pitch_mm))
+    cot, cot_pending = None, {}                                         # pending: track id -> score, sent after a re-size
+    if args.cot:
+        cot = cot_mod.CotSender(args.cot, cot_site(args, width, height), stamp, iface=args.cot_iface)
+        if not threaded:
+            print("CoT: replaying faster than real time (--speed 0); the per-track rate limit is in wall time, so most "
+                  "track events are dropped. Use --speed 1 to drive TAK as the camera would")
+        print(f"CoT to {args.cot}: camera {args.cam_lat:.6f}, {args.cam_lon:.6f}, heading {args.cam_heading_deg:.1f} deg; "
+              f"settings in {OUT / f'{stamp}.json'}")
     draw_frames = not args.no_display or args.video or args.snapshot
     if draw_frames:
         import cv2
@@ -580,6 +636,13 @@ def main():
             keep = ek[i0:i1]                                            # the display tracker sees filtered events
             tracker.step(next_step, ex[i0:i1][keep], ey[i0:i1][keep])
             steps_ms.append((time.perf_counter() - s0) * 1e3)
+            if cot_pending:                                             # now sized on 33 ms of its own events
+                live_ids = {k.id for k in tracker.tracks}
+                for k in tracker.tracks:
+                    if k.id in cot_pending and not k.snap:
+                        cot.track(k.id, *k.centre, float(k.size[0]), cot_pending.pop(k.id))
+                for i in [i for i in cot_pending if i not in live_ids]:
+                    del cot_pending[i]
             next_step += step_us
         skip = 0
         if threaded and next_win + finder.HOP_US <= now:                # behind: drop the stale windows and run the
@@ -616,6 +679,14 @@ def main():
             done = time.perf_counter()
             ms.append((done - s0) * 1e3)                                # real time: how long after the window ended
             lags.append((done - offset - next_win / 1e6 / rate if threaded else done - arrived) * 1e3)
+            if cot is not None:
+                cot.tick()                                              # the camera's own position every 10 s
+                cot.end_lost([k.id for k in tracker.tracks])            # dropped tracks: removed from TAK now
+                if track is not None and track.snap:                    # size is the 0.5 s swept alarm box: wait for
+                    cot_pending[track.id] = score                       # the next step's event-spread size
+                elif track is not None:                                 # range from the width (prop to prop)
+                    cot_pending.pop(track.id, None)
+                    cot.track(track.id, *track.centre, float(track.size[0]), score)
             if track is not None and track.id not in known:
                 known.add(track.id)
                 beep()
@@ -650,6 +721,9 @@ def main():
                 if cv2.waitKey(1) & 0xFF in (27, ord("q")) or cv2.getWindowProperty("cfc drone tracker", cv2.WND_PROP_VISIBLE) < 1:
                     break                                               # q, Esc, or the window's close button
     stream.close()
+    if cot is not None:
+        cot.close()                                                     # ends the tracks still shown
+        print(f"CoT: {cot.sent} events sent ({cot.ended} track ends), {cot.dropped} rate-limited, {cot.errors} errors")
     if recorder:
         recorder.close()
         print(f"video {args.video}")
