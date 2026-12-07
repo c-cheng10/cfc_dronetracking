@@ -41,6 +41,30 @@ Chris, December 7, 2026. This collects every fix and feature we've discussed int
 | B7 | **Night and dusk test** | 2.1.2 claims daytime only | Measured, then claimed or not | 2.1.2 |
 | B8 | **Sandbox admin:** incorporate a Canadian corporation before July 26 (an adult incorporates and directs while we're under 18), IP assigned to it, shareholders' agreement; liability insurance certificate two weeks before; final test plan one month before | DIR prize eligibility (Guide MC-1, MC-2); 6069 terms 9.9 and 9.14 | — | 9.9, 9.14 |
 
+## Phase B stretch: shoot high, if Phases A and B are on track
+
+These go in no 6069 box until done and tested.
+
+| # | Work | Why |
+|---|---|---|
+| S1 | **Auto-labelling from flight logs:** project the drone's GPS track (DJI flight log) into the camera's pixels, so every flight labels itself | Labelling by hand is the bottleneck for A1. This makes hours of our own data cheap |
+| S2 | **More drone types and conditions:** borrow an FPV drone and a larger DJI; record dusk, rain, wind, birds | FPV is our weakest type; the sandbox Red Team will fly several classes |
+| S3 | **Synthetic events:** convert RGB drone videos to events (v2e-style) at our sensor's resolution and noise | More far-drone examples than we can fly |
+| S4 | **Recognise class from rotor frequency** (small camera drone or FPV racer) | Moves 2.1.6 from "does not include" toward "designed"; 4.2 says five years, so it's only a stretch |
+| S5 | **One combined model:** sparse, timing-native, finding and confirming in one pass | The endgame design; only after the streaming GRU (B1) is proven |
+| S6 | **Remote control from C2:** start, stop and threshold set from the TAK side | 3.1.1.1's top level (100) needs "minimal or no input" at our own station |
+| S7 | **SAPIENT output** (BSI Flex 335) besides CoT | A second protocol on 3.1.1.2 (+20 points) |
+| S8 | **Operator map view:** every node's alarms on one map with tracks, an alarm log, colour-blind-safe alarms, a visual alarm next to the tone | 3.2 operator counts; Section 5 human factors |
+| S9 | **Rugged node:** weatherproof housing, GPS and compass for automatic heading, one-bag carry | 3.1.4 deployment time; bearing accuracy |
+| S10 | **1280 × 720 sensor, or 16–25 mm lenses on a pan-tilt** | Range ×2 to ×4 (4.1). Sensor cost is the limit |
+| S11 | **Acoustic cueing prototype:** a microphone ring that points the camera at what it hears | 3.1.9 (drones hidden behind buildings); 4.2 says five years, so it's only a demonstrator |
+| S12 | **Test to failure before the sandbox:** range and altitude curves, the fastest drone confirmed, false alarms per hour at each site | DIR prizes reward "test profiles that push their technologies beyond limits to the point of failure" (Guide) |
+| S13 | **Write it up:** a short paper or preprint, and a science-fair entry | Credibility for DIR and for admissions |
+
+## Not doing: defeat
+
+The 6069 (1.2) says defeat is "for information only" and "demonstrations of defeating UAS will not be permitted at the sandbox". The Guide says only detection is considered for selection. Jamming and spoofing would also make us an RF emitter (a DND 552, and the end of our passive answers in 3.1.2 and 3.1.3), and in Canada jammers are prohibited for anyone outside authorised agencies. Our role in a layered system is to **cue** someone else's effector: the CoT track (A7) is that hand-off. Answer 1.2 "Not applicable".
+
 ## Phase C: growth (the 6069's Section 4)
 
 - **2 years:** 1280 × 720 sensor and a longer lens (range ×2 to ×4); our multi-site data (false alarms per hour ÷10); multi-node positions; CoT in use with TAK.
