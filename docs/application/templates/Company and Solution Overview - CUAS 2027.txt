@@ -1,0 +1,92 @@
+--- ppt/notesSlides/notesSlide1.xml ---
+
+--- ppt/notesSlides/notesSlide2.xml ---
+
+--- ppt/notesSlides/notesSlide3.xml ---
+
+--- ppt/notesSlides/notesSlide4.xml ---
+
+--- ppt/notesSlides/notesSlide5.xml ---
+
+--- ppt/notesSlides/notesSlide6.xml ---
+
+--- ppt/slides/slide1.xml ---
+Purpose:  To brief assorted audiences on which companies and technologies have applied to a sandbox, IDEaS uses a compendium of one page descriptions and photos of all companies and solutions.  It is important that these descriptions are provided and endorsed by the companies to ensure accuracy.  It is the company’s opportunity to communicate their key messages, using a templated common look and feel for all companies.
+Instructions:
+Review the example on Page 2.
+Complete the template on page 3:
+All of your information must fit on a single page, even if your solution has multiple components.
+If your company is submitting multiple applications to the sandbox, each application package requires its own one-pager.
+Use the template as shown.  Alternate layouts will not be accepted.
+Do not change the font or font size.  Use Calibri 10.
+You can adjust the height of the boxes for the company description, solution description, and the area for photos at your discretion, but all three areas must be used.
+You must include at least one photograph.  Captions are permitted and encouraged.
+Do not embed video files or any animations.
+Submit the file as a PowerPoint file (not a PDF) with your application package:
+Your slide will be merged with all others to create a compendium of all applicants to the sandbox.
+During the merge we will validate and may adjust formatting where needed to ensure consistency.
+We do not edit your text in this process. 
+IDEaS Sandbox Company and Solution One-Pager
+1
+IDEaS Sandbox
+--- ppt/slides/slide2.xml ---
+Objectif : Afin d'informer les différents publics sur les entreprises et les technologies qui se sont portées candidates à un Environnement protégé, IDEeS utilise un recueil de descriptions d'une page et de photos de toutes les entreprises et de toutes les solutions.  Il est important que ces descriptions soient fournies et approuvées par les entreprises pour en garantir l'exactitude.  C'est l'occasion pour l'entreprise de communiquer ses messages clés, en utilisant un modèle de présentation commun à toutes les entreprises.
+Instructions :
+Examinez l'exemple de la page 2.
+Complétez le modèle de la page 3 :
+Toutes vos informations doivent tenir sur une seule page, même si votre solution comporte plusieurs éléments.
+Si votre entreprise soumet plusieurs candidatures aux Environnements protégés, chaque dossier de candidature doit avoir sa propre page.
+Utilisez le modèle tel qu'il est présenté. Les autres mises en page ne seront pas acceptées.
+Ne modifiez pas la police ou la taille de la police. Utilisez Calibri 10.
+Vous pouvez ajuster la hauteur des cases pour la description de l'entreprise, la description de la solution et la zone pour les photos à votre convenance, mais les trois zones doivent être utilisées.
+Vous devez inclure au moins une photographie. Les légendes sont autorisées et encouragées.
+N'intégrez pas de fichiers vidéo ou d'animations.
+Soumettez le fichier sous la forme d'un fichier PowerPoint (et non d'un fichier PDF) avec votre dossier de candidature :
+Votre diapositive sera fusionnée avec toutes les autres pour créer un recueil de tous les candidats aux Environnements protégés.
+Lors de la fusion, nous validerons et ajusterons éventuellement la mise en forme pour garantir la cohérence.
+Nous ne modifions pas votre texte au cours de ce processus.
+Fiche d’une page – entreprise et solution (Environnement protégé d’IDEeS)
+2
+Environnement protégé d’IDEeS
+--- ppt/slides/slide3.xml ---
+IDEaS Sandbox Company and Solution One-Pager - EXAMPLE
+3
+Company Description:  
+InspecTerra is a small company started from the University of Waterloo providing services in non-destructive testing for the condition assessment of infrastructure assets, such as reinforced concrete structures.  Our goal is to develop and employ innovative non-destructive testing and monitoring technologies, while supporting academia, research and innovation, and the industry.  We provide leading expertise in corrosion inspection and monitoring, risk assessment and life cycle management, and technical training. Our unique and proprietary NDT solutions reduce the economic and financial impact of infrastructure aging across a wide range of applications, while enhancing safety and environmental sustainability.
+Solution Description:  iCAMM (Infrastructure Corrosion Assessment Magnetic Method) is a non-destructive testing (NDT) method invented and developed by InspecTerra Inc. for the condition assessment of ferromagnetic objects. The inspection platform consists of an array of highly sensitive synchronized magnetic sensors mounted on a portable and hand movable device, as well as the associated signal processing and analysis software. The scanning device detects changes in the magnetic properties of ferromagnetic objects caused by discontinuities, such as corrosion and cracking (defects). The method is unaffected by environmental conditions, such as temperature or salinity, and can detect corrosion and defects under any type of (non-ferromagnetic) cover (e.g., paint, coating, insulation or water). This method can also be applied under water.  The iCAMM technology has been successfully used in many projects for identifying and measuring the degree of corrosion (e.g., embedded steel reinforcement in concrete, steam boiler inspection, steel plate under water, etc.).
+Company: 		InspecTerra Inc.Solution: 		Steel Infrastructure Corrosion Assessment Magnetic Method (iCAMM)ert
+Province/Country: 	Ontario, Canada
+Website:		www.inspecterra.com
+IDEaS Sandbox
+--- ppt/slides/slide4.xml ---
+Fiche d’une page – entreprise et solution (Environnement protégé d’IDEeS) – EXEMPLE
+4
+Description de l'entreprise : 
+ InspecTerra est une petite entreprise issue de l'Université de Waterloo qui fournit des services d'essais non destructifs pour l'évaluation de l'état des infrastructures, telles que les structures en béton armé.  Notre objectif est de développer et d'utiliser des technologies innovantes de contrôle et de surveillance non destructifs, tout en soutenant le monde universitaire, la recherche et l'innovation, ainsi que l'industrie.  Nous fournissons une expertise de pointe en matière d'inspection et de surveillance de la corrosion, d'évaluation des risques et de gestion du cycle de vie, ainsi que de formation technique. Nos solutions uniques et exclusives de contrôle non destructif réduisent l'impact économique et financier du vieillissement des infrastructures dans un large éventail d'applications, tout en améliorant la sécurité et la durabilité environnementale.
+Description de la solution : iCAMM (Infrastructure Corrosion Assessment Magnetic Method) est une méthode d'essai non destructif (END) inventée et développée par InspecTerra Inc. pour l'évaluation de l'état des objets ferromagnétiques. La plate-forme d'inspection se compose d'un ensemble de capteurs magnétiques synchronisés très sensibles montés sur un appareil portable et déplaçable à la main, ainsi que du logiciel de traitement et d'analyse des signaux associé. Le dispositif de balayage détecte les changements dans les propriétés magnétiques des objets ferromagnétiques causés par des discontinuités, telles que la corrosion et la fissuration (défauts). La méthode n'est pas affectée par les conditions environnementales, telles que la température ou la salinité, et peut détecter la corrosion et les défauts sous n'importe quel type de couverture (non ferromagnétique) (par exemple, la peinture, le revêtement, l'isolation ou l'eau). Cette méthode peut également être appliquée sous l'eau.  La technologie iCAMM a été utilisée avec succès dans de nombreux projets pour identifier et mesurer le degré de corrosion (par exemple, armature en acier encastrée dans le béton, inspection de chaudières à vapeur, plaque d'acier sous l'eau, etc.)
+Company: 		InspecTerra Inc.Solution: 		Steel Infrastructure Corrosion Assessment Magnetic Method (iCAMM)ert
+Province/Country: 	Ontario, Canada
+Website:		www.inspecterra.com
+Environnement protégé d’IDEeS
+--- ppt/slides/slide5.xml ---
+IDEaS Sandbox Company and Solution One-Pager
+5
+Include at least one image in this area.  
+DO NOT insert videos or animations
+Company Description: 
+Solution Description:  
+Company: 	insertSolution: 	insert
+Province/Country: 	insert
+Website:	insert
+IDEaS Sandbox
+--- ppt/slides/slide6.xml ---
+Fiche d’une page – entreprise et solution (Environnement protégé d’IDEeS)
+6
+Inclure au moins une image dans cette zone.  
+NE PAS insérer de vidéos ou d'animations
+Description de l'entreprise: 
+Description de la solution : 
+Entreprise:	insérerSolution: 	insérer
+Province/pays : 	insérer
+Site web:	insérer
+Environnement protégé d’IDEeS
