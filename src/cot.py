@@ -5,10 +5,14 @@
     cot = CotSender("udp://239.2.3.1:6969", site, session="20261206-143551", iface="192.168.1.10")
     cot.tick()                                        # every window: the camera's own sensor event every SELF_EVERY_S
     cot.track(track_id, cx, cy, width_px, score)      # each voted window with a track (rate-limited per track)
-    cot.end_lost(live_track_ids)                      # tracks the tracker dropped: one stale-now event each
+    cot.end_lost(live_track_ids)                      # tracks the tracker dropped: a stale-now event and a delete each
     cot.close()                                       # ends every track still shown, then closes the socket
 
 python -m src.cot --check                             # offline checks plus a loopback send/receive on 127.0.0.1
+
+Where to send. TAK's SA multicast group (DEFAULT_URL) suits ATAK and WinTAK. iTAK on an iPhone, on a home router, got
+nothing by multicast but did receive the subnet broadcast to port 4242 (December 7): there, use udp://<subnet>.255:4242
+(e.g. udp://192.168.2.255:4242), or the phone's own address, udp://PHONE_IP:4242.
 
 Event types (MIL-STD-2525 function codes as CoT types; MITRE CoTtypes.xml, as tabulated in the cottak crate):
   drone  "a-u-A-M-H-Q": atom, Unknown affiliation, Air, Military, rotary wing (H), drone/RPV/UAV (Q). Unknown, not
@@ -40,7 +44,8 @@ hae is unknown (UNKNOWN, the default) every event sends hae = le = 9999999.0, Co
 
 Times are wall-clock UTC (also on replays, so TAK shows the events as current); stale = now + STALE_S. TAK clients
 compare stale against their own clock, so the laptop must be NTP-synced to within a few seconds of the TAK devices.
-A lost track gets an explicit stale-now event (end_lost) rather than lingering until its stale time.
+A lost track gets an explicit stale-now event (end_lost) rather than lingering until its stale time, then a TAK delete
+(t-x-d-d with <__forcedelete/>, delete_event): iTAK kept a stale icon on the map (December 7).
 Stdlib only. A CotSender never raises into the detection loop: socket errors are printed (once per errno) and dropped;
 the destination is resolved once and the socket is non-blocking, so a dead DNS server or full buffer cannot stall it.
 """
@@ -56,6 +61,7 @@ from urllib.parse import urlparse
 
 DRONE_TYPE = "a-u-A-M-H-Q"
 SENSOR_TYPE = "a-f-G-E-S"
+DELETE_TYPE = "t-x-d-d"                # TAK tasking: delete the <link>ed item
 DRONE_HOW = "m-a"                      # machine, tracker
 SENSOR_HOW = "h-e"                     # human, estimated: the camera position is typed in
 UNKNOWN = 9999999.0                    # CoT's value for an unknown hae / ce / le
@@ -188,6 +194,16 @@ def sensor_event(uid, callsign, site, now=None, stale_s=SELF_STALE_S):
     return _xml(ev)
 
 
+def delete_event(target_uid, target_type, now=None, stale_s=20.0):
+    """CoT XML (bytes) telling TAK to remove target_uid from the map: type t-x-d-d, the target in <link>, <__forcedelete/>."""
+    now = now or datetime.now(timezone.utc)
+    ev, detail = _event(f"{target_uid}-delete-{int(now.timestamp() * 1000)}", DELETE_TYPE, "h-g-i-g-o", 0.0, 0.0,
+                        UNKNOWN, UNKNOWN, UNKNOWN, now, stale_s)
+    ET.SubElement(detail, "link", uid=target_uid, relation="none", type=target_type)
+    ET.SubElement(detail, "__forcedelete")
+    return _xml(ev)
+
+
 def parse_url(url):
     """udp://host:port -> (host, port). Only UDP (unicast or multicast)."""
     u = urlparse(url)
@@ -215,6 +231,7 @@ class CotSender:
         try:
             ip = socket.gethostbyname(host)                                  # once: sendto(hostname) looks it up every call
             self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)  # a subnet broadcast URL (iTAK: :4242)
             if socket.inet_aton(ip)[0] in range(224, 240):                   # multicast
                 self.sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
                 if iface:
@@ -271,13 +288,14 @@ class CotSender:
             return False
 
     def end_lost(self, live_ids):
-        """A stale-now event for each track sent before and no longer in live_ids, so TAK removes it at once."""
+        """For each track sent before and no longer in live_ids: a stale-now event, then a delete (iTAK keeps stale icons)."""
         try:
             live = {self.uid(i) for i in live_ids}
             for uid in [u for u in self.last_est if u not in live]:
                 track_id, est = self.last_est.pop(uid)
                 self.last_sent.pop(uid, None)
-                if self._send(drone_event(uid, f"UAS-{track_id}", est, None, self.sensor_uid, stale_s=0)):
+                stale = self._send(drone_event(uid, f"UAS-{track_id}", est, None, self.sensor_uid, stale_s=0))
+                if self._send(delete_event(uid, DRONE_TYPE)) or stale:
                     self.ended += 1
         except Exception as e:
             self.errors += 1
@@ -381,12 +399,18 @@ def check():
     assert tx.track(8, 100, 240, side10, 3.0), "the limit is per track"
     clock[0] = 0.6
     assert tx.track(7, 330, 240, side10, 3.0)
-    tx.end_lost([7])                                                         # track 8 is gone: one stale-now event
+    tx.end_lost([7])                                                         # track 8 is gone: stale-now, then delete
     assert set(tx.last_est) == {tx.uid(7)} and set(tx.last_sent) == {tx.uid(7)}, "lost tracks pruned"
+    assert tx.ended == 1, "one track ended, counted once"
     got = [_parse(rx.recvfrom(65536)[0]) for _ in range(5)]
     assert [g.get("uid") for g in got] == ["cfc-camera-test", "cfc-drone-test-7", "cfc-drone-test-8", "cfc-drone-test-7",
                                            "cfc-drone-test-8"]
     assert got[4].get("stale") == got[4].get("start") and got[3].get("stale") > got[3].get("start")
+    dele = ET.fromstring(rx.recvfrom(65536)[0])                              # the delete for track 8
+    assert dele.get("type") == DELETE_TYPE and dele.get("uid") != "cfc-drone-test-8" and dele.find("point") is not None
+    assert dele.find("detail/link").attrib == {"uid": "cfc-drone-test-8", "relation": "none", "type": DRONE_TYPE}
+    assert dele.find("detail/__forcedelete") is not None
+    got.append(dele)
     rx.close()
     # never raises: a bad socket is logged, not raised, and counted
     tx.sock.close()
@@ -403,7 +427,7 @@ def check():
     off.close()
     print(f"src.cot check passed: 10 m east -> {d:.3f} m at {b:.3f} deg; corner elevation {el0:.2f} deg; 200 m case "
           f"bearing {b2:.2f} deg, ground {d2:.1f} m, ce {est2['ce']:.0f} m; loopback received {len(got)} events "
-          f"(1 end event), rate limit and uids OK")
+          f"(1 end event and its delete), rate limit and uids OK")
     print(drone_event("cfc-drone-test-7", "UAS-7", est, 3.0, "cfc-camera-test").decode())
     print(sensor_event("cfc-camera-test", "CFC-CAM", site).decode())
 
