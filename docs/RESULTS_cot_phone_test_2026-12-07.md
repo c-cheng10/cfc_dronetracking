@@ -14,17 +14,18 @@ Max with Claude Code. For DND 6069 item 3.1.1.2: does the detector's Cursor on T
 |---|---|---|---|
 | 23:21 | TAK multicast `239.2.3.1:6969` | 174 events, 0 errors | nothing |
 | 23:26 | test markers, one per route at once | | `BROADCAST` shown, `MULTICAST` not |
-| 23:28 | subnet broadcast `192.168.2.255:4242` | 120 events (19 track ends), 0 errors | UAS icons shown near the camera along its heading (UAS-6, 7, 13, 15, 17, 18, 19 seen) |
-| 23:34 | subnet broadcast `192.168.2.255:4242`, phone screen-recorded | 200 events (166 drone updates, 22 track ends), 0 errors | no new icons; cause not found |
+| 23:28 | subnet broadcast `192.168.2.255:4242` | 120 events (19 track ends), 0 errors | UAS icons near the camera along its heading (UAS-6, 7, 13, 15, 17, 18, 19 and 29 seen) |
+| 23:34 | subnet broadcast `192.168.2.255:4242`, phone screen-recorded | 200 events (166 drone updates, 22 track ends), 0 errors | no visible change (see 2) |
+| 23:37 | a `PING` test marker, broadcast | | shown |
 
-Earlier test markers sent both ways at once also showed the camera itself (`CFC-CAM`) with its field-of-view wedge pointing along the 247 degree heading.
+Earlier test markers sent both ways at once also showed the camera itself (`CFC-CAM`) with its field-of-view wedge pointing along the 247 degree heading. Tapping a marker in iTAK shows its remarks intact: bearing, estimated range and "bearing-only, range estimated from apparent size". Elevation reads 0 ft, as expected with no camera height. The phone had no GPS fix, so iTAK's range and bearing from the phone are meaningless here.
 
 1. **Delivery: works over broadcast, not multicast.** On this router and phone, iTAK never received the TAK multicast group but did receive the subnet broadcast to port 4242, and placed the camera and the tracks where they belong.
-2. **Not reliable yet.** Of the two broadcast replays, the first put icons on the map and the second (the recorded one) did not, though the laptop sent everything without an error. Keeping iTAK in front with the screen on during a run, or sending to the phone's own address (`udp://PHONE_IP:4242`) instead of the broadcast, are the next things to try.
-3. **Icons don't clear.** iTAK kept every icon after its track ended. Neither the stale-now event nor a TAK delete (`t-x-d-d` with `<__forcedelete/>`) removed them. A test marker also stayed long after its stale time and a delete. Some icons (13, 15, 19) were gone later and others (6, 7, 17, 18) stayed; why is not known.
+2. **The recorded run can't be told apart from the one before it.** It replays the same 2 minutes, so it makes the same tracks with the same names (UAS-1, UAS-2, ...) in the same places, on top of the earlier run's icons, which never cleared. The `PING` marker sent right after it appeared, so the phone was still receiving. To film it, clear iTAK's map first (or restart iTAK) so only the new run's icons appear.
+3. **Icons don't clear.** iTAK kept every icon after its track ended. Neither the stale-now event nor a TAK delete (`t-x-d-d` with `<__forcedelete/>`) removed them. A test marker also stayed long after its stale time and a delete. Some icons are drawn darker than others, which may be how iTAK marks stale ones; not checked.
 4. **Speed.** The 23:28 run fell behind after about 40 s (149 ms per window on average, 129 of 478 windows skipped) with the laptop on battery. The 23:34 run, also on battery, kept up (26 ms, 1 skipped), so the cause is unclear. Plug the laptop in for any demo.
 
-**For the 6069 CoT tick:** the handoff's pass was "drone icons near the flight path that clear when tracks end". The first half passed once and the second failed. Decide together whether that is enough to tick it.
+**For the 6069 CoT tick:** the handoff's pass was "drone icons near the flight path that clear when tracks end". The icons passed; the clearing failed in iTAK. Decide together whether that is enough to tick it.
 
 ## Changes to `src/cot.py`
 
@@ -46,5 +47,5 @@ Replace `192.168.2.255` with your own network's broadcast address, or the phone'
 ## Evidence
 
 - On the laptop (not in git): listener logs `runs/cot_test_listener_20261207-2325.txt` (multicast), `runs/cot_test_listener_20261207-2330.txt` and `runs/cot_test_listener_20261207-recorded.txt` (broadcast); per-window logs and settings `runs/demo/20261207-232124.*`, `20261207-232853.*` and `20261207-233417.*`.
-- From the phone, sent separately: screenshots of the map (the camera wedge, the test markers, the UAS icons) and the screen recording of the 23:34 run.
+- From the phone, sent separately (not in this public repo, since they show the street map around the camera): screenshots at 23:19 (the camera and its wedge), 23:25 (a marker tapped open), 23:31 (the 23:28 run's UAS icons) and 23:37 (`PING`), and the screen recording of the 23:34 run.
 - Still to fill in: iPhone model and iOS version, iTAK version, delay by eye.
