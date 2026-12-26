@@ -105,6 +105,7 @@ PACKET_ARMS = {
     "time_mmcfc": ("time", False, lambda n: PacketMixedCfC(n, 20, 27)),
     "time_mmcfc_const": ("time", True, lambda n: PacketMixedCfC(n, 20, 27)),
     "time_lstm": ("time", False, lambda n: PacketLSTM(n, 33)),
+    "time_lstm_const": ("time", True, lambda n: PacketLSTM(n, 33)),
     "space_cfc": ("space", False, lambda n: PacketCfC(n, 28, 32)),
     "space_gru": ("space", False, lambda n: PacketGRU(n, 36)),
 }

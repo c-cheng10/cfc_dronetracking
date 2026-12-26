@@ -57,6 +57,14 @@ All on the Phase 3 split, 5 seeds, 40 epochs, with the existing protocol.
 | CfC with memory, gaps fixed at 1 ms | Same control for the CfC. Exists only on the Phase 1 split |
 | Plain CfC, real gaps | Separates the CfC from the LSTM attached to it. Exists only on the Phase 1 split |
 
+## Running it
+
+`/opt/anaconda3/bin/python scripts/fair_overnight.py` runs the tests, then the training, five processes at a time (about 1.9 GB each). It can be stopped and restarted. Results go to `runs/fair-2026-12-26/`. `src/train/gap_paths.py` describes each test.
+
+- Every new model is trained at learning rates 0.0003, 0.001, 0.003 and 0.01.
+- For H4, the limit is the 99th percentile of the gaps in the training windows, 7.1 ms.
+- The hypotheses were pushed on December 26 before any test ran. The code was then tried on one seed and every 60th validation window (352 windows). Those numbers were seen, and no hypothesis was changed because of them.
+
 ## Rules
 
 - FRED data only. The SilkyEvCam is not part of this question.

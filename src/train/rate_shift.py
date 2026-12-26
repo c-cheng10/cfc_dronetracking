@@ -23,7 +23,7 @@ from src.train.packets import predict, tensors
 
 RATES = (0.0, 0.25, 0.5, 0.75, 0.9)
 ARMS = ("time_cfc", "time_cfc_const", "time_mmcfc", "time_mmcfc_const", "time_gru", "time_gru_const",
-        "time_lstm", "time_gru_aug", "time_mmcfc_aug", "time_gru_nocount")
+        "time_lstm", "time_lstm_const", "time_gru_aug", "time_mmcfc_aug", "time_gru_nocount")
 
 
 def main():
@@ -31,10 +31,11 @@ def main():
     parser.add_argument("--runs", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--split", choices=("phase1", "phase3"), default="phase1")
+    parser.add_argument("--threads", type=int, default=8)
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
-    torch.set_num_threads(8)
+    torch.set_num_threads(args.threads)
     train_seq, val_seq = load_splits(args.split)
     _, train_count, _, _ = load_packets(train_seq)
     stats = (train_count.mean(), train_count.std())
