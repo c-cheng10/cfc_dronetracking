@@ -2,6 +2,8 @@
 
 Event-camera drone detection with liquid neural networks (CfC), built toward the Canadian IDEaS counter-drone work.
 
+**Science fair question (December 26, 2026):** why a CfC with memory loses less accuracy than a GRU when event packets are deleted. See [docs/RESEARCH_QUESTION.md](docs/RESEARCH_QUESTION.md).
+
 **Core question:** can a small CfC confirm a drone from its rotor flicker in an event stream, and run fast enough for a Raspberry Pi 5? Can it beat (a) a plain FFT frequency baseline and (b) a GRU given Δt, at the same parameter count?
 
 ## Layout
