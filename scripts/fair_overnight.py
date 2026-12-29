@@ -1,6 +1,6 @@
 """Run the science fair tests and training (docs/RESEARCH_QUESTION.md) under the watchdog.
 
-    /opt/anaconda3/bin/python scripts/fair_overnight.py
+    /opt/anaconda3/bin/python scripts/fair_overnight.py [jobs at once, default 3]
 
 Safe to stop with Ctrl-C and start again: finished jobs are skipped and training resumes
 from its last epoch. The test split is never opened.
@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parent.parent
 OUT = "runs/fair-2026-12-26"
 RATES = ("0.0003", "0.001", "0.003", "0.01")
 ARMS = ("time_mmcfc_const", "time_cfc", "time_lstm_const", "time_gru_const")    # slowest first
-MAX_JOBS = 5            # about 1.9 GB each
+MAX_JOBS = int(sys.argv[1]) if len(sys.argv) > 1 else 3      # jobs at once, about 1.9 GB each
 
 
 def job(name, module, arguments, done, watch):
