@@ -54,6 +54,27 @@ class PacketGRU(nn.Module):
         return self.readout(states, mask, log_count)
 
 
+class PacketGRUPart(PacketGRU):
+    """A GRU whose gap feature reaches only some of its paths; the other gap weights are fixed at zero.
+
+    paths: any of "reset", "update", "candidate", the paths that may see the gap. The ON fraction
+    reaches every path. The weights stay in nn.GRU's own matrix, so speed and state dicts are unchanged.
+    """
+
+    ORDER = ("reset", "update", "candidate")      # row order of nn.GRU's weight_ih
+
+    def __init__(self, inputs, hidden, paths):
+        super().__init__(inputs, hidden)
+        allowed = torch.ones(3 * hidden, inputs)
+        for i, name in enumerate(self.ORDER):
+            if name not in paths:
+                allowed[i * hidden:(i + 1) * hidden, 0] = 0
+        with torch.no_grad():
+            self.gru.weight_ih_l0.mul_(allowed)
+        # A zero weight with a zero gradient stays zero under AdamW, whose decay is proportional to the weight.
+        self.gru.weight_ih_l0.register_hook(lambda grad: grad * allowed)
+
+
 class PacketMixedCfC(nn.Module):
     """CfC with mixed memory: an LSTM cell carries memory and its state enters the CfC.
 
@@ -100,6 +121,9 @@ PACKET_ARMS = {
     "time_cfc_const": ("time", True, lambda n: PacketCfC(n, 29, 32)),
     "time_gru": ("time", False, lambda n: PacketGRU(n, 38)),
     "time_gru_const": ("time", True, lambda n: PacketGRU(n, 38)),
+    # The fix under test: the gap reaches the gates but never the candidate state. The second arm is its opposite.
+    "time_gru_gates": ("time", False, lambda n: PacketGRUPart(n, 38, ("reset", "update"))),
+    "time_gru_candidate": ("time", False, lambda n: PacketGRUPart(n, 38, ("candidate",))),
     # Diagnostic: the readout does not see the window's event count.
     "time_gru_nocount": ("time", False, lambda n: PacketGRU(n, 38, use_count=False)),
     "time_mmcfc": ("time", False, lambda n: PacketMixedCfC(n, 20, 27)),
