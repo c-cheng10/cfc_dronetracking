@@ -2,6 +2,8 @@
 
 Run December 28 to 29, 2026, for [RESEARCH_QUESTION.md](RESEARCH_QUESTION.md). Everything is on the Phase 3 validation recordings with 5 seeds. The test split was not opened. Cells are AUC / matched AUC unless stated, and "deleted" means event packets removed at random.
 
+**Read with [RESULTS_fix_2026-12-30.md](RESULTS_fix_2026-12-30.md),** which shows that closing the candidate path doesn't fix the problem.
+
 ## Short answer
 
 Longer time gaps cause most of the collapse at 50% deleted. In all three networks nearly all of the loss comes through the step that computes new memory content. The CfC's lead over the GRU at 50% deleted mostly disappears when both use the same learning rate.
